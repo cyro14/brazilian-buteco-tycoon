@@ -1056,6 +1056,7 @@
         { id: 'show', branch: 'entretenimento', icon: '🎤', name: 'Show ao Vivo', desc: 'Palco com músico na calçada: +35% movimento e +satisfação. A evolução do entretenimento!', cost: 420, requires: ['sinuca', 'caixasom'], reqMode: 'any', x: 965, y: 242 },
         { id: 'radio', branch: 'entretenimento', icon: '📻', name: 'Anúncio na Rádio', desc: 'Destrava o anúncio diário na rádio do bairro no Marketing: +40% movimento (maior em dia nublado ou de chuva).', cost: 200, requires: ['caixasom'], x: 965, y: 342 },
         { id: 'banca', branch: 'entretenimento', icon: '🃏', name: 'Banca de Troca', desc: 'Destrava a banca diária de troca de figurinhas no Marketing: +30% movimento (dobro em Dia de Jogo do Brasil).', cost: 160, requires: ['radio'], x: 965, y: 442 },
+        { id: 'album', branch: 'entretenimento', icon: '📒', name: 'Álbum de Figurinhas', desc: 'Vende o álbum de figurinhas no balcão: R$ 12 por álbum vendido a cada hora de expediente (3 por hora em Dia de Jogo do Brasil). Com ele, a Banca de Troca atrai ainda mais gente nos jogos do Brasil (+90% movimento).', cost: 220, requires: ['banca'], x: 965, y: 542 },
 
         // 6. Ramo Decorações (GDD §8)
         { id: 'quadro_time', branch: 'decoracoes', icon: '🖼️', name: 'Quadro do Time', desc: 'Quadro do time do coração na parede: +satisfação e charme no bar.', cost: 120, requires: [], x: 1185, y: 42 },
@@ -1219,9 +1220,10 @@
       let spawnCooldown = 0;
       let activeCustomers = [];
       let cidSeq = 1;
-      let dayStats = { revenue: 0, sales: 0, missed: 0, extraRevenue: 0, reorders: 0, sinucaHours: 0, fiadoToday: 0, comboRevenue: 0, comboSales: 0, regularsSpawned: 0, exigentServed: 0, exigentLost: 0 };
-      let tvBroken = false; // TV de Futebol pifou neste expediente (zera a cada novo dia)
+      let dayStats = { revenue: 0, sales: 0, missed: 0, extraRevenue: 0, reorders: 0, sinucaHours: 0, fiadoToday: 0, comboRevenue: 0, comboSales: 0, albumRevenue: 0, albumSales: 0, regularsSpawned: 0, exigentServed: 0, exigentLost: 0 };
       let lastSinucaHour = 0; // última hora de expediente já paga pela sinuca
+      let lastAlbumHour = 0; // última hora de expediente já paga pelo álbum de figurinhas
+      let tvBroken = false; // TV de Futebol pifou neste expediente (zera a cada novo dia)
 
       function addThought(text, mood, archetype) {
         const arch = archetype || CUSTOMER_ARCHETYPES[Math.floor(Math.random() * CUSTOMER_ARCHETYPES.length)];
@@ -1683,12 +1685,16 @@
         el.innerHTML = MARKETING.map(m => {
           const active = state.activeMarketing.includes(m.id);
           const locked = m.requiresUpgrade && !hasUpgrade(m.requiresUpgrade);
+          // Com o Álbum de Figurinhas, a banca atrai ainda mais gente no jogo do Brasil.
+          const desc = (m.id === 'banca' && hasUpgrade('album'))
+            ? m.desc + ' Com o Álbum de Figurinhas, o movimento no jogo sobe para +90%!'
+            : m.desc;
           if (locked) {
             return `
               <div class="ink-box p-3 flex items-center justify-between gap-2 bg-[#E8DAC0] opacity-70">
                 <div>
                   <div class="font-bold text-sm sm:text-base">🔒 ${m.name}</div>
-                  <div class="text-xs opacity-80">${m.desc}</div>
+                  <div class="text-xs opacity-80">${desc}</div>
                 </div>
                 <span class="text-[11px] font-bold bg-[#2C221E] text-[#FFFBF0] px-2.5 py-1 rounded-full shrink-0">Destrave em Melhorias</span>
               </div>
@@ -1698,7 +1704,7 @@
             <div class="ink-box p-3 flex items-center justify-between gap-2 ${active ? 'bg-[#E5A93C]/25' : 'bg-[#FFFBF0]'}">
               <div>
                 <div class="font-bold text-sm sm:text-base">${m.name}</div>
-                <div class="text-xs opacity-80">${m.desc}</div>
+                <div class="text-xs opacity-80">${desc}</div>
               </div>
               ${active
                 ? `<span class="text-xs font-bold text-[#3E7A4E] shrink-0">Ativo hoje</span>`
@@ -1924,7 +1930,7 @@
 
       function getMarketingTraffic(m) {
         if (m.id === 'radio' && (state.weather.id === 'nublado' || state.weather.id === 'chuva')) return m.boostRain || m.traffic;
-        if (m.id === 'banca' && state.event && state.event.id === 'jogo') return m.boostGame || m.traffic;
+        if (m.id === 'banca' && state.event && state.event.id === 'jogo') return hasUpgrade('album') ? 0.9 : (m.boostGame || m.traffic);
         return m.traffic;
       }
 
@@ -2190,6 +2196,8 @@
             addThought('Combo do torcedor! Cerveja e petisco, perfeito!', 'happy', c.arch);
           } else if (hasUpgrade('sinuca') && Math.random() < 0.25) {
             addThought('Depois dessa, vou jogar uma sinuca!', 'happy', c.arch);
+          } else if (hasUpgrade('album') && Math.random() < 0.25) {
+            addThought('Comprei o álbum de figurinhas aqui no bar, agora é só completar!', 'happy', c.arch);
           } else if (hasUpgrade('neon') && Math.random() < 0.2) {
             addThought('Esse letreiro neon ficou show!', 'happy', c.arch);
           } else if (hasUpgrade('faxineiro') && Math.random() < 0.25) {
@@ -2261,6 +2269,23 @@
               dayStats.extraRevenue = (dayStats.extraRevenue || 0) + ganho;
               dayStats.sinucaHours = (dayStats.sinucaHours || 0) + nHoras;
               spawnFloatText(74, 76, `+R$ ${fmt(ganho)} 🎱`, '#2B5937');
+              updateHUD();
+            }
+          }
+          // Álbum de Figurinhas: vendido no balcão, R$ 12 cada — 1 por hora,
+          // 3 por hora em Dia de Jogo do Brasil (a turma completa o álbum).
+          if (hasUpgrade('album')) {
+            const hrAlbum = Math.floor(simMinute / 60);
+            if (hrAlbum > lastAlbumHour) {
+              const nHoras = hrAlbum - lastAlbumHour;
+              lastAlbumHour = hrAlbum;
+              const porHora = (state.event && state.event.id === 'jogo') ? 3 : 1;
+              const vendidos = nHoras * porHora;
+              const ganhoAlbum = vendidos * 12;
+              state.cash += ganhoAlbum;
+              dayStats.albumRevenue = (dayStats.albumRevenue || 0) + ganhoAlbum;
+              dayStats.albumSales = (dayStats.albumSales || 0) + vendidos;
+              spawnFloatText(58, 84, `+R$ ${fmt(ganhoAlbum)} 📒`, '#2B5937');
               updateHUD();
             }
           }
@@ -2355,10 +2380,11 @@
         if (tvChip) tvChip.classList.add('hidden');
         simMinute = 0;
         lastSinucaHour = 0;
+        lastAlbumHour = 0;
         spawnCooldown = 3;
         state.todayRegulars = (state.nextDayRegulars || []).slice(0, 3);
         state.nextDayRegulars = [];
-        dayStats = { revenue: 0, sales: 0, missed: 0, extraRevenue: 0, reorders: 0, sinucaHours: 0, fiadoToday: 0, comboRevenue: 0, comboSales: 0, regularsSpawned: 0, exigentServed: 0, exigentLost: 0 };
+        dayStats = { revenue: 0, sales: 0, missed: 0, extraRevenue: 0, reorders: 0, sinucaHours: 0, fiadoToday: 0, comboRevenue: 0, comboSales: 0, albumRevenue: 0, albumSales: 0, regularsSpawned: 0, exigentServed: 0, exigentLost: 0 };
         document.getElementById('customers-layer').innerHTML = '';
         activeCustomers = [];
         document.getElementById('play-sales').textContent = '0';
@@ -2376,6 +2402,7 @@
           ${res.extraRevenue ? `<div class="flex justify-between"><span>Renda extra (sinuca)</span><span class="font-bold text-[#3E7A4E]">R$ ${fmt(res.extraRevenue)}</span></div>` : ''}
           ${res.reorders ? `<div class="flex justify-between"><span>Segundos pedidos (caixa de som)</span><span>${res.reorders}</span></div>` : ''}
           ${res.comboRevenue ? `<div class="flex justify-between"><span>Combo do Torcedor (${res.comboSales} vendas)</span><span class="font-bold text-[#3E7A4E]">R$ ${fmt(res.comboRevenue)}</span></div>` : ''}
+          ${res.albumRevenue ? `<div class="flex justify-between"><span>Álbum de Figurinhas (${res.albumSales} vendidos)</span><span class="font-bold text-[#3E7A4E]">R$ ${fmt(res.albumRevenue)}</span></div>` : ''}
           ${res.fiadoPaid ? `<div class="flex justify-between"><span>Fiado recebido hoje</span><span class="font-bold text-[#3E7A4E]">+R$ ${fmt(res.fiadoPaid)}</span></div>` : ''}
           ${res.fiadoCalote ? `<div class="flex justify-between"><span>Calote no fiado</span><span class="text-[#B84A39] font-bold">-R$ ${fmt(res.fiadoCalote)}</span></div>` : ''}
           ${res.fiadoToday ? `<div class="flex justify-between"><span>Fiado a receber (paga amanhã)</span><span>R$ ${fmt(res.fiadoToday)}</span></div>` : ''}
@@ -2450,6 +2477,8 @@
           reorders: dayStats.reorders || 0,
           comboRevenue: dayStats.comboRevenue || 0,
           comboSales: dayStats.comboSales || 0,
+          albumRevenue: dayStats.albumRevenue || 0,
+          albumSales: dayStats.albumSales || 0,
           fiadoPaid,
           fiadoCalote,
           fiadoToday,
@@ -2459,7 +2488,7 @@
           missed: dayStats.missed,
           exigentServed: dayStats.exigentServed || 0,
           exigentLost: dayStats.exigentLost || 0,
-          profit: dayStats.revenue + (dayStats.extraRevenue || 0) + fiadoPaid - expenses,
+          profit: dayStats.revenue + (dayStats.extraRevenue || 0) + (dayStats.albumRevenue || 0) + fiadoPaid - expenses,
           repGained,
           autoBoughtText
         };

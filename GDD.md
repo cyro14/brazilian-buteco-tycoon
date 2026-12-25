@@ -34,7 +34,7 @@ O jogo roda em tela cheia (`100vw × 100vh`, sem rolagem de página inteira) div
    * Cena em tela cheia com clientes chibi animados chegando pela calçada, balões de desejo/reação, controles de velocidade (`1x`, `2x`, `4x`) e botão `ENCERRAR DIA`.
    * **Interações ativas:** clicar no cliente esperando para atender rápido (+bônus) e clicar no **Cachorro Caramelo** para ganhar Popularidade.
 4. **Tela de Fechamento (Caderninho de Caixa):**
-   * Resumo do dia: Faturamento, Aluguel/Luz/Água, Gelo derretido, Clientes perdidos, Satisfação, Reputação ganha e Lucro Líquido. Inclui linhas separadas para Renda extra (sinuca), Segundos pedidos (caixa de som), Combo do Torcedor, Fiado recebido / Calote / Fiado a receber e a reposição do Gerente de Compras.
+   * Resumo do dia: Faturamento, Aluguel/Luz/Água, Gelo derretido, Clientes perdidos, Satisfação, Reputação ganha e Lucro Líquido. Inclui linhas separadas para Renda extra (sinuca), Segundos pedidos (caixa de som), Combo do Torcedor, Álbum de Figurinhas, Fiado recebido / Calote / Fiado a receber e a reposição do Gerente de Compras.
    * Botões `VER OPINIÕES` e `PRÓXIMO DIA`.
 
 ---
@@ -100,6 +100,7 @@ Equipe e Funcionários são o mesmo ramo: o antigo Ramo 6 — Funcionários foi 
 | **Show ao Vivo** | Sinuca **OU** Caixa de Som | R$ 420 | +35% de movimento e +satisfação. |
 | **Anúncio na Rádio** | Caixa de Som | R$ 200 | Destrava a ação diária Anúncio na Rádio do Bairro no Marketing (R$ 70/dia): +40% de movimento e +3% Pop. Efeito maior em dia nublado ou de chuva (+60%). O Jornal do Bairro mostra a notinha da rádio. |
 | **Banca de Troca** | Anúncio na Rádio | R$ 160 | Destrava a ação diária Banca de Troca de Figurinhas no Marketing (R$ 40/dia): +30% de movimento e +3% Pop. Efeito dobrado em Dia de Jogo do Brasil (+60%). |
+| **Álbum de Figurinhas** | Banca de Troca | R$ 220 | Vende o álbum de figurinhas no balcão: R$ 12 por álbum a cada hora de expediente (3 por hora em Dia de Jogo do Brasil). Com ele, a Banca de Troca atrai ainda mais gente nos jogos do Brasil (+90% de movimento). |
 
 ### Ramo 6 — 🎨 Decorações
 | Nó | Pré-requisito | Custo | Efeito |
@@ -114,7 +115,7 @@ Equipe e Funcionários são o mesmo ramo: o antigo Ramo 6 — Funcionários foi 
 
 * **Climas:** `Calorão` (gelo derrete mais rápido, alto movimento), `Sol Agradável`, `Nublado`, `Chuva Fina` (clientes com guarda-chuva; penalidade de movimento se não tiver Toldo Retrátil).
 * **Eventos do Bairro:** Dia de Jogo do Brasil, Sexta-feira de pagamento, Calorão histórico, Frente fria, Cachorro Caramelo na porta, Domingo tranquilo.
-* **Pensamentos (Estilo *RollerCoaster Tycoon*):** Frases dinâmicas geradas conforme o estado real do bar (preço caro, falta de gelo/estoque, chuva com ou sem toldo, TV de futebol, cerveja trincando no freezer, coxinha quentinha da estufa, Cachorro Caramelo, combo do torcedor, fiado, freguês fiel, rádio do bairro, banca de figurinhas).
+* **Pensamentos (Estilo *RollerCoaster Tycoon*):** Frases dinâmicas geradas conforme o estado real do bar (preço caro, falta de gelo/estoque, chuva com ou sem toldo, TV de futebol, cerveja trincando no freezer, coxinha quentinha da estufa, Cachorro Caramelo, combo do torcedor, fiado, freguês fiel, rádio do bairro, banca de figurinhas, álbum de figurinhas).
 * **Clientes Exigentes (Exigências de Reputação):** a partir de ⭐ 15 de reputação, parte dos clientes chega exigente (🎩): só aceita bebida/comida premium (Caipirinha, Chopp, Porção de Calabresa/Picanha ou Combo do Torcedor), espera mais conforto no bar (melhorias de estrutura e decoração) e tem pouca paciência (espera quase metade do tempo). Sem cardápio premium ou sem conforto, ele desiste na chegada; bem atendido, tolera preço maior e deixa R$ 3,00 de gorjeta. Chance de aparecer: 15% (Rep 15+), 30% (Rep 50+) e 45% (Rep 120+). O Jornal do Bairro avisa a faixa atual e o Caderninho separa exigentes atendidos e perdidos.
 
 ---
@@ -164,13 +165,15 @@ O antigo Ramo 6 — Funcionários foi **mesclado no Ramo 4 — Equipe & Automaç
 | **Show ao Vivo** | Evolução do ramo de Entretenimento. |
 | **Anúncio na Rádio** | Destrava a ação diária na rádio do bairro (Marketing). |
 | **Banca de Troca** | Destrava a banca diária de troca de figurinhas (Marketing). |
+| **Álbum de Figurinhas** | Vende o álbum de figurinhas no balcão (R$ 12/hora, 3/hora em Dia de Jogo do Brasil) e aumenta o efeito da Banca de Troca nos jogos do Brasil (+90% de movimento). |
 
 ### Ramo 6 — 🎨 Decorações
 * Quadro do Time, Planta na Porta e Letreiro Neon — itens de decoração com impacto visual e de satisfação.
 
 ### Em definição (backlog do quadro)
 * **Exigências de Reputação** — **implementado** em 2026-12-25 (card #17): clientes exigentes conforme a reputação (ver §5).
-* **Vender álbum de figurinhas**, **Pessoas muito grandes**, **Compra Automática Completa** (repor Limão & Cachaça e Petiscos também — depende do Gerente de Compras), **Drinks e comidas com tempos diferentes de preparo**, **Funcionários devem aparecer no bar**.
+* **Vender álbum de figurinhas** — **implementado** em 2026-12-25 (card #3): álbum vendido no balcão e reforço da Banca de Troca nos jogos do Brasil (ver §4, Ramo 5).
+* **Pessoas muito grandes**, **Compra Automática Completa** (repor Limão & Cachaça e Petiscos também — depende do Gerente de Compras), **Drinks e comidas com tempos diferentes de preparo**, **Funcionários devem aparecer no bar**.
 
 ---
 
