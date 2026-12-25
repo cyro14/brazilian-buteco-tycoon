@@ -71,6 +71,7 @@ Todos os upgrades geram impacto econômico e, nos móveis/estrutura, **impacto v
 | :--- | :--- | :---: | :--- |
 | **Mesas de Plástico** | Inicial | Grátis | Estrutura inicial na calçada. |
 | **Freezer -4°C** | Mesas de Plástico | R$ 180 | Reduz perda de gelo em 50% (aparece no bar). |
+| **Banquinhos de Madeira** | Freezer -4°C | R$ 260 | +Satisfação e +tolerância ao preço: o freguês senta e pede mais uma rodada (aparece no balcão). |
 | **TV de Futebol** | Mesas de Plástico | R$ 210 | +Movimento e +tolerância ao preço (aparece na parede). |
 | **Toldo Retrátil** | Freezer **OU** TV | R$ 260 | Protege os clientes da chuva (fecham o guarda-chuva). |
 | **Luzinhas & Madeira** | Toldo Retrátil | R$ 360 | +30% movimento, +satisfação e varal de luzinhas. |
