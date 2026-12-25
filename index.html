@@ -135,11 +135,6 @@
 
     .customer-walk { animation: paperBounce 0.4s infinite ease-in-out; }
     .customer-idle { animation: paperIdle 1.5s infinite ease-in-out; }
-    @keyframes stoolBounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-3px); }
-    }
-    .stool-sitter { animation: stoolBounce 1.6s infinite ease-in-out; }
 
     .float-text {
       position: absolute;
@@ -582,6 +577,23 @@
   <!-- TOAST -->
   <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#2C221E] text-[#FFFBF0] px-4 py-2 rounded-xl text-sm font-bold shadow-lg border-2 border-[#E5A93C]"></div>
 
+  <!-- LOW STOCK WARNING MODAL -->
+  <div id="low-stock-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(44,34,30,0.55);">
+    <div class="ink-panel w-full max-w-sm overflow-hidden">
+      <div class="bg-[#B84A39] px-5 py-3" style="border-bottom: 3px solid #2C221E;">
+        <h2 class="text-lg font-bold text-[#FFFBF0]">⚠️ Estoque baixo!</h2>
+      </div>
+      <div class="px-5 py-4">
+        <p class="text-sm font-bold mb-3">Antes de abrir o bar, confira os estoques críticos:</p>
+        <div id="low-stock-list" class="space-y-1.5 text-sm"></div>
+      </div>
+      <div class="px-5 pb-4 flex flex-col gap-2">
+        <button id="btn-lowstock-goto-stock" class="ink-btn w-full bg-[#E5A93C] py-2.5 text-sm font-bold">🛒 IR AO ESTOQUE</button>
+        <button id="btn-lowstock-open-anyway" class="ink-btn w-full bg-[#3E7A4E] text-[#FFFBF0] py-2.5 text-sm font-bold">🍺 ABRIR ASSIM MESMO</button>
+      </div>
+    </div>
+  </div>
+
   <!-- REUSABLE SVG TEMPLATE (Bar do Zé em Aquarela Minimalista) -->
   <template id="bar-svg-template">
     <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
@@ -665,59 +677,6 @@
           <polygon points="410,216 440,216 452,252 414,252" /><polygon points="480,216 510,216 530,252 490,252" />
         </g>
       </g>
-      <!-- Banquinhos de Madeira no Balcão: madeira ocre, assento vermelho-tijolo,
-           contorno grosso de nanquim, fregueses chibi sentados em bounce leve. -->
-      <g class="upg-visual-banquinhos" opacity="0">
-        <g>
-          <rect x="313" y="352" width="34" height="10" rx="4" fill="#B84A39" stroke="#2C221E" stroke-width="2.5" />
-          <rect x="316" y="362" width="5" height="30" fill="#D9A03F" stroke="#2C221E" stroke-width="2" />
-          <rect x="339" y="362" width="5" height="30" fill="#D9A03F" stroke="#2C221E" stroke-width="2" />
-          <rect x="316" y="376" width="28" height="5" fill="#D9A03F" stroke="#2C221E" stroke-width="2" />
-        </g>
-        <g>
-          <rect x="373" y="352" width="34" height="10" rx="4" fill="#B84A39" stroke="#2C221E" stroke-width="2.5" />
-          <rect x="376" y="362" width="5" height="30" fill="#D9A03F" stroke="#2C221E" stroke-width="2" />
-          <rect x="399" y="362" width="5" height="30" fill="#D9A03F" stroke="#2C221E" stroke-width="2" />
-          <rect x="376" y="376" width="28" height="5" fill="#D9A03F" stroke="#2C221E" stroke-width="2" />
-        </g>
-        <g>
-          <rect x="433" y="352" width="34" height="10" rx="4" fill="#B84A39" stroke="#2C221E" stroke-width="2.5" />
-          <rect x="436" y="362" width="5" height="30" fill="#D9A03F" stroke="#2C221E" stroke-width="2" />
-          <rect x="459" y="362" width="5" height="30" fill="#D9A03F" stroke="#2C221E" stroke-width="2" />
-          <rect x="436" y="376" width="28" height="5" fill="#D9A03F" stroke="#2C221E" stroke-width="2" />
-        </g>
-        <g transform="translate(330, 352)">
-          <g class="stool-sitter">
-            <rect x="-11" y="-24" width="22" height="20" rx="6" fill="#F5ECD7" stroke="#2C221E" stroke-width="2" />
-            <circle cx="0" cy="-34" r="10" fill="#E9B490" stroke="#2C221E" stroke-width="2" />
-            <path d="M -10 -34 A 10 10 0 0 1 10 -34 Z" fill="#7D746B" stroke="#2C221E" stroke-width="1.5" />
-            <path d="M -5 -30 Q 0 -32 5 -30" fill="none" stroke="#4A423C" stroke-width="2" stroke-linecap="round" />
-            <circle cx="-3.5" cy="-34" r="1.3" fill="#2C221E" /><circle cx="3.5" cy="-34" r="1.3" fill="#2C221E" />
-            <rect x="12" y="-22" width="8" height="3.5" fill="#FFFBF0" stroke="#2C221E" stroke-width="1" />
-            <rect x="12" y="-20" width="8" height="10" rx="1.5" fill="#E5A93C" stroke="#2C221E" stroke-width="1.5" />
-          </g>
-        </g>
-        <g transform="translate(390, 352)">
-          <g class="stool-sitter" style="animation-delay:0.5s">
-            <rect x="-11" y="-24" width="22" height="20" rx="6" fill="#F7E7C6" stroke="#2C221E" stroke-width="2" />
-            <circle cx="0" cy="-34" r="10" fill="#C68C63" stroke="#2C221E" stroke-width="2" />
-            <path d="M -10 -34 A 10 10 0 0 1 10 -34 Z" fill="#4A3123" stroke="#2C221E" stroke-width="1.5" />
-            <circle cx="-3.5" cy="-34" r="1.3" fill="#2C221E" /><circle cx="3.5" cy="-34" r="1.3" fill="#2C221E" />
-            <path d="M -3 -29 Q 0 -27 3 -29" fill="none" stroke="#2C221E" stroke-width="1.5" stroke-linecap="round" />
-            <rect x="12" y="-22" width="8" height="3.5" fill="#FFFBF0" stroke="#2C221E" stroke-width="1" />
-            <rect x="12" y="-20" width="8" height="10" rx="1.5" fill="#E5A93C" stroke="#2C221E" stroke-width="1.5" />
-          </g>
-        </g>
-        <g transform="translate(450, 352)">
-          <g class="stool-sitter" style="animation-delay:1s">
-            <rect x="-11" y="-24" width="22" height="20" rx="6" fill="#3E7A4E" stroke="#2C221E" stroke-width="2" />
-            <circle cx="0" cy="-34" r="10" fill="#D49A6E" stroke="#2C221E" stroke-width="2" />
-            <path d="M -10 -34 A 10 10 0 0 1 10 -34 Z" fill="#3B281E" stroke="#2C221E" stroke-width="1.5" />
-            <circle cx="-3.5" cy="-34" r="1.3" fill="#2C221E" /><circle cx="3.5" cy="-34" r="1.3" fill="#2C221E" />
-            <path d="M -3 -29 Q 0 -27 3 -29" fill="none" stroke="#2C221E" stroke-width="1.5" stroke-linecap="round" />
-          </g>
-        </g>
-      </g>
       <g class="upg-visual-lights" opacity="0">
         <path d="M 140 218 Q 400 245 660 218" fill="none" stroke="#2C221E" stroke-width="2" />
         <circle cx="200" cy="226" r="5" fill="#FDE047" stroke="#2C221E" stroke-width="1.5" />
@@ -745,6 +704,61 @@
         <rect x="44" y="14" width="16" height="22" rx="3" fill="#B84A39" stroke="#2C221E" stroke-width="2" />
         <rect x="4" y="12" width="40" height="8" rx="3" fill="#D15643" stroke="#2C221E" stroke-width="2" />
         <line x1="12" y1="20" x2="12" y2="38" stroke="#2C221E" stroke-width="2.5" /><line x1="36" y1="20" x2="36" y2="38" stroke="#2C221E" stroke-width="2.5" />
+      </g>
+
+      <g class="upg-visual-banquinhos" opacity="0">
+        <!-- Canecas na rodada sobre o balcão -->
+        <g>
+          <rect x="428" y="268" width="10" height="12" rx="2" fill="#E5A93C" stroke="#2C221E" stroke-width="2" />
+          <rect x="428" y="265" width="10" height="5" rx="2" fill="#FFFBF0" stroke="#2C221E" stroke-width="1.5" />
+          <rect x="452" y="268" width="10" height="12" rx="2" fill="#E5A93C" stroke="#2C221E" stroke-width="2" />
+          <rect x="452" y="265" width="10" height="5" rx="2" fill="#FFFBF0" stroke="#2C221E" stroke-width="1.5" />
+        </g>
+        <!-- Banquinho 1 -->
+        <g transform="translate(330, 0)">
+          <rect x="-14" y="382" width="5" height="20" fill="#A06B43" stroke="#2C221E" stroke-width="2" />
+          <rect x="9" y="382" width="5" height="20" fill="#A06B43" stroke="#2C221E" stroke-width="2" />
+          <rect x="-17" y="372" width="34" height="10" rx="4" fill="#B84A39" stroke="#2C221E" stroke-width="2.5" />
+          <g class="customer-idle">
+            <rect x="-11" y="348" width="22" height="26" rx="8" fill="#3E7A4E" stroke="#2C221E" stroke-width="2.5" />
+            <rect x="-10" y="382" width="6" height="12" rx="2" fill="#2C221E" stroke="#2C221E" stroke-width="1.5" />
+            <rect x="4" y="382" width="6" height="12" rx="2" fill="#2C221E" stroke="#2C221E" stroke-width="1.5" />
+            <circle cx="0" cy="338" r="11" fill="#F1C29B" stroke="#2C221E" stroke-width="2.5" />
+            <path d="M -11 338 A 11 11 0 0 1 11 338 Z" fill="#2C221E" />
+            <circle cx="-4" cy="341" r="1.5" fill="#2C221E" /><circle cx="4" cy="341" r="1.5" fill="#2C221E" />
+            <path d="M -3 345 Q 0 347 3 345" fill="none" stroke="#2C221E" stroke-width="1.8" stroke-linecap="round" />
+          </g>
+        </g>
+        <!-- Banquinho 2 -->
+        <g transform="translate(400, 0)">
+          <rect x="-14" y="382" width="5" height="20" fill="#A06B43" stroke="#2C221E" stroke-width="2" />
+          <rect x="9" y="382" width="5" height="20" fill="#A06B43" stroke="#2C221E" stroke-width="2" />
+          <rect x="-17" y="372" width="34" height="10" rx="4" fill="#B84A39" stroke="#2C221E" stroke-width="2.5" />
+          <g class="customer-idle" style="animation-delay:0.5s">
+            <rect x="-11" y="348" width="22" height="26" rx="8" fill="#5B9BD5" stroke="#2C221E" stroke-width="2.5" />
+            <rect x="-10" y="382" width="6" height="12" rx="2" fill="#2C221E" stroke="#2C221E" stroke-width="1.5" />
+            <rect x="4" y="382" width="6" height="12" rx="2" fill="#2C221E" stroke="#2C221E" stroke-width="1.5" />
+            <circle cx="0" cy="338" r="11" fill="#F1C29B" stroke="#2C221E" stroke-width="2.5" />
+            <path d="M -11 338 A 11 11 0 0 1 11 338 Z" fill="#6B4A2F" />
+            <circle cx="-4" cy="341" r="1.5" fill="#2C221E" /><circle cx="4" cy="341" r="1.5" fill="#2C221E" />
+            <path d="M -3 345 Q 0 347 3 345" fill="none" stroke="#2C221E" stroke-width="1.8" stroke-linecap="round" />
+          </g>
+        </g>
+        <!-- Banquinho 3 -->
+        <g transform="translate(470, 0)">
+          <rect x="-14" y="382" width="5" height="20" fill="#A06B43" stroke="#2C221E" stroke-width="2" />
+          <rect x="9" y="382" width="5" height="20" fill="#A06B43" stroke="#2C221E" stroke-width="2" />
+          <rect x="-17" y="372" width="34" height="10" rx="4" fill="#B84A39" stroke="#2C221E" stroke-width="2.5" />
+          <g class="customer-idle" style="animation-delay:1s">
+            <rect x="-11" y="348" width="22" height="26" rx="8" fill="#E5A93C" stroke="#2C221E" stroke-width="2.5" />
+            <rect x="-10" y="382" width="6" height="12" rx="2" fill="#2C221E" stroke="#2C221E" stroke-width="1.5" />
+            <rect x="4" y="382" width="6" height="12" rx="2" fill="#2C221E" stroke="#2C221E" stroke-width="1.5" />
+            <circle cx="0" cy="338" r="11" fill="#F1C29B" stroke="#2C221E" stroke-width="2.5" />
+            <path d="M -11 338 A 11 11 0 0 1 11 338 Z" fill="#2C221E" />
+            <circle cx="-4" cy="341" r="1.5" fill="#2C221E" /><circle cx="4" cy="341" r="1.5" fill="#2C221E" />
+            <path d="M -3 345 Q 0 347 3 345" fill="none" stroke="#2C221E" stroke-width="1.8" stroke-linecap="round" />
+          </g>
+        </g>
       </g>
 
       <!-- Cachorro Caramelo -->
@@ -808,9 +822,9 @@
         // 3. Ramo Móveis & Estrutura (com bifurcação!)
         { id: 'mesas_plastico', branch: 'moveis', icon: '🪑', name: 'Mesas de Plástico', desc: 'A clássica estrutura inicial na calçada do Bar do Zé.', cost: 0, requires: [], starter: true, x: 525, y: 42 },
         { id: 'freezer', branch: 'moveis', icon: '❄️', name: 'Freezer -4°C', desc: 'Reduz perda de gelo em 50% e aparece no SVG do bar.', cost: 180, requires: ['mesas_plastico'], x: 458, y: 146 },
+        { id: 'banquinhos', branch: 'moveis', icon: '🪵', name: 'Banquinhos de Madeira', desc: 'Freguês senta no balcão, pede mais uma rodada e demora pra ir embora. +Satisfação e +tolerância ao preço.', cost: 260, requires: ['freezer'], x: 452, y: 248 },
         { id: 'tv', branch: 'moveis', icon: '📺', name: 'TV de Futebol', desc: 'Aumenta movimento e tolerância ao preço! Aparece na parede.', cost: 210, requires: ['mesas_plastico'], x: 592, y: 146 },
-        { id: 'banquinhos', branch: 'moveis', icon: '🪑', name: 'Banquinhos de Madeira', desc: 'O freguês senta, pede mais uma rodada e demora pra ir embora: +satisfação e +tolerância ao preço! Aparece no balcão.', cost: 260, requires: ['freezer'], x: 458, y: 248 },
-        { id: 'toldo', branch: 'moveis', icon: '⛱️', name: 'Toldo Retrátil', desc: 'Protege os clientes da chuva fina (precisa Freezer ou TV).', cost: 260, requires: ['freezer', 'tv'], reqMode: 'any', x: 592, y: 248 },
+        { id: 'toldo', branch: 'moveis', icon: '⛱️', name: 'Toldo Retrátil', desc: 'Protege os clientes da chuva fina (precisa Freezer ou TV).', cost: 260, requires: ['freezer', 'tv'], reqMode: 'any', x: 598, y: 248 },
         { id: 'mesas', branch: 'moveis', icon: '✨', name: 'Luzinhas & Madeira', desc: '+30% movimento, +satisfação e visual noturno lindo no bar.', cost: 360, requires: ['toldo'], x: 525, y: 348 },
 
         // 4. Ramo Equipe & Automação
@@ -1535,7 +1549,7 @@
           if (hasUpgrade('picanha')) fairPrice += 8.0;
         }
         if (hasUpgrade('tv')) fairPrice += 1.5;
-        if (hasUpgrade('banquinhos')) fairPrice += 1.5;
+        if (hasUpgrade('banquinhos')) fairPrice += 2.0;
         const bubble = c.el.querySelector('.bubble');
 
         if (price > fairPrice * 1.45 && Math.random() < 0.72) {
@@ -1578,7 +1592,7 @@
           } else if (hasUpgrade('tv') && Math.random() < 0.35) {
             addThought('Show assistir o futebol aqui no Bar do Zé!', 'happy', c.arch);
           } else if (hasUpgrade('banquinhos') && Math.random() < 0.3) {
-            addThought('Sentar no banquinho e pedir mais uma, que vida boa!', 'happy', c.arch);
+            addThought('Sentar no banquinho com uma gelada, não tem preço!', 'happy', c.arch);
           } else if (c.item === 'beer' && hasUpgrade('freezer')) {
             addThought('Essa cerveja tá trincando!', 'happy', c.arch);
           } else if (c.item === 'food' && hasUpgrade('coxinha')) {
@@ -1652,6 +1666,28 @@
             break;
           }
         }
+      }
+
+      function getLowStockItems() {
+        return STOCK_CATALOG
+          .map(item => ({ ...item, qty: Math.floor(state.stock[item.key] || 0) }))
+          .filter(item => item.qty <= 10)
+          .map(item => ({ ...item, status: item.qty <= 0 ? 'ESGOTADO' : 'BAIXO' }));
+      }
+
+      function tryOpenBar() {
+        if (isRunning) return;
+        const critical = getLowStockItems();
+        if (critical.length === 0) { startDay(); return; }
+        const list = document.getElementById('low-stock-list');
+        if (list) {
+          list.innerHTML = critical.map(item => `
+            <div class="flex justify-between items-center bg-[#FFFBF0] border-2 border-[#2C221E] rounded-lg px-3 py-1.5">
+              <span class="font-bold">${item.icon} ${item.name}</span>
+              <span class="font-bold ${item.status === 'ESGOTADO' ? 'text-[#B84A39]' : 'text-[#B87A2E]'}">${item.qty} — ${item.status}</span>
+            </div>`).join('');
+        }
+        document.getElementById('low-stock-modal').classList.remove('hidden');
       }
 
       function startDay() {
@@ -1772,7 +1808,15 @@
         renderResultsScreen(state.lastResult);
       });
 
-      document.getElementById('btn-open-bar').addEventListener('click', startDay);
+      document.getElementById('btn-open-bar').addEventListener('click', tryOpenBar);
+      document.getElementById('btn-lowstock-goto-stock').addEventListener('click', () => {
+        document.getElementById('low-stock-modal').classList.add('hidden');
+        showSubscreen('estoque');
+      });
+      document.getElementById('btn-lowstock-open-anyway').addEventListener('click', () => {
+        document.getElementById('low-stock-modal').classList.add('hidden');
+        startDay();
+      });
       document.getElementById('btn-end-day').addEventListener('click', endDay);
 
       document.getElementById('btn-next-day').addEventListener('click', () => {
