@@ -364,6 +364,7 @@
                 <p id="hub-newsflash" class="font-hand text-xl sm:text-2xl leading-snug text-[#2C221E] mt-2">
                   Calorão na esquina! Hoje o pessoal vai procurar cerveja trincando.
                 </p>
+                <p id="hub-exigentes" class="text-[11px] sm:text-xs font-bold leading-snug text-[#7A5A12] bg-[#E5A93C]/25 border border-[#2C221E]/40 rounded px-2 py-1 mt-2"></p>
               </div>
               <div class="grid grid-cols-2 gap-2 mt-3 pt-2 border-t-2 border-[#2C221E]/15 text-xs sm:text-sm font-bold">
                 <div class="flex items-center gap-2">
@@ -1055,7 +1056,6 @@
         { id: 'show', branch: 'entretenimento', icon: '🎤', name: 'Show ao Vivo', desc: 'Palco com músico na calçada: +35% movimento e +satisfação. A evolução do entretenimento!', cost: 420, requires: ['sinuca', 'caixasom'], reqMode: 'any', x: 965, y: 242 },
         { id: 'radio', branch: 'entretenimento', icon: '📻', name: 'Anúncio na Rádio', desc: 'Destrava o anúncio diário na rádio do bairro no Marketing: +40% movimento (maior em dia nublado ou de chuva).', cost: 200, requires: ['caixasom'], x: 965, y: 342 },
         { id: 'banca', branch: 'entretenimento', icon: '🃏', name: 'Banca de Troca', desc: 'Destrava a banca diária de troca de figurinhas no Marketing: +30% movimento (dobro em Dia de Jogo do Brasil).', cost: 160, requires: ['radio'], x: 965, y: 442 },
-        { id: 'album', branch: 'entretenimento', icon: '📒', name: 'Álbum de Figurinhas', desc: 'Vende o álbum de figurinhas no balcão: R$ 12 por álbum vendido a cada hora de expediente (3 por hora em Dia de Jogo do Brasil). Com ele, a Banca de Troca atrai ainda mais gente nos jogos do Brasil (+90% movimento).', cost: 220, requires: ['banca'], x: 965, y: 542 },
 
         // 6. Ramo Decorações (GDD §8)
         { id: 'quadro_time', branch: 'decoracoes', icon: '🖼️', name: 'Quadro do Time', desc: 'Quadro do time do coração na parede: +satisfação e charme no bar.', cost: 120, requires: [], x: 1185, y: 42 },
@@ -1219,10 +1219,9 @@
       let spawnCooldown = 0;
       let activeCustomers = [];
       let cidSeq = 1;
-      let dayStats = { revenue: 0, sales: 0, missed: 0, extraRevenue: 0, reorders: 0, sinucaHours: 0, fiadoToday: 0, comboRevenue: 0, comboSales: 0, albumRevenue: 0, albumSales: 0, regularsSpawned: 0 };
+      let dayStats = { revenue: 0, sales: 0, missed: 0, extraRevenue: 0, reorders: 0, sinucaHours: 0, fiadoToday: 0, comboRevenue: 0, comboSales: 0, regularsSpawned: 0, exigentServed: 0, exigentLost: 0 };
       let tvBroken = false; // TV de Futebol pifou neste expediente (zera a cada novo dia)
       let lastSinucaHour = 0; // última hora de expediente já paga pela sinuca
-      let lastAlbumHour = 0; // última hora de expediente já paga pelo álbum de figurinhas
 
       function addThought(text, mood, archetype) {
         const arch = archetype || CUSTOMER_ARCHETYPES[Math.floor(Math.random() * CUSTOMER_ARCHETYPES.length)];
@@ -1379,6 +1378,8 @@
         if (popVal) popVal.textContent = `${Math.round(state.popularity)}%`;
         const news = document.getElementById('hub-newsflash');
         if (news) news.textContent = state.event.text + (state.activeMarketing.includes('radio') ? ' 📻 Anúncio na rádio do bairro no ar!' : '');
+        const exigentes = document.getElementById('hub-exigentes');
+        if (exigentes) exigentes.textContent = exigentNotice();
         const barNameEl = document.getElementById('home-bar-level-name');
         if (barNameEl) barNameEl.textContent = BAR_LEVELS[state.barLevel || 0].name;
         const barNextEl = document.getElementById('home-bar-next');
@@ -1682,16 +1683,12 @@
         el.innerHTML = MARKETING.map(m => {
           const active = state.activeMarketing.includes(m.id);
           const locked = m.requiresUpgrade && !hasUpgrade(m.requiresUpgrade);
-          // Com o Álbum de Figurinhas, a banca atrai ainda mais gente no jogo do Brasil.
-          const desc = (m.id === 'banca' && hasUpgrade('album'))
-            ? m.desc + ' Com o Álbum de Figurinhas, o movimento no jogo sobe para +90%!'
-            : m.desc;
           if (locked) {
             return `
               <div class="ink-box p-3 flex items-center justify-between gap-2 bg-[#E8DAC0] opacity-70">
                 <div>
                   <div class="font-bold text-sm sm:text-base">🔒 ${m.name}</div>
-                  <div class="text-xs opacity-80">${desc}</div>
+                  <div class="text-xs opacity-80">${m.desc}</div>
                 </div>
                 <span class="text-[11px] font-bold bg-[#2C221E] text-[#FFFBF0] px-2.5 py-1 rounded-full shrink-0">Destrave em Melhorias</span>
               </div>
@@ -1701,7 +1698,7 @@
             <div class="ink-box p-3 flex items-center justify-between gap-2 ${active ? 'bg-[#E5A93C]/25' : 'bg-[#FFFBF0]'}">
               <div>
                 <div class="font-bold text-sm sm:text-base">${m.name}</div>
-                <div class="text-xs opacity-80">${desc}</div>
+                <div class="text-xs opacity-80">${m.desc}</div>
               </div>
               ${active
                 ? `<span class="text-xs font-bold text-[#3E7A4E] shrink-0">Ativo hoje</span>`
@@ -1927,7 +1924,7 @@
 
       function getMarketingTraffic(m) {
         if (m.id === 'radio' && (state.weather.id === 'nublado' || state.weather.id === 'chuva')) return m.boostRain || m.traffic;
-        if (m.id === 'banca' && state.event && state.event.id === 'jogo') return hasUpgrade('album') ? 0.9 : (m.boostGame || m.traffic);
+        if (m.id === 'banca' && state.event && state.event.id === 'jogo') return m.boostGame || m.traffic;
         return m.traffic;
       }
 
@@ -1951,6 +1948,65 @@
         return f;
       }
 
+      // ---- CLIENTES EXIGENTES (Card #17: Exigências de Reputação) ----
+      // A fama do bar atrai fregueses mais exigentes. Chance de um cliente
+      // nascer exigente conforme a reputação (GDD §9: níveis 15 / 50 / 120).
+      function exigentChance() {
+        if (state.reputation >= 120) return 0.45;
+        if (state.reputation >= 50) return 0.30;
+        if (state.reputation >= 15) return 0.15;
+        return 0;
+      }
+      // Conforto do bar: melhorias de estrutura, clima e decoração.
+      function comfortScore() {
+        return ['banquinhos', 'toldo', 'mesas', 'tv', 'show', 'neon', 'planta', 'quadro_time'].filter(id => hasUpgrade(id)).length;
+      }
+      // Conforto mínimo que um cliente exigente espera, por faixa de reputação.
+      function comfortNeeded() {
+        if (state.reputation >= 120) return 4;
+        if (state.reputation >= 50) return 3;
+        return 2;
+      }
+      // O que o cliente exigente aceita pedir: só bebida/comida premium.
+      function premiumOptions() {
+        const opts = [];
+        if (hasUpgrade('caipirinha')) opts.push('drink');
+        if (hasUpgrade('coxinha') && (hasUpgrade('calabresa') || hasUpgrade('picanha'))) opts.push('food');
+        if (hasUpgrade('combo')) opts.push('combo');
+        if (hasUpgrade('chopp')) opts.push('beer');
+        return opts;
+      }
+      // Texto do Jornal do Bairro sobre os clientes exigentes.
+      function exigentNotice() {
+        if (state.reputation >= 120) return '🎩 O bar virou referência: clientes exigentes chegam esperando o melhor — cardápio premium, conforto e atendimento rápido!';
+        if (state.reputation >= 50) return '🎩 A fama cresceu: clientes exigentes aparecem com frequência e reparam em tudo — comida, conforto e agilidade.';
+        if (state.reputation >= 15) return '🎩 O boca a boca trouxe clientes mais exigentes: eles querem bebida e comida melhores, mais conforto e atendimento rápido.';
+        return '⭐ Com ⭐ 15 de reputação, clientes mais exigentes vão começar a aparecer no bar.';
+      }
+      // Cliente exigente que desiste na chegada (cardápio fraco ou pouco conforto).
+      function rejectExigent(c) {
+        const bubble = c.el.querySelector('.bubble');
+        if (bubble) bubble.textContent = '😤';
+        dayStats.missed++;
+        dayStats.exigentLost = (dayStats.exigentLost || 0) + 1;
+        state.satisfaction = Math.max(10, state.satisfaction - 2);
+        spawnFloatText(c.x, 60, 'Exigente demais!', '#B84A39');
+        if (c.exigentFail === 'menu') {
+          addThought('Vim pela fama do bar, mas o cardápio não tem nada à altura...', 'angry', c.arch);
+        } else {
+          addThought('Com essa reputação, esperava mais conforto nesse bar...', 'angry', c.arch);
+        }
+        if (c.isRegular) loseRegular(c.arch);
+        c.state = 'leaving';
+        const umb = c.el.querySelector('.umbrella-svg');
+        if (umb && c.isRain) umb.classList.remove('umbrella-hidden');
+        c.el.firstElementChild.classList.remove('customer-idle');
+        c.el.firstElementChild.classList.remove('customer-waiting');
+        c.el.firstElementChild.classList.add('customer-walk');
+        document.getElementById('play-missed').textContent = dayStats.missed;
+        updateHUD();
+      }
+
       function spawnCustomer() {
         const layer = document.getElementById('customers-layer');
         if (!layer) return;
@@ -1963,6 +2019,8 @@
         const fromLeft = Math.random() < 0.5;
         const targetX = 34 + Math.random() * 30;
         const startX = fromLeft ? -8 : 108;
+        // Cliente exigente: só aceita bebida/comida premium e repara no conforto.
+        const isExigent = !regular && Math.random() < exigentChance();
         const options = ['beer'];
         if (hasUpgrade('caipirinha')) options.push('drink');
         if (hasUpgrade('coxinha')) options.push('food');
@@ -1970,7 +2028,17 @@
           options.push('combo');
           if (state.event && state.event.id === 'jogo') options.push('combo');
         }
-        const item = options[Math.floor(Math.random() * options.length)];
+        let item = options[Math.floor(Math.random() * options.length)];
+        let exigentFail = null; // 'menu' | 'conforto' — motivo da recusa na chegada
+        if (isExigent) {
+          const premium = premiumOptions();
+          if (premium.length === 0) {
+            exigentFail = 'menu';
+          } else {
+            item = premium[Math.floor(Math.random() * premium.length)];
+            if (comfortScore() < comfortNeeded()) exigentFail = 'conforto';
+          }
+        }
         const arch = regular ? { name: regular.name, type: regular.type } : CUSTOMER_ARCHETYPES[Math.floor(Math.random() * CUSTOMER_ARCHETYPES.length)];
         const isRain = state.weather.id === 'chuva';
         const umbColors = ['#B84A39', '#5B9BD5', '#E5A93C', '#3E7A4E', '#8E6BA8'];
@@ -1982,6 +2050,7 @@
         el.innerHTML = `
           <div class="flex flex-col items-center customer-walk">
             ${regular ? '<div class="text-sm leading-none -mb-0.5" title="Freguês Fiel">⭐</div>' : ''}
+            ${isExigent ? '<div class="text-sm leading-none -mb-0.5" title="Cliente Exigente">🎩</div>' : ''}
             <div class="bubble mb-0.5 bg-[#FFFBF0] border-2 border-[#2C221E] rounded-full px-2 py-0.5 text-sm shadow-sm">
               ${item === 'beer' ? '🍺' : item === 'drink' ? '🍋' : item === 'combo' ? '🍺+🥟' : '🥟'}
             </div>
@@ -1991,7 +2060,7 @@
         `;
         layer.appendChild(el);
 
-        const c = { id: cidSeq++, el, item, arch, isRain, isRegular: !!regular, x: startX, targetX, state: 'entering', waitTicks: 0, exitX: fromLeft ? 112 : -12 };
+        const c = { id: cidSeq++, el, item, arch, isRain, isRegular: !!regular, isExigent, exigentFail, x: startX, targetX, state: 'entering', waitTicks: 0, exitX: fromLeft ? 112 : -12 };
         el.addEventListener('click', () => {
           if (c.state === 'waiting') serveCustomer(c, true);
         });
@@ -2031,10 +2100,11 @@
         const bubble = c.el.querySelector('.bubble');
 
         const cleanEase = hasUpgrade('faxineiro') ? 0.7 : 0; // bar limpo: cliente perdido reclama menos
-        const priceLimit = fairPrice * 1.45 * (c.isRegular ? 1.2 : 1); // freguês fiel tolera preço maior
+        const priceLimit = fairPrice * 1.45 * (c.isRegular ? 1.2 : 1) * (c.isExigent ? 1.25 : 1); // freguês fiel tolera preço maior; exigente paga mais por qualidade
         if (price > priceLimit && Math.random() < 0.72) {
           bubble.textContent = '💸 Caro!';
           dayStats.missed++;
+          if (c.isExigent) dayStats.exigentLost = (dayStats.exigentLost || 0) + 1;
           state.satisfaction = Math.max(10, state.satisfaction - (2.2 - cleanEase));
           spawnFloatText(c.x, 60, 'Caro!', '#B84A39');
           addThought('Tá meio caro pro meu bolso hoje.', 'angry', c.arch);
@@ -2042,6 +2112,7 @@
         } else if ((c.item === 'combo' ? (state.stock.beer < 1 || state.stock.food < 1) : state.stock[c.item] < 1)) {
           bubble.textContent = '❌ Acabou!';
           dayStats.missed++;
+          if (c.isExigent) dayStats.exigentLost = (dayStats.exigentLost || 0) + 1;
           state.satisfaction = Math.max(10, state.satisfaction - (2.5 - cleanEase));
           spawnFloatText(c.x, 60, 'Sem estoque!', '#B84A39');
           addThought('Vim atrás de pedir e já acabou o estoque!', 'angry', c.arch);
@@ -2049,6 +2120,7 @@
         } else if (iceNeed > 0 && state.stock.ice < iceNeed) {
           bubble.textContent = '🔥 Quente!';
           dayStats.missed++;
+          if (c.isExigent) dayStats.exigentLost = (dayStats.exigentLost || 0) + 1;
           state.satisfaction = Math.max(10, state.satisfaction - (2 - cleanEase));
           spawnFloatText(c.x, 60, 'Sem gelo!', '#B84A39');
           addThought('Sem gelo não dá, cerveja quente ninguém merece!', 'angry', c.arch);
@@ -2061,10 +2133,10 @@
           if (c.item === 'food' && hasUpgrade('chapeiro')) bonusMult = 1.25;
           if (c.item === 'beer' && hasUpgrade('chopp')) bonusMult = 1.3;
           if (c.item === 'combo' && hasUpgrade('chapeiro')) bonusMult = 1.15;
-          const total = (price * bonusMult) + (manualBonus ? 1.5 : 0) + (c.isRegular ? 2 : 0);
+          const total = (price * bonusMult) + (manualBonus ? 1.5 : 0) + (c.isRegular ? 2 : 0) + (c.isExigent ? 3 : 0); // exigente satisfeito deixa R$ 3,00 de gorjeta
           const rainToldoBonus = (c.isRain && hasUpgrade('toldo')) ? 1.2 : 0;
           const decorCount = ['quadro_time', 'planta', 'neon'].filter(id => hasUpgrade(id)).length;
-          state.satisfaction = Math.min(100, state.satisfaction + (hasUpgrade('mesas') ? 1.6 : 0.9) + (hasUpgrade('banquinhos') ? 0.5 : 0) + (hasUpgrade('show') ? 0.8 : 0) + (hasUpgrade('faxineiro') ? 0.6 : 0) + decorCount * 0.3 + rainToldoBonus + BAR_LEVELS[state.barLevel || 0].sat + (hasUpgrade('fiado') && state.fiadoOn ? 0.2 : 0));
+          state.satisfaction = Math.min(100, state.satisfaction + (hasUpgrade('mesas') ? 1.6 : 0.9) + (hasUpgrade('banquinhos') ? 0.5 : 0) + (hasUpgrade('show') ? 0.8 : 0) + (hasUpgrade('faxineiro') ? 0.6 : 0) + decorCount * 0.3 + rainToldoBonus + BAR_LEVELS[state.barLevel || 0].sat + (hasUpgrade('fiado') && state.fiadoOn ? 0.2 : 0) + (c.isExigent ? 1 : 0));
           // Fiado do Zé: freguês satisfeito consome agora e paga amanhã.
           const isFiadoSale = hasUpgrade('fiado') && state.fiadoOn && state.satisfaction >= 60 && Math.random() < 0.25;
           if (isFiadoSale) {
@@ -2083,6 +2155,7 @@
             spawnFloatText(c.x, 58, `+R$ ${fmt(total)}`, '#2B5937');
           }
           dayStats.sales += 1;
+          if (c.isExigent) dayStats.exigentServed = (dayStats.exigentServed || 0) + 1;
           // Freguês Fiel: quem sai satisfeito pode virar habitué de amanhã.
           if (hasUpgrade('fregues')) {
             state.nextDayRegulars = state.nextDayRegulars || [];
@@ -2097,7 +2170,9 @@
             }
           }
 
-          if (c.isRain && hasUpgrade('toldo')) {
+          if (c.isExigent) {
+            addThought('Atendimento à altura! Esse bar merece a fama. 🎩', 'happy', c.arch);
+          } else if (c.isRain && hasUpgrade('toldo')) {
             addThought('Ainda bem que tem toldo pra essa chuva!', 'happy', c.arch);
           } else if (c.isRain && !hasUpgrade('toldo')) {
             addThought('Tá molhando tudo! Um toldo faria falta aqui.', 'angry', c.arch);
@@ -2115,8 +2190,6 @@
             addThought('Combo do torcedor! Cerveja e petisco, perfeito!', 'happy', c.arch);
           } else if (hasUpgrade('sinuca') && Math.random() < 0.25) {
             addThought('Depois dessa, vou jogar uma sinuca!', 'happy', c.arch);
-          } else if (hasUpgrade('album') && Math.random() < 0.25) {
-            addThought('Comprei o álbum de figurinhas aqui no bar, agora é só completar!', 'happy', c.arch);
           } else if (hasUpgrade('neon') && Math.random() < 0.2) {
             addThought('Esse letreiro neon ficou show!', 'happy', c.arch);
           } else if (hasUpgrade('faxineiro') && Math.random() < 0.25) {
@@ -2140,7 +2213,7 @@
         // marketing "Som na Caixa"): o freguês fica mais tempo no bar e pede
         // de novo — no máximo 1 segundo pedido por visita.
         let secondOrder = false;
-        if (hasUpgrade('caixasom') && !c.reordered && Math.random() < 0.45) {
+        if (hasUpgrade('caixasom') && !c.reordered && !c.isExigent && Math.random() < 0.45) {
           secondOrder = true;
         }
         if (secondOrder) {
@@ -2191,23 +2264,6 @@
               updateHUD();
             }
           }
-          // Álbum de Figurinhas: vendido no balcão, R$ 12 cada — 1 por hora,
-          // 3 por hora em Dia de Jogo do Brasil (a turma completa o álbum).
-          if (hasUpgrade('album')) {
-            const hrAlbum = Math.floor(simMinute / 60);
-            if (hrAlbum > lastAlbumHour) {
-              const nHoras = hrAlbum - lastAlbumHour;
-              lastAlbumHour = hrAlbum;
-              const porHora = (state.event && state.event.id === 'jogo') ? 3 : 1;
-              const vendidos = nHoras * porHora;
-              const ganhoAlbum = vendidos * 12;
-              state.cash += ganhoAlbum;
-              dayStats.albumRevenue = (dayStats.albumRevenue || 0) + ganhoAlbum;
-              dayStats.albumSales = (dayStats.albumSales || 0) + vendidos;
-              spawnFloatText(58, 84, `+R$ ${fmt(ganhoAlbum)} 📒`, '#2B5937');
-              updateHUD();
-            }
-          }
           const hour = 12 + Math.floor(simMinute / 60);
           const min = Math.floor(simMinute % 60);
           document.getElementById('play-clock').textContent = `${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
@@ -2243,9 +2299,13 @@
                 c.el.firstElementChild.classList.add('customer-idle');
               }
             } else if (c.state === 'waiting') {
+              // Cliente exigente sem cardápio premium ou sem conforto desiste na hora.
+              if (c.isExigent && c.exigentFail) { rejectExigent(c); continue; }
               c.waitTicks++;
               let threshold = hasUpgrade('garcom') ? 8 : (hasUpgrade('garcom_novo') ? 12 : (hasUpgrade('sobrinho') ? 14 : 22));
               if (c.isRegular) threshold = Math.max(4, Math.ceil(threshold / 2));
+              // Cliente exigente tem pouca paciência: espera quase metade do tempo.
+              if (c.isExigent) threshold = Math.max(4, Math.ceil(threshold * 0.55));
               if (c.waitTicks >= threshold) serveCustomer(c, false);
             } else if (c.state === 'leaving') {
               c.x += Math.sign(c.exitX - c.x) * 1.35;
@@ -2295,11 +2355,10 @@
         if (tvChip) tvChip.classList.add('hidden');
         simMinute = 0;
         lastSinucaHour = 0;
-        lastAlbumHour = 0;
         spawnCooldown = 3;
         state.todayRegulars = (state.nextDayRegulars || []).slice(0, 3);
         state.nextDayRegulars = [];
-        dayStats = { revenue: 0, sales: 0, missed: 0, extraRevenue: 0, reorders: 0, sinucaHours: 0, fiadoToday: 0, comboRevenue: 0, comboSales: 0, albumRevenue: 0, albumSales: 0, regularsSpawned: 0 };
+        dayStats = { revenue: 0, sales: 0, missed: 0, extraRevenue: 0, reorders: 0, sinucaHours: 0, fiadoToday: 0, comboRevenue: 0, comboSales: 0, regularsSpawned: 0, exigentServed: 0, exigentLost: 0 };
         document.getElementById('customers-layer').innerHTML = '';
         activeCustomers = [];
         document.getElementById('play-sales').textContent = '0';
@@ -2317,13 +2376,13 @@
           ${res.extraRevenue ? `<div class="flex justify-between"><span>Renda extra (sinuca)</span><span class="font-bold text-[#3E7A4E]">R$ ${fmt(res.extraRevenue)}</span></div>` : ''}
           ${res.reorders ? `<div class="flex justify-between"><span>Segundos pedidos (caixa de som)</span><span>${res.reorders}</span></div>` : ''}
           ${res.comboRevenue ? `<div class="flex justify-between"><span>Combo do Torcedor (${res.comboSales} vendas)</span><span class="font-bold text-[#3E7A4E]">R$ ${fmt(res.comboRevenue)}</span></div>` : ''}
-          ${res.albumRevenue ? `<div class="flex justify-between"><span>Álbum de Figurinhas (${res.albumSales} vendidos)</span><span class="font-bold text-[#3E7A4E]">R$ ${fmt(res.albumRevenue)}</span></div>` : ''}
           ${res.fiadoPaid ? `<div class="flex justify-between"><span>Fiado recebido hoje</span><span class="font-bold text-[#3E7A4E]">+R$ ${fmt(res.fiadoPaid)}</span></div>` : ''}
           ${res.fiadoCalote ? `<div class="flex justify-between"><span>Calote no fiado</span><span class="text-[#B84A39] font-bold">-R$ ${fmt(res.fiadoCalote)}</span></div>` : ''}
           ${res.fiadoToday ? `<div class="flex justify-between"><span>Fiado a receber (paga amanhã)</span><span>R$ ${fmt(res.fiadoToday)}</span></div>` : ''}
           <div class="flex justify-between"><span>Aluguel / Luz / Água</span><span class="text-[#B84A39]">-R$ ${fmt(res.expenses)}</span></div>
           <div class="flex justify-between"><span>Gelo derretido no dia</span><span>${res.iceMelted} porções</span></div>
           <div class="flex justify-between"><span>Clientes perdidos</span><span class="${res.missed > 0 ? 'text-[#B84A39] font-bold' : ''}">${res.missed}</span></div>
+          ${res.exigentServed || res.exigentLost ? `<div class="flex justify-between"><span>🎩 Clientes exigentes</span><span>${res.exigentServed || 0} atendidos • ${res.exigentLost || 0} perdidos</span></div>` : ''}
           <div class="flex justify-between"><span>Satisfação do público</span><span>${Math.round(state.satisfaction)}%</span></div>
           <div class="flex justify-between"><span>Reputação ganha</span><span class="font-bold">⭐ +${res.repGained}</span></div>
           ${res.autoBoughtText ? `<div class="text-xs bg-[#E5A93C]/25 border border-[#2C221E] rounded px-2 py-0.5 leading-normal my-1">🧑‍💼 Gerente de Compras: ${res.autoBoughtText}</div>` : ''}
@@ -2391,8 +2450,6 @@
           reorders: dayStats.reorders || 0,
           comboRevenue: dayStats.comboRevenue || 0,
           comboSales: dayStats.comboSales || 0,
-          albumRevenue: dayStats.albumRevenue || 0,
-          albumSales: dayStats.albumSales || 0,
           fiadoPaid,
           fiadoCalote,
           fiadoToday,
@@ -2400,7 +2457,9 @@
           iceMelted,
           sales: dayStats.sales,
           missed: dayStats.missed,
-          profit: dayStats.revenue + (dayStats.extraRevenue || 0) + (dayStats.albumRevenue || 0) + fiadoPaid - expenses,
+          exigentServed: dayStats.exigentServed || 0,
+          exigentLost: dayStats.exigentLost || 0,
+          profit: dayStats.revenue + (dayStats.extraRevenue || 0) + fiadoPaid - expenses,
           repGained,
           autoBoughtText
         };
