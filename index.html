@@ -1137,7 +1137,11 @@
             stock: { ...DEFAULT_STATE.stock, ...(parsed.stock || {}) },
             prices: { ...DEFAULT_STATE.prices, ...(parsed.prices || {}) },
             recipes: { ...DEFAULT_STATE.recipes, ...(parsed.recipes || {}) },
-            upgrades: Array.isArray(parsed.upgrades) ? parsed.upgrades : [...DEFAULT_STATE.upgrades],
+            // Corrige saves antigos: completa os nós iniciais (ex.: mesas_plastico)
+            // que faltam no save, sem apagar nada que o jogador já comprou.
+            upgrades: Array.isArray(parsed.upgrades)
+              ? [...new Set([...DEFAULT_STATE.upgrades, ...parsed.upgrades])]
+              : [...DEFAULT_STATE.upgrades],
             activeMarketing: Array.isArray(parsed.activeMarketing) ? parsed.activeMarketing : [],
             thoughts: Array.isArray(parsed.thoughts) ? parsed.thoughts : []
           };
