@@ -233,6 +233,23 @@
     }
     .tree-scroll::-webkit-scrollbar { height: 7px; width: 7px; }
     .tree-scroll::-webkit-scrollbar-thumb { background: #C2B097; border-radius: 99px; }
+
+    /* Prévia visual dos níveis do bar (Card #28): a fachada em miniatura viva.
+       Altura via padding-top (56,25% = 16:9) e flex:none para o tamanho não
+       ser esmagado pelo flex/grid do card. */
+    .bar-level-preview {
+      position: relative;
+      width: 100%;
+      height: 0;
+      padding-top: 56.25%;
+      overflow: hidden;
+      border-radius: 13px 13px 0 0;
+      border-bottom: 3px solid var(--ink);
+      background: #CFE7F5;
+      flex: none;
+    }
+    .bar-level-preview svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+    .bar-level-preview.dim { opacity: 0.7; }
   </style>
 </head>
 <body>
@@ -1710,6 +1727,7 @@
           const isCurrent = state.barLevel === idx;
           const isNext = state.barLevel + 1 === idx;
           const isPast = idx < state.barLevel;
+          const isFuture = idx > state.barLevel + 1;
           const canAfford = state.cash >= lvl.cost;
           const repOk = state.reputation >= lvl.rep;
           const blocked = isNext && (!canAfford || !repOk);
@@ -1720,7 +1738,9 @@
             lvl.sat > 0 ? `+${lvl.sat} satisfação/atendimento` : null
           ].filter(Boolean).join(' • ') || 'O bar onde tudo começou.';
           return `
-            <div class="ink-box p-3.5 flex flex-col justify-between gap-2 ${isCurrent ? 'bg-[#3E7A4E]/15 border-[#3E7A4E]' : 'bg-[#FFFBF0]'}">
+            <div class="ink-box flex flex-col ${isCurrent ? 'bg-[#3E7A4E]/15 border-[#3E7A4E]' : 'bg-[#FFFBF0]'}">
+              <div class="bar-level-preview ${isFuture ? 'dim' : ''}" data-level="${idx}"></div>
+              <div class="p-3.5 flex flex-col justify-between gap-2 flex-1">
               <div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="font-bold text-base">${lvl.icon} ${idx + 1}. ${lvl.name}</span>
@@ -1733,9 +1753,24 @@
                 <span class="text-sm font-bold">${idx === 0 ? 'Grátis' : `R$ ${fmt(lvl.cost)}`}${lvl.rep > 0 ? ` • ⭐ ${lvl.rep} Rep` : ''}</span>
                 ${isNext ? `<button data-bar-buy="${idx}" class="ink-btn bg-[#3E7A4E] text-[#FFFBF0] px-4 py-2 text-xs font-bold" ${blocked ? 'disabled' : ''}>${blocked ? (canAfford ? `Faltam ⭐ ${lvl.rep - state.reputation} Rep` : `Faltam R$ ${fmt(lvl.cost - state.cash)}`) : 'TROCAR DE BAR'}</button>` : ''}
               </div>
+              </div>
             </div>
           `;
         }).join('');
+
+        // Prévia visual de cada nível (Card #28): o próprio desenho da fachada
+        // em miniatura viva dentro do card. Cada prévia mostra as camadas
+        // barlvl-* daquele nível; as classes são removidas do clone para o
+        // syncAllSVGs() não sobrescrever a prévia com o nível atual do jogador.
+        el.querySelectorAll('.bar-level-preview').forEach(slot => {
+          if (!barTpl) return;
+          const lvlIdx = Number(slot.dataset.level);
+          slot.appendChild(barTpl.content.cloneNode(true));
+          slot.querySelectorAll('.barlvl-1').forEach(g => { g.setAttribute('opacity', lvlIdx >= 1 ? '1' : '0'); g.classList.remove('barlvl-1'); });
+          slot.querySelectorAll('.barlvl-2').forEach(g => { g.setAttribute('opacity', lvlIdx >= 2 ? '1' : '0'); g.classList.remove('barlvl-2'); });
+          slot.querySelectorAll('.barlvl-3').forEach(g => { g.setAttribute('opacity', lvlIdx >= 3 ? '1' : '0'); g.classList.remove('barlvl-3'); });
+        });
+        applyBarName();
 
         el.querySelectorAll('button[data-bar-buy]').forEach(btn => btn.addEventListener('click', () => {
           const idx = Number(btn.dataset.barBuy);

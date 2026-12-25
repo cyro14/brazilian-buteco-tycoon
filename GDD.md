@@ -176,6 +176,8 @@ O antigo Ramo 6 — Funcionários foi **mesclado no Ramo 4 — Equipe & Automaç
 
 A intenção original da ideia do jogo: o Zé começa num bar simples residencial e, juntando caixa e reputação, troca de bar até chegar num bar chique. Cada nível é comprado em sequência na sub-tela `TROCAR DE BAR` do Hub Diário (também acessível pelo botão na tela inicial do hub, que mostra o nível atual e o próximo com o custo).
 
+A sub-tela mostra **um card por nível, com uma prévia visual da fachada daquele nível** — o próprio desenho da fachada em miniatura viva dentro do card, igual a uma screenshot do bar naquele nível — seguida de nome, custo, reputação exigida, efeitos e o estado do nível (atual, disponível para compra, bloqueado ou já comprado). Níveis ainda distantes aparecem com a prévia mais apagada.
+
 | Nível | Nome | Custo | Reputação exigida | Efeitos | Visual da fachada |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | 1 | **Bar Residencial Simples** | Grátis (inicial) | — | Base (sem bônus). | Fachada ocre original. |
