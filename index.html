@@ -27,6 +27,8 @@
       user-select: none;
     }
 
+    input[type="text"] { user-select: text; }
+
     html, body {
       width: 100vw;
       height: 100vh;
@@ -253,6 +255,13 @@
         <p class="font-hand text-xl sm:text-2xl text-[#5A4235] mt-1">Do litrão na calçada ao império da boemia!</p>
       </div>
 
+      <label class="w-full text-left">
+        <span class="block text-xs font-bold uppercase tracking-wide mb-1">🏷️ Nome do bar</span>
+        <input id="input-bar-name" type="text" maxlength="20" value="Bar do Zé" placeholder="Bar do Zé" autocomplete="off"
+          class="w-full bg-[#FFFBF0] border-2 border-[#2C221E] rounded-xl px-3 py-2.5 text-lg font-bold text-center outline-none" />
+        <span class="block text-[11px] opacity-70 mt-1 text-center">O nome aparece na fachada do bar.</span>
+      </label>
+
       <div class="flex flex-col gap-3 w-full">
         <button id="btn-title-continue" class="ink-btn bg-[#3E7A4E] text-[#FFFBF0] py-3.5 text-lg font-bold tracking-wide hidden">
           ▶ CONTINUAR (Dia <span id="title-save-day">1</span>)
@@ -388,7 +397,7 @@
           <!-- Right: Live Mini Preview of Bar do Zé -->
           <div class="md:col-span-6 ink-box overflow-hidden relative bg-[#CFE7F5] min-h-[180px] flex flex-col">
             <div id="hub-preview-slot" class="w-full h-full flex-1"></div>
-            <div class="absolute bottom-2 left-2 bg-[#FFFBF0]/90 border-2 border-[#2C221E] rounded-lg px-2.5 py-0.5 text-xs font-bold">
+            <div id="hub-preview-caption" class="absolute bottom-2 left-2 bg-[#FFFBF0]/90 border-2 border-[#2C221E] rounded-lg px-2.5 py-0.5 text-xs font-bold">
               📍 Bar do Zé • Fase 1
             </div>
           </div>
@@ -643,7 +652,7 @@
       <!-- Fachada Ocre -->
       <rect x="130" y="158" width="540" height="182" fill="#E5A93C" stroke="#2C221E" stroke-width="3" />
       <rect x="275" y="168" width="250" height="44" rx="8" fill="#FFFBF0" stroke="#2C221E" stroke-width="3" />
-      <text x="400" y="198" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="25" fill="#B84A39" letter-spacing="1">BAR DO ZÉ</text>
+      <text class="facade-sign-text" x="400" y="198" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="25" fill="#B84A39" letter-spacing="1">BAR DO ZÉ</text>
 
       <!-- Porta / Balcão -->
       <rect x="295" y="224" width="210" height="116" fill="#5A4235" stroke="#2C221E" stroke-width="3" />
@@ -873,6 +882,7 @@
 
       const DEFAULT_STATE = {
         day: 1,
+        barName: 'Bar do Zé',
         cash: 150,
         reputation: 0,
         popularity: 25,
@@ -924,6 +934,34 @@
         try {
           localStorage.setItem(SAVE_KEY, JSON.stringify(state));
         } catch {}
+      }
+
+      // ---- Nome do bar (Card #6): aparece na fachada ----
+      const DEFAULT_BAR_NAME = 'Bar do Zé';
+      const BAR_NAME_MAX = 20;
+
+      function sanitizeBarName(value) {
+        const cleaned = String(value || '').replace(/\s+/g, ' ').trim().slice(0, BAR_NAME_MAX);
+        return cleaned || DEFAULT_BAR_NAME;
+      }
+
+      function barNameFontSize(name) {
+        // A placa da fachada tem ~250px de largura; encolhe nomes longos para caber.
+        return Math.max(12, Math.min(25, Math.floor(235 / (Math.max(name.length, 1) * 0.62))));
+      }
+
+      function applyBarName() {
+        const name = sanitizeBarName(state.barName);
+        state.barName = name;
+        document.querySelectorAll('.facade-sign-text').forEach(el => {
+          el.textContent = name.toUpperCase();
+          el.setAttribute('font-size', barNameFontSize(name));
+        });
+        const caption = document.getElementById('hub-preview-caption');
+        if (caption) caption.textContent = `📍 ${name} • Fase 1`;
+        document.title = `Boteco Tycoon — ${name}`;
+        const input = document.getElementById('input-bar-name');
+        if (input && document.activeElement !== input) input.value = name;
       }
 
       function getChibiSVG(type = 0) {
@@ -982,7 +1020,7 @@
 
       function seedInitialThoughts() {
         if (Array.isArray(state.thoughts) && state.thoughts.length > 0) return;
-        addThought('O Bar do Zé tá com uma vibe muito boa!', 'happy', CUSTOMER_ARCHETYPES[0]);
+        addThought(`O ${state.barName} tá com uma vibe muito boa!`, 'happy', CUSTOMER_ARCHETYPES[0]);
         addThought('Esse Cachorro Caramelo na porta é patrimônio do bairro.', 'happy', CUSTOMER_ARCHETYPES[1]);
         if (!hasUpgrade('tv')) {
           addThought('Queria assistir o jogo aqui, falta uma TV...', 'neutral', CUSTOMER_ARCHETYPES[5]);
@@ -1001,6 +1039,9 @@
           slot.appendChild(barTpl.content.cloneNode(true));
         }
       });
+
+      // Aplica o nome do bar salvo (ou o padrão) em todas as fachadas montadas.
+      applyBarName();
 
       // Click na TV de Futebol no palco do expediente: conserta quando pifou
       const playTV = document.querySelector('#play-svg-slot .upg-visual-tv');
@@ -1651,7 +1692,7 @@
           } else if (c.isRain && !hasUpgrade('toldo')) {
             addThought('Tá molhando tudo! Um toldo faria falta aqui.', 'angry', c.arch);
           } else if (tvWorks() && Math.random() < 0.35) {
-            addThought('Show assistir o futebol aqui no Bar do Zé!', 'happy', c.arch);
+            addThought(`Show assistir o futebol aqui no ${state.barName}!`, 'happy', c.arch);
           } else if (tvBroken && Math.random() < 0.3) {
             addThought('A TV pifou bem no meio do jogo...', 'angry', c.arch);
           } else if (hasUpgrade('banquinhos') && Math.random() < 0.3) {
@@ -1853,7 +1894,23 @@
         document.getElementById('title-save-day').textContent = state.day;
       }
 
+      // ---- Nome do bar na tela inicial: digita, vê na fachada ao fundo e confirma ao entrar ----
+      const barNameInput = document.getElementById('input-bar-name');
+      if (barNameInput) {
+        barNameInput.value = sanitizeBarName(state.barName);
+        barNameInput.addEventListener('input', () => {
+          // Prévia ao vivo na fachada; só grava ao clicar NOVO JOGO ou CONTINUAR.
+          state.barName = sanitizeBarName(barNameInput.value);
+          applyBarName();
+        });
+      }
+
       document.getElementById('btn-title-continue').addEventListener('click', () => {
+        if (barNameInput) {
+          state.barName = sanitizeBarName(barNameInput.value);
+          saveState();
+        }
+        applyBarName();
         updateHUD();
         showSubscreen('home');
         showScreen('hub');
@@ -1862,8 +1919,10 @@
       document.getElementById('btn-title-new').addEventListener('click', () => {
         try { localStorage.removeItem(SAVE_KEY); } catch {}
         state = cloneObj(DEFAULT_STATE);
+        if (barNameInput) state.barName = sanitizeBarName(barNameInput.value);
         cart = { beer: 0, ice: 0, drink: 0, food: 0 };
         saveState();
+        applyBarName();
         updateHUD();
         showSubscreen('home');
         showScreen('hub');
@@ -1872,6 +1931,7 @@
       document.getElementById('btn-hub-to-title').addEventListener('click', () => {
         document.getElementById('btn-title-continue').classList.remove('hidden');
         document.getElementById('title-save-day').textContent = state.day;
+        applyBarName();
         showScreen('title');
       });
 
