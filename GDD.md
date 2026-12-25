@@ -71,7 +71,6 @@ Todos os upgrades geram impacto econômico e, nos móveis/estrutura, **impacto v
 | :--- | :--- | :---: | :--- |
 | **Mesas de Plástico** | Inicial | Grátis | Estrutura inicial na calçada. |
 | **Freezer -4°C** | Mesas de Plástico | R$ 180 | Reduz perda de gelo em 50% (aparece no bar). |
-| **Banquinhos de Madeira** | Freezer -4°C | R$ 260 | +Satisfação e +tolerância ao preço: o freguês senta e pede mais uma rodada (aparece no balcão). |
 | **TV de Futebol** | Mesas de Plástico | R$ 210 | +Movimento e +tolerância ao preço (aparece na parede). |
 | **Toldo Retrátil** | Freezer **OU** TV | R$ 260 | Protege os clientes da chuva (fecham o guarda-chuva). |
 | **Luzinhas & Madeira** | Toldo Retrátil | R$ 360 | +30% movimento, +satisfação e varal de luzinhas. |
@@ -124,3 +123,24 @@ Em jogos estilo *Lemonade Tycoon*, diversos clientes caminham e interagem simult
 2. Efeitos sonoros leves (tilintar de copos, chuva ambiente, moeda no caixa).
 3. Mais eventos aleatórios (fiscalização da prefeitura, falta de luz na rua, samba ao vivo).
 4. Substituição/integração opcional dos SVGs por sprites PNG recortados em aquarela minimalista.
+---
+
+## 8. Novos Ramos de Pesquisa (em definição)
+
+Ramos novos da árvore incremental, em pesquisa — efeitos e custos detalhados ainda a definir, salvo onde indicado.
+
+### Ramo 5 — 🎱 Entretenimento
+| Nó | Efeito |
+| :--- | :--- |
+| **Sinuca** | Gera renda por hora. |
+| **Caixa de Som** | Faz os clientes ficarem no bar consumindo mais; requer mesa e cadeira. |
+| **Show ao Vivo** | Evolução do ramo de Entretenimento. |
+
+### Ramo 6 — 🧑‍💼 Funcionários
+| Nó | Efeito |
+| :--- | :--- |
+| **Garçom** | A definir. |
+| **Faxineiro** | A definir. |
+
+### Ramo 7 — 🎨 Decorações
+* Itens de decoração para o bar — a definir.
