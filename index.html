@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Boteco Tycoon — Bar do Zé</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F5ECD7;
+      --paper-dark: #E8DAC0;
+      --ink: #2C221E;
+      --ochre: #E5A93C;
+      --ochre-light: #F3D186;
+      --bottle: #3E7A4E;
+      --bottle-dark: #2B5937;
+      --brick: #B84A39;
+      --ice: #5B9BD5;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Fredoka', system-ui, sans-serif;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(rgba(44, 34, 30, 0.05) 1px, transparent 0),
+        radial-gradient(rgba(184, 74, 57, 0.03) 1px, transparent 0);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+    }
+
+    .font-hand { font-family: 'Patrick Hand', cursive; }
+
+    /* Ink & Paper Styling */
+    .ink-panel {
+      background: #FFFBF0;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 4px 4px 0 rgba(44, 34, 30, 0.22);
+    }
+
+    .ink-box {
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 2px 2px 0 rgba(44, 34, 30, 0.14);
+    }
+
+    /* Umbrella transition for rain */
+    .umbrella-svg {
+      transition: transform 0.22s ease, opacity 0.2s ease;
+      transform-origin: bottom center;
+    }
+    .umbrella-hidden {
+      opacity: 0;
+      transform: scale(0.25) translateY(8px);
+      pointer-events: none;
+    }
+
+    .ink-btn {
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 0 3px 0 var(--ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      cursor: pointer;
+    }
+    .ink-btn:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 var(--ink);
+    }
+    .ink-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+    .ink-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    /* Screen Transitions */
+    .screen {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .screen.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* Sub-screen panels inside Hub */
+    .subscreen { display: none; height: 100%; min-height: 0; }
+    .subscreen.active { display: flex; flex-direction: column; }
+
+    /* Animations */
+    @keyframes paperBounce {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+    @keyframes paperIdle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2.5px); }
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -48px) scale(1.18); }
+    }
+    @keyframes rainFall {
+      0% { transform: translate(0, -10px); opacity: 0.7; }
+      100% { transform: translate(-22px, 100vh); opacity: 0; }
+    }
+    @keyframes nodePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(62, 122, 78, 0.55), 0 3px 0 #2C221E; }
+      50% { box-shadow: 0 0 0 6px rgba(62, 122, 78, 0), 0 3px 0 #2C221E; }
+    }
+
+    .customer-walk { animation: paperBounce 0.4s infinite ease-in-out; }
+    .customer-idle { animation: paperIdle 1.5s infinite ease-in-out; }
+
+    .float-text {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+      text-shadow: 1.5px 1.5px 0 #FFFBF0, -1.5px -1.5px 0 #FFFBF0, 1.5px -1.5px 0 #FFFBF0, -1.5px 1.5px 0 #FFFBF0;
+      animation: floatUp 1.05s ease-out forwards;
+      z-index: 40;
+      white-space: nowrap;
+    }
+
+    .rain-drop {
+      position: absolute;
+      width: 2.5px;
+      height: 18px;
+      background: rgba(91, 155, 213, 0.65);
+      border-radius: 99px;
+      pointer-events: none;
+      animation: rainFall 0.72s linear infinite;
+    }
+
+    input[type="range"] { accent-color: var(--bottle); cursor: pointer; }
+
+    /* Internal clean scrollbars only for long sub-lists */
+    .scroll-y { overflow-y: auto; }
+    .scroll-y::-webkit-scrollbar { width: 7px; }
+    .scroll-y::-webkit-scrollbar-track { background: transparent; }
+    .scroll-y::-webkit-scrollbar-thumb { background: #C2B097; border-radius: 99px; }
+
+    /* Lined notebook look for results */
+    .notebook-paper {
+      background-color: #FFFBF0;
+      background-image: repeating-linear-gradient(transparent, transparent 31px, rgba(91, 155, 213, 0.22) 32px);
+      background-size: 100% 32px;
+      line-height: 32px;
+    }
+
+    /* Skill Tree Styles */
+    .tree-node {
+      border: 2.5px solid #2C221E;
+      border-radius: 14px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      cursor: pointer;
+    }
+    .tree-node:hover { transform: translateY(-2px); }
+    .tree-node.locked {
+      background: #DFD6C7;
+      color: #6E655D;
+      opacity: 0.72;
+      box-shadow: 0 2px 0 rgba(44,34,30,0.4);
+    }
+    .tree-node.available {
+      background: #FFFBF0;
+      color: #2C221E;
+      border-color: #3E7A4E;
+      box-shadow: 0 3px 0 #2C221E;
+    }
+    .tree-node.available.can-afford {
+      animation: nodePulse 1.8s infinite;
+      border-color: #2B5937;
+    }
+    .tree-node.selected {
+      outline: 3px solid #E5A93C;
+      outline-offset: 2px;
+    }
+    .tree-scroll {
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tree-scroll::-webkit-scrollbar { height: 7px; width: 7px; }
+    .tree-scroll::-webkit-scrollbar-thumb { background: #C2B097; border-radius: 99px; }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       SCREEN 1: TITLE SCREEN (Tela Inicial)
+       ========================================================= -->
+  <section id="screen-title" class="screen active flex-col items-center justify-center relative overflow-hidden">
+    <div id="title-bg-slot" class="absolute inset-0 w-full h-full opacity-95"></div>
+    <div class="absolute inset-0 bg-[#2C221E]/25 backdrop-blur-[1px]"></div>
+
+    <div class="relative z-10 flex flex-col items-center gap-5 p-6 max-w-md w-[92%] ink-panel bg-[#F5ECD7]/95 text-center">
+      <div>
+        <div class="inline-block bg-[#B84A39] text-[#FFFBF0] border-2 border-[#2C221E] rounded-full px-3 py-0.5 text-xs font-bold tracking-widest uppercase mb-2">
+          Edição Aquarela &amp; Nanquim
+        </div>
+        <h1 class="text-4xl sm:text-5xl font-bold text-[#2C221E] tracking-tight leading-none" style="text-shadow: 2px 2px 0 #E5A93C;">
+          Boteco Tycoon
+        </h1>
+        <p class="font-hand text-xl sm:text-2xl text-[#5A4235] mt-1">Do litrão na calçada ao império da boemia!</p>
+      </div>
+
+      <div class="flex flex-col gap-3 w-full">
+        <button id="btn-title-continue" class="ink-btn bg-[#3E7A4E] text-[#FFFBF0] py-3.5 text-lg font-bold tracking-wide hidden">
+          ▶ CONTINUAR (Dia <span id="title-save-day">1</span>)
+        </button>
+        <button id="btn-title-new" class="ink-btn bg-[#E5A93C] text-[#2C221E] py-3.5 text-lg font-bold tracking-wide">
+          🍺 NOVO JOGO
+        </button>
+      </div>
+
+      <p class="text-[11px] opacity-70">Progresso salvo automaticamente no navegador.</p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 2: PREPARATION HUB (Hub Diário — Estilo Lemonade Tycoon)
+       ========================================================= -->
+  <section id="screen-hub" class="screen flex-col justify-between p-2 sm:p-3 gap-2">
+
+    <!-- TOP FIXED HUD -->
+    <header class="ink-panel px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2">
+        <div class="bg-[#E5A93C] border-2 border-[#2C221E] rounded-xl px-2.5 py-1 text-xs sm:text-sm font-bold shadow-[2px_2px_0_#2C221E]">
+          Dia <span class="hud-day">1</span>
+        </div>
+        <div class="bg-[#5B9BD5]/20 border-2 border-[#2C221E] rounded-xl px-2.5 py-1 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span class="hud-weather-icon">☀️</span>
+          <span class="hud-weather-text">Calorão 34°C</span>
+        </div>
+      </div>
+
+      <!-- Stock pills -->
+      <div class="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-bold">
+        <div class="bg-[#FFFBF0] border-2 border-[#2C221E] rounded-lg px-2 py-0.5 flex items-center gap-1" title="Cerveja 600ml">
+          <span>🍺</span><span class="hud-stock-beer">18</span>
+        </div>
+        <div class="bg-[#FFFBF0] border-2 border-[#2C221E] rounded-lg px-2 py-0.5 flex items-center gap-1" title="Gelo">
+          <span>🧊</span><span class="hud-stock-ice">24</span>
+        </div>
+        <div class="bg-[#FFFBF0] border-2 border-[#2C221E] rounded-lg px-2 py-0.5 flex items-center gap-1" title="Limão &amp; Cachaça">
+          <span>🍋</span><span class="hud-stock-drink">8</span>
+        </div>
+        <div class="bg-[#FFFBF0] border-2 border-[#2C221E] rounded-lg px-2 py-0.5 flex items-center gap-1" title="Petiscos">
+          <span>🥟</span><span class="hud-stock-food">8</span>
+        </div>
+      </div>
+
+      <!-- Bars & Cash -->
+      <div class="flex items-center gap-3 ml-auto">
+        <div class="hidden md:flex items-center gap-2 text-[10px] font-bold uppercase tracking-wide">
+          <div>
+            <div>Pop.</div>
+            <div class="w-16 h-2 bg-[#E8DAC0] border border-[#2C221E] rounded-full overflow-hidden">
+              <div class="hud-pop-bar h-full bg-[#E5A93C]" style="width:25%"></div>
+            </div>
+          </div>
+          <div>
+            <div>Sat.</div>
+            <div class="w-16 h-2 bg-[#E8DAC0] border border-[#2C221E] rounded-full overflow-hidden">
+              <div class="hud-sat-bar h-full bg-[#3E7A4E]" style="width:78%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-[#3E7A4E] text-[#FFFBF0] border-2 border-[#2C221E] rounded-xl px-3 py-1 font-bold text-sm sm:text-base shadow-[2px_2px_0_#2C221E]">
+          R$ <span class="hud-cash">150,00</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- CENTRAL SUB-SCREEN AREA -->
+    <main class="flex-1 min-h-0 ink-panel p-3 sm:p-4 overflow-hidden flex flex-col">
+
+      <!-- SUB-SCREEN A: MORNING DASHBOARD -->
+      <div id="sub-home" class="subscreen active justify-between gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 flex-1 min-h-0">
+          <!-- Left: Forecast, Event & Big Icon Nav -->
+          <div class="md:col-span-6 flex flex-col gap-3 min-h-0">
+            <div class="ink-box p-3 flex-1 flex flex-col justify-between bg-[#F5ECD7]">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="bg-[#B84A39] text-[#FFFBF0] border border-[#2C221E] rounded px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider">Jornal do Bairro</span>
+                  <span class="text-xs font-bold">⭐ Rep: <span class="hud-rep">0</span></span>
+                </div>
+                <p id="hub-newsflash" class="font-hand text-xl sm:text-2xl leading-snug text-[#2C221E] mt-2">
+                  Calorão na esquina! Hoje o pessoal vai procurar cerveja trincando.
+                </p>
+              </div>
+              <div class="grid grid-cols-2 gap-2 mt-3 pt-2 border-t-2 border-[#2C221E]/15 text-xs sm:text-sm font-bold">
+                <div class="flex items-center gap-2">
+                  <span class="text-2xl hud-weather-icon">☀️</span>
+                  <div>
+                    <div class="text-[10px] opacity-70 uppercase">Previsão</div>
+                    <div class="hud-weather-text">Calorão 34°C</div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-end gap-2">
+                  <div class="text-right">
+                    <div class="text-[10px] opacity-70 uppercase">Popularidade</div>
+                    <div id="hub-pop-val" class="text-[#B86E1A]">25%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lemonade-style Big Icon Grid -->
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 shrink-0">
+              <button data-sub="estoque" class="hub-nav-btn ink-btn bg-[#E5A93C] py-2.5 px-1 flex flex-col items-center justify-center gap-1">
+                <span class="text-2xl">📦</span>
+                <span class="text-[10px] sm:text-[11px] font-bold">ESTOQUE</span>
+              </button>
+              <button data-sub="cardapio" class="hub-nav-btn ink-btn bg-[#F3D186] py-2.5 px-1 flex flex-col items-center justify-center gap-1">
+                <span class="text-2xl">📝</span>
+                <span class="text-[10px] sm:text-[11px] font-bold">CARDÁPIO</span>
+              </button>
+              <button data-sub="melhorias" class="hub-nav-btn ink-btn bg-[#86C08E] py-2.5 px-1 flex flex-col items-center justify-center gap-1">
+                <span class="text-2xl">🌳</span>
+                <span class="text-[10px] sm:text-[11px] font-bold">MELHORIAS</span>
+              </button>
+              <button data-sub="marketing" class="hub-nav-btn ink-btn bg-[#8EC1EA] py-2.5 px-1 flex flex-col items-center justify-center gap-1">
+                <span class="text-2xl">📣</span>
+                <span class="text-[10px] sm:text-[11px] font-bold">MARKETING</span>
+              </button>
+              <button data-sub="opinioes" class="hub-nav-btn ink-btn bg-[#D9B6E8] py-2.5 px-1 flex flex-col items-center justify-center gap-1">
+                <span class="text-2xl">💭</span>
+                <span class="text-[10px] sm:text-[11px] font-bold">OPINIÕES</span>
+              </button>
+              <button id="btn-hub-last-results" class="ink-btn bg-[#E8DAC0] py-2.5 px-1 flex flex-col items-center justify-center gap-1">
+                <span class="text-2xl">🧾</span>
+                <span class="text-[10px] sm:text-[11px] font-bold">RESULTADOS</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Live Mini Preview of Bar do Zé -->
+          <div class="md:col-span-6 ink-box overflow-hidden relative bg-[#CFE7F5] min-h-[180px] flex flex-col">
+            <div id="hub-preview-slot" class="w-full h-full flex-1"></div>
+            <div class="absolute bottom-2 left-2 bg-[#FFFBF0]/90 border-2 border-[#2C221E] rounded-lg px-2.5 py-0.5 text-xs font-bold">
+              📍 Bar do Zé • Fase 1
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-SCREEN B: ESTOQUE (Supplies with -/+ cart) -->
+      <div id="sub-estoque" class="subscreen gap-3">
+        <div class="flex items-center justify-between border-b-2 border-[#2C221E]/20 pb-2 shrink-0">
+          <h2 class="text-lg sm:text-xl font-bold">📦 Comprar Estoque</h2>
+          <button data-sub="home" class="hub-nav-btn ink-btn bg-[#E8DAC0] px-3 py-1 text-xs font-bold">← Voltar</button>
+        </div>
+
+        <div id="estoque-list" class="flex-1 scroll-y grid grid-cols-1 md:grid-cols-2 gap-3 pr-1"></div>
+
+        <div class="ink-box bg-[#F5ECD7] p-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="text-sm sm:text-base font-bold">
+            Total do carrinho: <span id="cart-total" class="text-[#3E7A4E]">R$ 0,00</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-cart-clear" class="ink-btn bg-[#E8DAC0] px-4 py-2 text-xs sm:text-sm font-bold">Limpar</button>
+            <button id="btn-cart-buy" class="ink-btn bg-[#3E7A4E] text-[#FFFBF0] px-6 py-2 text-xs sm:text-sm font-bold" disabled>COMPRAR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-SCREEN C: CARDÁPIO (Prices & Recipes) -->
+      <div id="sub-cardapio" class="subscreen gap-3">
+        <div class="flex items-center justify-between border-b-2 border-[#2C221E]/20 pb-2 shrink-0">
+          <h2 class="text-lg sm:text-xl font-bold">📝 Cardápio &amp; Receitas</h2>
+          <button data-sub="home" class="hub-nav-btn ink-btn bg-[#E8DAC0] px-3 py-1 text-xs font-bold">← Voltar</button>
+        </div>
+        <div id="cardapio-list" class="flex-1 scroll-y grid grid-cols-1 md:grid-cols-3 gap-3 pr-1"></div>
+      </div>
+
+      <!-- SUB-SCREEN D: MELHORIAS (Árvore Incremental Visual) -->
+      <div id="sub-melhorias" class="subscreen gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#2C221E]/20 pb-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-bold">🌳 Árvore de Melhorias</h2>
+            <span class="bg-[#E5A93C] border-2 border-[#2C221E] rounded-full px-2.5 py-0.5 text-xs font-bold"><span id="upg-count">3</span>/<span id="upg-total">17</span></span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button data-branch="all" class="branch-tab ink-btn bg-[#2C221E] text-[#FFFBF0] px-2.5 py-1 text-[11px] font-bold">Todos</button>
+            <button data-branch="bebidas" class="branch-tab ink-btn bg-[#FFFBF0] px-2.5 py-1 text-[11px] font-bold">🍺 Bebidas</button>
+            <button data-branch="culinaria" class="branch-tab ink-btn bg-[#FFFBF0] px-2.5 py-1 text-[11px] font-bold">🍢 Culinária</button>
+            <button data-branch="moveis" class="branch-tab ink-btn bg-[#FFFBF0] px-2.5 py-1 text-[11px] font-bold">📺 Móveis</button>
+            <button data-branch="equipe" class="branch-tab ink-btn bg-[#FFFBF0] px-2.5 py-1 text-[11px] font-bold">🧑‍🍳 Equipe</button>
+            <button data-sub="home" class="hub-nav-btn ink-btn bg-[#E8DAC0] px-3 py-1 text-xs font-bold ml-1">← Voltar</button>
+          </div>
+        </div>
+
+        <div class="flex-1 min-h-0 flex flex-col lg:flex-row gap-2.5">
+          <div id="tree-viewport" class="flex-1 tree-scroll ink-box bg-[#F5ECD7] p-3 relative min-h-[220px]">
+            <div id="tree-canvas" class="relative min-w-[820px] min-h-[380px]"></div>
+          </div>
+
+          <aside id="tree-inspector" class="lg:w-72 shrink-0 ink-box bg-[#FFFBF0] p-3.5 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span id="insp-branch" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border border-[#2C221E] bg-[#E8DAC0]">Selecione um nó</span>
+                <span id="insp-status" class="text-xs font-bold"></span>
+              </div>
+              <div class="flex items-center gap-2 mt-2">
+                <span id="insp-icon" class="text-3xl">🌳</span>
+                <h3 id="insp-name" class="text-lg font-bold leading-tight">Árvore do Boteco</h3>
+              </div>
+              <p id="insp-desc" class="text-xs sm:text-sm opacity-85 mt-2 leading-snug">
+                Clique em qualquer nó da árvore ao lado para ver os detalhes, pré-requisitos e comprar a melhoria.
+              </p>
+              <div id="insp-req" class="hidden mt-2 text-[11px] font-bold text-[#B84A39] bg-[#B84A39]/10 border border-[#B84A39]/40 rounded-lg px-2 py-1"></div>
+            </div>
+            <div id="insp-action" class="pt-2 border-t-2 border-[#2C221E]/15">
+              <div class="text-xs opacity-60 text-center font-bold">Escolha um nó para começar</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- SUB-SCREEN E: MARKETING -->
+      <div id="sub-marketing" class="subscreen gap-2">
+        <div class="flex items-center justify-between border-b-2 border-[#2C221E]/20 pb-2 shrink-0">
+          <h2 class="text-lg sm:text-xl font-bold">📣 Marketing do Bairro</h2>
+          <button data-sub="home" class="hub-nav-btn ink-btn bg-[#E8DAC0] px-3 py-1 text-xs font-bold">← Voltar</button>
+        </div>
+        <div id="marketing-list" class="flex-1 scroll-y grid grid-cols-1 md:grid-cols-2 gap-3 pr-1"></div>
+      </div>
+
+      <!-- SUB-SCREEN F: OPINIÕES / PENSAMENTOS (Estilo RollerCoaster Tycoon) -->
+      <div id="sub-opinioes" class="subscreen gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#2C221E]/20 pb-2 shrink-0">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold">💭 Pensamentos dos Clientes</h2>
+            <p class="text-[11px] opacity-75 font-bold">Resumo estilo RollerCoaster Tycoon com base no seu bar agora</p>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button data-tfilter="all" class="thought-filter ink-btn bg-[#2C221E] text-[#FFFBF0] px-2.5 py-1 text-[11px] font-bold">Todos</button>
+            <button data-tfilter="happy" class="thought-filter ink-btn bg-[#FFFBF0] px-2.5 py-1 text-[11px] font-bold">😄 Felizes</button>
+            <button data-tfilter="neutral" class="thought-filter ink-btn bg-[#FFFBF0] px-2.5 py-1 text-[11px] font-bold">😐 Neutros</button>
+            <button data-tfilter="angry" class="thought-filter ink-btn bg-[#FFFBF0] px-2.5 py-1 text-[11px] font-bold">😠 Reclamações</button>
+            <button data-sub="home" class="hub-nav-btn ink-btn bg-[#E8DAC0] px-3 py-1 text-xs font-bold ml-1">← Voltar</button>
+          </div>
+        </div>
+
+        <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3">
+          <!-- Resumo agrupado -->
+          <div class="lg:col-span-5 ink-box bg-[#FFFBF0] p-3 flex flex-col min-h-0">
+            <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wide border-b-2 border-[#2C221E]/15 pb-1.5 mb-2 shrink-0">📊 Mais Comentados</h3>
+            <div id="thoughts-summary" class="flex-1 scroll-y space-y-2 pr-1"></div>
+          </div>
+
+          <!-- Feed recente -->
+          <div class="lg:col-span-7 ink-box bg-[#F5ECD7] p-3 flex flex-col min-h-0">
+            <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wide border-b-2 border-[#2C221E]/15 pb-1.5 mb-2 shrink-0">🗨️ Comentários Recentes</h3>
+            <div id="thoughts-feed" class="flex-1 scroll-y space-y-2 pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- BOTTOM FIXED ACTION BAR -->
+    <footer class="ink-panel px-3 py-2 flex items-center justify-between gap-2 shrink-0">
+      <button id="btn-hub-to-title" class="ink-btn bg-[#E8DAC0] px-4 py-2 text-xs sm:text-sm font-bold">
+        🏠 MENU PRINCIPAL
+      </button>
+      <button id="btn-open-bar" class="ink-btn bg-[#3E7A4E] text-[#FFFBF0] px-6 sm:px-8 py-2 text-base sm:text-lg font-bold tracking-wide flex items-center gap-2">
+        <span>🍺</span> ABRIR O BAR
+      </button>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 3: LIVE OPERATION (Expediente em Tela Cheia)
+       ========================================================= -->
+  <section id="screen-play" class="screen flex-col relative overflow-hidden bg-[#CFE7F5]">
+    <div id="play-scene-wrapper" class="relative w-full h-full flex-1 overflow-hidden">
+      <div id="play-svg-slot" class="w-full h-full"></div>
+      <div id="rain-layer" class="hidden absolute inset-0 z-20 pointer-events-none overflow-hidden"></div>
+      <div id="customers-layer" class="absolute inset-0 z-10 pointer-events-none"></div>
+    </div>
+
+    <!-- Compact Top HUD -->
+    <div class="absolute top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+      <div class="pointer-events-auto ink-panel px-3 py-1.5 flex items-center gap-3 text-xs sm:text-sm font-bold">
+        <span class="bg-[#E5A93C] border border-[#2C221E] rounded-lg px-2 py-0.5">🕒 <span id="play-clock">12:00</span></span>
+        <span class="text-[#3E7A4E]">R$ <span id="play-cash">150,00</span></span>
+        <span class="hidden sm:inline text-[#2C221E]/80">🍺 <span id="play-beer">18</span> • 🧊 <span id="play-ice">24</span> • 🍋 <span id="play-drink">8</span> • 🥟 <span id="play-food">8</span></span>
+      </div>
+
+      <div class="pointer-events-auto ink-panel px-3 py-1.5 flex items-center gap-2 text-xs sm:text-sm font-bold">
+        <span class="text-[#3E7A4E]">✔ <span id="play-sales">0</span></span>
+        <span class="text-[#B84A39]">✖ <span id="play-missed">0</span></span>
+      </div>
+    </div>
+
+    <!-- Compact Bottom Controls -->
+    <div class="absolute bottom-3 left-3 right-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
+      <div class="pointer-events-auto ink-panel px-2.5 py-1.5 flex items-center gap-1.5">
+        <span class="text-[11px] font-bold uppercase opacity-75 mr-1 hidden sm:inline">Velocidade</span>
+        <button data-speed="1" class="speed-btn ink-btn px-2.5 py-1 text-xs font-bold bg-[#E5A93C]">1x</button>
+        <button data-speed="2" class="speed-btn ink-btn px-2.5 py-1 text-xs font-bold bg-[#FFFBF0]">2x</button>
+        <button data-speed="4" class="speed-btn ink-btn px-2.5 py-1 text-xs font-bold bg-[#FFFBF0]">4x</button>
+      </div>
+
+      <button id="btn-end-day" class="pointer-events-auto ink-btn bg-[#B84A39] text-[#FFFBF0] px-4 py-2 text-xs sm:text-sm font-bold">
+        ENCERRAR DIA ⏹
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 4: RESULTS (Caderninho de Fechamento)
+       ========================================================= -->
+  <section id="screen-results" class="screen flex-col items-center justify-center p-4 bg-[#F5ECD7]">
+    <div class="ink-panel w-full max-w-lg overflow-hidden flex flex-col">
+      <div class="bg-[#E5A93C] px-5 py-3 flex items-center justify-between" style="border-bottom: 3px solid #2C221E;">
+        <h2 class="text-xl sm:text-2xl font-bold">🧾 Fechamento do Dia <span id="res-day">1</span></h2>
+        <span class="text-xs font-bold bg-[#FFFBF0] border-2 border-[#2C221E] rounded-full px-2.5 py-0.5">Caderno de Caixa</span>
+      </div>
+      <div id="results-body" class="notebook-paper px-5 py-4 text-sm sm:text-base font-hand space-y-1"></div>
+      <div class="bg-[#E8DAC0] px-5 py-3 border-t-[3px] border-[#2C221E] flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-bold opacity-80">⭐ Reputação Total: <span id="res-total-rep">0</span></span>
+        <div class="flex items-center gap-2">
+          <button id="btn-results-opinioes" class="ink-btn bg-[#D9B6E8] px-4 py-2 font-bold text-xs sm:text-sm">
+            💭 VER OPINIÕES
+          </button>
+          <button id="btn-next-day" class="ink-btn bg-[#3E7A4E] text-[#FFFBF0] px-6 py-2.5 font-bold text-base">
+            PRÓXIMO DIA →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#2C221E] text-[#FFFBF0] px-4 py-2 rounded-xl text-sm font-bold shadow-lg border-2 border-[#E5A93C]"></div>
+
+  <!-- REUSABLE SVG TEMPLATE (Bar do Zé em Aquarela Minimalista) -->
+  <template id="bar-svg-template">
+    <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+      <rect class="sky-bg" x="0" y="0" width="800" height="310" fill="#CFE7F5" />
+      <g opacity="0.8">
+        <ellipse cx="145" cy="68" rx="54" ry="20" fill="#FFFBF0" />
+        <ellipse cx="176" cy="58" rx="34" ry="18" fill="#FFFBF0" />
+        <ellipse cx="645" cy="78" rx="60" ry="22" fill="#FFFBF0" />
+      </g>
+      <circle class="sun-orb" cx="690" cy="65" r="28" fill="#F6CF65" stroke="#2C221E" stroke-width="2.5" />
+
+      <!-- Vizinhos -->
+      <rect x="0" y="190" width="130" height="146" fill="#E6D2B5" stroke="#2C221E" stroke-width="2.5" />
+      <polygon points="0,190 135,190 120,165 0,165" fill="#C9735B" stroke="#2C221E" stroke-width="2.5" />
+      <rect x="670" y="195" width="130" height="141" fill="#DFC7A9" stroke="#2C221E" stroke-width="2.5" />
+      <polygon points="665,195 800,195 800,170 680,170" fill="#C9735B" stroke="#2C221E" stroke-width="2.5" />
+      <circle cx="88" cy="185" r="30" fill="#6F9A66" stroke="#2C221E" stroke-width="2.5" />
+      <circle cx="715" cy="188" r="28" fill="#7DA872" stroke="#2C221E" stroke-width="2.5" />
+
+      <!-- Sobrado Tijolinho -->
+      <rect x="130" y="42" width="540" height="118" fill="#C96F53" stroke="#2C221E" stroke-width="3" />
+      <g stroke="#9D4E37" stroke-width="1.5" opacity="0.5">
+        <line x1="130" y1="68" x2="670" y2="68" /><line x1="130" y1="94" x2="670" y2="94" /><line x1="130" y1="120" x2="670" y2="120" />
+      </g>
+      <polygon points="118,44 682,44 670,22 130,22" fill="#A64B38" stroke="#2C221E" stroke-width="3" />
+      <rect x="200" y="72" width="76" height="62" rx="4" fill="#6F9EB8" stroke="#2C221E" stroke-width="2.5" />
+      <line x1="238" y1="72" x2="238" y2="134" stroke="#2C221E" stroke-width="2.5" />
+      <rect x="524" y="72" width="76" height="62" rx="4" fill="#6F9EB8" stroke="#2C221E" stroke-width="2.5" />
+      <line x1="562" y1="72" x2="562" y2="134" stroke="#2C221E" stroke-width="2.5" />
+      <path d="M 276 88 Q 400 108 524 88" fill="none" stroke="#2C221E" stroke-width="1.8" />
+      <rect x="330" y="96" width="22" height="24" rx="2" fill="#F5ECD7" stroke="#2C221E" stroke-width="1.8" />
+      <rect x="366" y="99" width="20" height="26" rx="2" fill="#5B9BD5" stroke="#2C221E" stroke-width="1.8" />
+      <rect x="405" y="100" width="22" height="22" rx="2" fill="#E5A93C" stroke="#2C221E" stroke-width="1.8" />
+
+      <!-- Fachada Ocre -->
+      <rect x="130" y="158" width="540" height="182" fill="#E5A93C" stroke="#2C221E" stroke-width="3" />
+      <rect x="275" y="168" width="250" height="44" rx="8" fill="#FFFBF0" stroke="#2C221E" stroke-width="3" />
+      <text x="400" y="198" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="25" fill="#B84A39" letter-spacing="1">BAR DO ZÉ</text>
+
+      <!-- Porta / Balcão -->
+      <rect x="295" y="224" width="210" height="116" fill="#5A4235" stroke="#2C221E" stroke-width="3" />
+      <rect x="305" y="286" width="190" height="54" fill="#A06B43" stroke="#2C221E" stroke-width="2.5" />
+      <rect x="300" y="280" width="200" height="10" rx="2" fill="#F5ECD7" stroke="#2C221E" stroke-width="2" />
+      <g transform="translate(384, 240)">
+        <rect x="4" y="22" width="24" height="22" rx="6" fill="#FFFBF0" stroke="#2C221E" stroke-width="2" />
+        <circle cx="16" cy="12" r="11" fill="#F1C29B" stroke="#2C221E" stroke-width="2" />
+        <path d="M 10 15 Q 16 12 22 15" fill="none" stroke="#2C221E" stroke-width="2.5" stroke-linecap="round" />
+        <circle cx="12" cy="10" r="1.5" fill="#2C221E" /><circle cx="20" cy="10" r="1.5" fill="#2C221E" />
+      </g>
+      <rect class="metal-shutter" x="295" y="224" width="210" height="18" fill="#9DA3A6" stroke="#2C221E" stroke-width="2.5" />
+
+      <!-- Melhorias Visuais -->
+      <g class="upg-visual-freezer" opacity="0">
+        <rect x="520" y="242" width="52" height="96" rx="6" fill="#5B9BD5" stroke="#2C221E" stroke-width="2.5" />
+        <rect x="526" y="250" width="40" height="58" rx="4" fill="#DCEEF8" stroke="#2C221E" stroke-width="2" />
+        <text x="546" y="284" text-anchor="middle" font-size="11" font-weight="700" fill="#2C221E">-4°C</text>
+      </g>
+      <g class="upg-visual-tv" opacity="0" transform="translate(592, 222)">
+        <rect x="0" y="0" width="56" height="36" rx="4" fill="#2C221E" stroke="#2C221E" stroke-width="2" />
+        <rect x="4" y="4" width="48" height="26" rx="2" fill="#3E7A4E" />
+        <line x1="28" y1="4" x2="28" y2="30" stroke="#FFFBF0" stroke-width="1" opacity="0.6" />
+        <circle cx="28" cy="17" r="5" fill="none" stroke="#FFFBF0" stroke-width="1" opacity="0.6" />
+        <text x="28" y="20" text-anchor="middle" font-size="7" font-weight="700" fill="#FDE047">GOL!</text>
+      </g>
+      <g transform="translate(216, 246)">
+        <rect x="0" y="0" width="60" height="72" rx="5" fill="#354A3E" stroke="#2C221E" stroke-width="2.5" />
+        <text x="30" y="22" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="13" fill="#F5ECD7">HOJE:</text>
+        <text x="30" y="40" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="11" fill="#F3D186">Cerveja</text>
+        <text x="30" y="55" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="11" fill="#F3D186">Coxinha</text>
+      </g>
+      <g class="upg-visual-estufa" opacity="0">
+        <rect x="582" y="274" width="58" height="38" rx="4" fill="#FFFBF0" fill-opacity="0.9" stroke="#2C221E" stroke-width="2.5" />
+        <circle cx="598" cy="298" r="6" fill="#D98B3A" stroke="#2C221E" stroke-width="1.5" />
+        <circle cx="614" cy="298" r="6" fill="#D98B3A" stroke="#2C221E" stroke-width="1.5" />
+        <circle cx="628" cy="298" r="6" fill="#D98B3A" stroke="#2C221E" stroke-width="1.5" />
+      </g>
+      <g class="upg-visual-toldo" opacity="0">
+        <polygon points="245,216 555,216 585,252 215,252" fill="#3E7A4E" stroke="#2C221E" stroke-width="3" />
+        <g fill="#FFFBF0">
+          <polygon points="275,216 305,216 305,252 260,252" /><polygon points="340,216 370,216 378,252 340,252" />
+          <polygon points="410,216 440,216 452,252 414,252" /><polygon points="480,216 510,216 530,252 490,252" />
+        </g>
+      </g>
+      <g class="upg-visual-lights" opacity="0">
+        <path d="M 140 218 Q 400 245 660 218" fill="none" stroke="#2C221E" stroke-width="2" />
+        <circle cx="200" cy="226" r="5" fill="#FDE047" stroke="#2C221E" stroke-width="1.5" />
+        <circle cx="280" cy="233" r="5" fill="#FDE047" stroke="#2C221E" stroke-width="1.5" />
+        <circle cx="360" cy="236" r="5" fill="#FDE047" stroke="#2C221E" stroke-width="1.5" />
+        <circle cx="440" cy="236" r="5" fill="#FDE047" stroke="#2C221E" stroke-width="1.5" />
+        <circle cx="520" cy="233" r="5" fill="#FDE047" stroke="#2C221E" stroke-width="1.5" />
+        <circle cx="600" cy="226" r="5" fill="#FDE047" stroke="#2C221E" stroke-width="1.5" />
+      </g>
+
+      <!-- Calçada & Rua -->
+      <rect x="0" y="336" width="800" height="72" fill="#E3DAC9" stroke="#2C221E" stroke-width="3" />
+      <rect x="0" y="408" width="800" height="42" fill="#6E6A66" stroke="#2C221E" stroke-width="3" />
+      <line x1="0" y1="429" x2="800" y2="429" stroke="#E5A93C" stroke-width="4" stroke-dasharray="36 24" />
+
+      <!-- Mesas vermelhas -->
+      <g transform="translate(155, 316)">
+        <rect x="-12" y="14" width="16" height="22" rx="3" fill="#B84A39" stroke="#2C221E" stroke-width="2" />
+        <rect x="44" y="14" width="16" height="22" rx="3" fill="#B84A39" stroke="#2C221E" stroke-width="2" />
+        <rect x="4" y="12" width="40" height="8" rx="3" fill="#D15643" stroke="#2C221E" stroke-width="2" />
+        <line x1="12" y1="20" x2="12" y2="38" stroke="#2C221E" stroke-width="2.5" /><line x1="36" y1="20" x2="36" y2="38" stroke="#2C221E" stroke-width="2.5" />
+      </g>
+      <g class="upg-visual-mesas" transform="translate(590, 316)" opacity="0.4">
+        <rect x="-12" y="14" width="16" height="22" rx="3" fill="#B84A39" stroke="#2C221E" stroke-width="2" />
+        <rect x="44" y="14" width="16" height="22" rx="3" fill="#B84A39" stroke="#2C221E" stroke-width="2" />
+        <rect x="4" y="12" width="40" height="8" rx="3" fill="#D15643" stroke="#2C221E" stroke-width="2" />
+        <line x1="12" y1="20" x2="12" y2="38" stroke="#2C221E" stroke-width="2.5" /><line x1="36" y1="20" x2="36" y2="38" stroke="#2C221E" stroke-width="2.5" />
+      </g>
+
+      <!-- Cachorro Caramelo -->
+      <g class="caramel-dog cursor-pointer" transform="translate(96, 370)">
+        <ellipse cx="26" cy="20" rx="22" ry="11" fill="#D4924A" stroke="#2C221E" stroke-width="2.5" />
+        <circle cx="44" cy="14" r="9" fill="#D4924A" stroke="#2C221E" stroke-width="2.5" />
+        <ellipse cx="38" cy="16" rx="4" ry="7" fill="#B87632" stroke="#2C221E" stroke-width="1.8" />
+        <circle cx="48" cy="13" r="1.5" fill="#2C221E" /><circle cx="52" cy="16" r="2" fill="#2C221E" />
+        <text x="56" y="4" font-family="Patrick Hand, cursive" font-size="14" fill="#2C221E" opacity="0.85">zZz</text>
+      </g>
+    </svg>
+  </template>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const SAVE_KEY = 'boteco_tycoon_screens_v4';
+
+      const WEATHERS = [
+        { id: 'calor', name: 'Calorão', icon: '☀️', temp: () => 33 + Math.floor(Math.random() * 6), sky: '#CFE7F5', iceMelt: 0.35 },
+        { id: 'sol', name: 'Sol Agradável', icon: '🌤️', temp: () => 26 + Math.floor(Math.random() * 5), sky: '#DCEEF8', iceMelt: 0.18 },
+        { id: 'nublado', name: 'Nublado', icon: '☁️', temp: () => 21 + Math.floor(Math.random() * 4), sky: '#C5CED4', iceMelt: 0.08 },
+        { id: 'chuva', name: 'Chuva Fina', icon: '🌧️', temp: () => 17 + Math.floor(Math.random() * 4), sky: '#9BAAB5', iceMelt: 0.04 }
+      ];
+
+      const EVENTS = [
+        { text: 'Dia de Jogo do Brasil! A turma está com dobro de sede.', traffic: 1.38 },
+        { text: 'Sexta-feira de pagamento! Todo mundo quer petiscar.', traffic: 1.28 },
+        { text: 'Calorão histórico no bairro: gelo virou ouro!', traffic: 1.18 },
+        { text: 'Frente fria chegando: pessoal procurando coxinha quentinha.', traffic: 1.0 },
+        { text: 'Cachorro Caramelo dormiu na porta e atraiu simpatia!', traffic: 1.2 },
+        { text: 'Domingo tranquilo na esquina. Movimento normal.', traffic: 1.0 }
+      ];
+
+      const STOCK_CATALOG = [
+        { key: 'beer', name: 'Cerveja 600ml', icon: '🍺', packQty: 6, packCost: 21 },
+        { key: 'ice', name: 'Gelo (porções)', icon: '🧊', packQty: 10, packCost: 7 },
+        { key: 'drink', name: 'Limão & Cachaça', icon: '🍋', packQty: 8, packCost: 24 },
+        { key: 'food', name: 'Petiscos / Chapa', icon: '🥟', packQty: 8, packCost: 20 }
+      ];
+
+      const BRANCH_META = {
+        bebidas: { label: 'Bebidas', icon: '🍺', color: '#E5A93C', x: 100 },
+        culinaria: { label: 'Culinária', icon: '🍢', color: '#B84A39', x: 300 },
+        moveis: { label: 'Móveis & Estrutura', icon: '📺', color: '#5B9BD5', x: 525 },
+        equipe: { label: 'Equipe & Automação', icon: '🧑‍🍳', color: '#3E7A4E', x: 745 }
+      };
+
+      const UPGRADES = [
+        // 1. Ramo Bebidas
+        { id: 'litrinho', branch: 'bebidas', icon: '🍺', name: 'Cerveja Litrinho', desc: 'Ponto de partida do bar: cerveja gelada simples no balcão.', cost: 0, requires: [], starter: true, x: 100, y: 42 },
+        { id: 'garrafa600', branch: 'bebidas', icon: '🍾', name: 'Garrafa 600ml', desc: '+Valor percebido e preço sugerido maior na cerveja.', cost: 110, requires: ['litrinho'], x: 100, y: 142 },
+        { id: 'caipirinha', branch: 'bebidas', icon: '🍋', name: 'Caipirinha da Casa', desc: 'Destrava a venda de Caipirinha com alta margem de lucro.', cost: 180, requires: ['garrafa600'], x: 100, y: 242 },
+        { id: 'chopp', branch: 'bebidas', icon: '🍻', name: 'Chopp Artesanal', desc: '+30% de margem nas bebidas e +popularidade em dias quentes.', cost: 340, requires: ['caipirinha'], x: 100, y: 342 },
+
+        // 2. Ramo Culinária
+        { id: 'amendoim', branch: 'culinaria', icon: '🥜', name: 'Amendoim & Torresmo', desc: 'Petisco inicial de balcão para acompanhar a gelada.', cost: 0, requires: [], starter: true, x: 300, y: 42 },
+        { id: 'coxinha', branch: 'culinaria', icon: '🥟', name: 'Estufa de Salgados', desc: 'Destrava Coxinha/Bolinho (aparece no balcão do bar!).', cost: 140, requires: ['amendoim'], x: 300, y: 142 },
+        { id: 'calabresa', branch: 'culinaria', icon: '🍳', name: 'Porção de Calabresa', desc: 'Explosão de vendas em dias nublados e frios (+valor).', cost: 240, requires: ['coxinha'], x: 300, y: 242 },
+        { id: 'picanha', branch: 'culinaria', icon: '🥩', name: 'Picanha na Chapa', desc: 'Prato premium de altíssimo lucro e reputação no bairro.', cost: 420, requires: ['calabresa'], x: 300, y: 342 },
+
+        // 3. Ramo Móveis & Estrutura (com bifurcação!)
+        { id: 'mesas_plastico', branch: 'moveis', icon: '🪑', name: 'Mesas de Plástico', desc: 'A clássica estrutura inicial na calçada do Bar do Zé.', cost: 0, requires: [], starter: true, x: 525, y: 42 },
+        { id: 'freezer', branch: 'moveis', icon: '❄️', name: 'Freezer -4°C', desc: 'Reduz perda de gelo em 50% e aparece no SVG do bar.', cost: 180, requires: ['mesas_plastico'], x: 458, y: 146 },
+        { id: 'tv', branch: 'moveis', icon: '📺', name: 'TV de Futebol', desc: 'Aumenta movimento e tolerância ao preço! Aparece na parede.', cost: 210, requires: ['mesas_plastico'], x: 592, y: 146 },
+        { id: 'toldo', branch: 'moveis', icon: '⛱️', name: 'Toldo Retrátil', desc: 'Protege os clientes da chuva fina (precisa Freezer ou TV).', cost: 260, requires: ['freezer', 'tv'], reqMode: 'any', x: 525, y: 248 },
+        { id: 'mesas', branch: 'moveis', icon: '✨', name: 'Luzinhas & Madeira', desc: '+30% movimento, +satisfação e visual noturno lindo no bar.', cost: 360, requires: ['toldo'], x: 525, y: 348 },
+
+        // 4. Ramo Equipe & Automação
+        { id: 'sobrinho', branch: 'equipe', icon: '👦', name: 'Sobrinho no Caixa', desc: 'Agiliza o atendimento no balcão em 30%.', cost: 150, requires: [], x: 745, y: 42 },
+        { id: 'chapeiro', branch: 'equipe', icon: '🧑‍🍳', name: 'Chapeiro', desc: '+25% de lucro e velocidade nas porções e salgados.', cost: 230, requires: ['sobrinho'], x: 745, y: 142 },
+        { id: 'garcom', branch: 'equipe', icon: '🤵', name: 'Garçom Mestre', desc: 'Atende clientes impacientes automaticamente, reduz fila.', cost: 340, requires: ['chapeiro'], x: 745, y: 242 },
+        { id: 'autocompra', branch: 'equipe', icon: '🤖', name: 'Compra Automática', desc: 'Repõe gelo e cerveja automaticamente todo início de dia.', cost: 450, requires: ['garcom'], x: 745, y: 342 }
+      ];
+
+      const MARKETING = [
+        { id: 'boca', name: 'Boca a Boca', desc: '+10% de movimento hoje (grátis).', cost: 0, traffic: 0.1, pop: 0 },
+        { id: 'cartaz', name: 'Cartaz no Poste', desc: '+20% de movimento hoje.', cost: 25, traffic: 0.2, pop: 1 },
+        { id: 'whatsapp', name: 'WhatsApp do Bairro', desc: '+35% de movimento e +2% Pop.', cost: 55, traffic: 0.35, pop: 2 },
+        { id: 'som', name: 'Som na Caixa (Samba)', desc: '+50% de movimento e +4% Pop.', cost: 95, traffic: 0.5, pop: 4 }
+      ];
+
+      const CUSTOMER_ARCHETYPES = [
+        { name: 'Seu Raimundo', type: 0 },
+        { name: 'Bia (Estudante)', type: 1 },
+        { name: 'Lucas (Motoboy)', type: 2 },
+        { name: 'Jão (Vizinho)', type: 3 },
+        { name: 'Dona Neide', type: 1 },
+        { name: 'Tião (Futebol)', type: 0 },
+        { name: 'Rafa (Entregador)', type: 2 },
+        { name: 'Pedro (Turma)', type: 3 }
+      ];
+
+      const DEFAULT_STATE = {
+        day: 1,
+        cash: 150,
+        reputation: 0,
+        popularity: 25,
+        satisfaction: 78,
+        stock: { beer: 18, ice: 24, drink: 8, food: 8 },
+        prices: { beer: 8, drink: 14, food: 12 },
+        recipes: { beerIce: 1, drinkStrength: 1, foodPortion: 1 },
+        upgrades: ['litrinho', 'amendoim', 'mesas_plastico'],
+        activeMarketing: [],
+        thoughts: [],
+        weather: { id: 'calor', name: 'Calorão', icon: '☀️', temp: 34, sky: '#CFE7F5', iceMelt: 0.35 },
+        event: EVENTS[0],
+        lastResult: null
+      };
+
+      function cloneObj(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function hasSave() {
+        try {
+          return !!localStorage.getItem(SAVE_KEY);
+        } catch {
+          return false;
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return cloneObj(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          return {
+            ...cloneObj(DEFAULT_STATE),
+            ...parsed,
+            stock: { ...DEFAULT_STATE.stock, ...(parsed.stock || {}) },
+            prices: { ...DEFAULT_STATE.prices, ...(parsed.prices || {}) },
+            recipes: { ...DEFAULT_STATE.recipes, ...(parsed.recipes || {}) },
+            upgrades: Array.isArray(parsed.upgrades) ? parsed.upgrades : [...DEFAULT_STATE.upgrades],
+            activeMarketing: Array.isArray(parsed.activeMarketing) ? parsed.activeMarketing : [],
+            thoughts: Array.isArray(parsed.thoughts) ? parsed.thoughts : []
+          };
+        } catch {
+          return cloneObj(DEFAULT_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      function getChibiSVG(type = 0) {
+        const palettes = [
+          { shirt: '#F5ECD7', pants: '#C8B08A', hair: '#7D746B', skin: '#E9B490', extra: 'mustache' },
+          { shirt: '#F7E7C6', pants: '#5B8BB4', hair: '#4A3123', skin: '#C68C63', extra: 'bag' },
+          { shirt: '#90887A', pants: '#4A4642', hair: '#2C221E', skin: '#F0C0A0', extra: 'helmet' },
+          { shirt: '#3E7A4E', pants: '#3A3A38', hair: '#3B281E', skin: '#D49A6E', extra: 'none' }
+        ];
+        const p = palettes[type % palettes.length];
+        return `
+          <svg viewBox="0 0 44 62" class="w-10 h-14 sm:w-11 sm:h-16 drop-shadow-sm block">
+            <rect x="14" y="42" width="7" height="14" rx="3" fill="${p.pants}" stroke="#2C221E" stroke-width="2" />
+            <rect x="23" y="42" width="7" height="14" rx="3" fill="${p.pants}" stroke="#2C221E" stroke-width="2" />
+            <rect x="12" y="25" width="20" height="20" rx="6" fill="${p.shirt}" stroke="#2C221E" stroke-width="2" />
+            <circle cx="22" cy="14" r="11" fill="${p.skin}" stroke="#2C221E" stroke-width="2" />
+            ${p.extra === 'helmet'
+              ? `<path d="M 10 15 A 12 12 0 0 1 34 15 Z" fill="#8C8378" stroke="#2C221E" stroke-width="2"/>`
+              : `<path d="M 11 12 Q 22 2 33 12 Q 32 5 22 4 Q 12 5 11 12 Z" fill="${p.hair}" stroke="#2C221E" stroke-width="1.5"/>`
+            }
+            ${p.extra === 'mustache' ? `<path d="M 17 18 Q 22 15 27 18" fill="none" stroke="#4A423C" stroke-width="2.5" stroke-linecap="round"/>` : ''}
+            <circle cx="18" cy="14" r="1.4" fill="#2C221E" />
+            <circle cx="26" cy="14" r="1.4" fill="#2C221E" />
+            <path d="M 19 20 Q 22 22 25 20" fill="none" stroke="#2C221E" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        `;
+      }
+
+      let state = loadState();
+      let thoughtFilter = 'all';
+      let selectedNodeId = 'garrafa600';
+      let activeBranchFilter = 'all';
+      let cart = { beer: 0, ice: 0, drink: 0, food: 0 };
+      let isRunning = false;
+      let simSpeed = 1;
+      let simTimer = null;
+      let simMinute = 0;
+      let spawnCooldown = 0;
+      let activeCustomers = [];
+      let cidSeq = 1;
+      let dayStats = { revenue: 0, sales: 0, missed: 0 };
+
+      function addThought(text, mood, archetype) {
+        const arch = archetype || CUSTOMER_ARCHETYPES[Math.floor(Math.random() * CUSTOMER_ARCHETYPES.length)];
+        if (!Array.isArray(state.thoughts)) state.thoughts = [];
+        state.thoughts.unshift({
+          text,
+          mood,
+          name: arch.name,
+          type: arch.type,
+          day: state.day
+        });
+        if (state.thoughts.length > 48) state.thoughts.length = 48;
+      }
+
+      function seedInitialThoughts() {
+        if (Array.isArray(state.thoughts) && state.thoughts.length > 0) return;
+        addThought('O Bar do Zé tá com uma vibe muito boa!', 'happy', CUSTOMER_ARCHETYPES[0]);
+        addThought('Esse Cachorro Caramelo na porta é patrimônio do bairro.', 'happy', CUSTOMER_ARCHETYPES[1]);
+        if (!hasUpgrade('tv')) {
+          addThought('Queria assistir o jogo aqui, falta uma TV...', 'neutral', CUSTOMER_ARCHETYPES[5]);
+        }
+        if (state.weather.id === 'chuva' && !hasUpgrade('toldo')) {
+          addThought('Tá molhando tudo! Um toldo faria milagre.', 'angry', CUSTOMER_ARCHETYPES[2]);
+        }
+      }
+
+      // Mount reusable Bar do Zé SVGs safely
+      const barTpl = document.getElementById('bar-svg-template');
+      ['title-bg-slot', 'hub-preview-slot', 'play-svg-slot'].forEach(slotId => {
+        const slot = document.getElementById(slotId);
+        if (slot && barTpl) {
+          slot.innerHTML = '';
+          slot.appendChild(barTpl.content.cloneNode(true));
+        }
+      });
+
+      // Click on Caramel Dog in play screen
+      const playDog = document.querySelector('#play-svg-slot .caramel-dog');
+      if (playDog) {
+        playDog.addEventListener('click', () => {
+          if (!isRunning) return;
+          state.popularity = Math.min(100, state.popularity + 0.6);
+          spawnFloatText(14, 78, '❤️ +Pop!', '#B84A39');
+          showToast('O Cachorro Caramelo abanou o rabo! (+Popularidade)');
+        });
+      }
+
+      function hasUpgrade(id) { return state.upgrades.includes(id); }
+      function isUpgradeUnlocked(u) {
+        if (!u.requires || u.requires.length === 0) return true;
+        if (u.reqMode === 'any') return u.requires.some(r => hasUpgrade(r));
+        return u.requires.every(r => hasUpgrade(r));
+      }
+      function fmt(v) { return Number(v || 0).toFixed(2).replace('.', ','); }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add('hidden'), 2200);
+      }
+
+      function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById(`screen-${id}`);
+        if (target) target.classList.add('active');
+        syncAllSVGs();
+      }
+
+      function showSubscreen(id) {
+        document.querySelectorAll('.subscreen').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById(`sub-${id}`);
+        if (target) target.classList.add('active');
+        if (id === 'estoque') renderEstoque();
+        if (id === 'cardapio') renderCardapio();
+        if (id === 'melhorias') renderMelhorias();
+        if (id === 'marketing') renderMarketing();
+        if (id === 'opinioes') renderOpinioes();
+      }
+
+      function syncAllSVGs() {
+        const isRain = state.weather.id === 'chuva';
+        document.querySelectorAll('.sky-bg').forEach(el => el.setAttribute('fill', state.weather.sky));
+        document.querySelectorAll('.sun-orb').forEach(el => el.setAttribute('opacity', isRain || state.weather.id === 'nublado' ? '0.2' : '1'));
+        document.querySelectorAll('.upg-visual-freezer').forEach(el => el.setAttribute('opacity', hasUpgrade('freezer') ? '1' : '0'));
+        document.querySelectorAll('.upg-visual-tv').forEach(el => el.setAttribute('opacity', hasUpgrade('tv') ? '1' : '0'));
+        document.querySelectorAll('.upg-visual-toldo').forEach(el => el.setAttribute('opacity', hasUpgrade('toldo') ? '1' : '0'));
+        document.querySelectorAll('.upg-visual-estufa').forEach(el => el.setAttribute('opacity', hasUpgrade('coxinha') ? '1' : '0'));
+        document.querySelectorAll('.upg-visual-mesas').forEach(el => el.setAttribute('opacity', hasUpgrade('mesas') ? '1' : '0.4'));
+        document.querySelectorAll('.upg-visual-lights').forEach(el => el.setAttribute('opacity', state.activeMarketing.includes('som') || hasUpgrade('mesas') ? '1' : '0'));
+        document.querySelectorAll('.metal-shutter').forEach(el => el.setAttribute('height', isRunning ? '16' : '84'));
+
+        const rainLayer = document.getElementById('rain-layer');
+        if (rainLayer) {
+          rainLayer.classList.toggle('hidden', !isRain);
+          if (isRain && rainLayer.children.length === 0) {
+            for (let i = 0; i < 28; i++) {
+              const d = document.createElement('div');
+              d.className = 'rain-drop';
+              d.style.left = `${Math.random() * 105}%`;
+              d.style.animationDelay = `${Math.random() * 0.7}s`;
+              rainLayer.appendChild(d);
+            }
+          }
+        }
+      }
+
+      function updateHUD() {
+        document.querySelectorAll('.hud-day').forEach(e => e.textContent = state.day);
+        document.querySelectorAll('.hud-weather-icon').forEach(e => e.textContent = state.weather.icon);
+        document.querySelectorAll('.hud-weather-text').forEach(e => e.textContent = `${state.weather.name} ${state.weather.temp}°C`);
+        document.querySelectorAll('.hud-stock-beer').forEach(e => e.textContent = Math.floor(state.stock.beer));
+        document.querySelectorAll('.hud-stock-ice').forEach(e => e.textContent = Math.floor(state.stock.ice));
+        document.querySelectorAll('.hud-stock-drink').forEach(e => e.textContent = Math.floor(state.stock.drink));
+        document.querySelectorAll('.hud-stock-food').forEach(e => e.textContent = Math.floor(state.stock.food));
+        document.querySelectorAll('.hud-cash').forEach(e => e.textContent = fmt(state.cash));
+        document.querySelectorAll('.hud-rep').forEach(e => e.textContent = state.reputation);
+        document.querySelectorAll('.hud-pop-bar').forEach(e => e.style.width = `${Math.min(100, Math.max(5, state.popularity))}%`);
+        document.querySelectorAll('.hud-sat-bar').forEach(e => e.style.width = `${Math.min(100, Math.max(5, state.satisfaction))}%`);
+
+        const popVal = document.getElementById('hub-pop-val');
+        if (popVal) popVal.textContent = `${Math.round(state.popularity)}%`;
+        const news = document.getElementById('hub-newsflash');
+        if (news) news.textContent = state.event.text;
+        const upgCount = document.getElementById('upg-count');
+        if (upgCount) upgCount.textContent = state.upgrades.length;
+        const upgTotal = document.getElementById('upg-total');
+        if (upgTotal) upgTotal.textContent = UPGRADES.length;
+
+        const playCash = document.getElementById('play-cash');
+        if (playCash) playCash.textContent = fmt(state.cash);
+        const playBeer = document.getElementById('play-beer');
+        if (playBeer) playBeer.textContent = Math.floor(state.stock.beer);
+        const playIce = document.getElementById('play-ice');
+        if (playIce) playIce.textContent = Math.floor(state.stock.ice);
+        const playDrink = document.getElementById('play-drink');
+        if (playDrink) playDrink.textContent = Math.floor(state.stock.drink);
+        const playFood = document.getElementById('play-food');
+        if (playFood) playFood.textContent = Math.floor(state.stock.food);
+
+        syncAllSVGs();
+      }
+
+      // ---- SUB-SCREEN RENDERERS ----
+      function renderEstoque() {
+        const el = document.getElementById('estoque-list');
+        if (!el) return;
+        el.innerHTML = STOCK_CATALOG.map(it => {
+          const packs = cart[it.key] || 0;
+          return `
+            <div class="ink-box p-3 flex flex-col justify-between gap-2 bg-[#FFFBF0]">
+              <div class="flex items-center justify-between">
+                <div class="font-bold text-sm sm:text-base">${it.icon} ${it.name}</div>
+                <span class="text-xs bg-[#E8DAC0] border border-[#2C221E] rounded px-2 py-0.5 font-bold">Estoque: ${Math.floor(state.stock[it.key])}</span>
+              </div>
+              <div class="text-xs opacity-75">Pacote: +${it.packQty} un por <strong>R$ ${fmt(it.packCost)}</strong></div>
+              <div class="flex items-center justify-between pt-1">
+                <div class="flex items-center gap-2">
+                  <button data-cdec="${it.key}" class="ink-btn bg-[#E8DAC0] w-8 h-8 font-bold text-base">−</button>
+                  <span class="w-12 text-center font-bold text-sm">${packs} pct</span>
+                  <button data-cinc="${it.key}" class="ink-btn bg-[#E5A93C] w-8 h-8 font-bold text-base">+</button>
+                </div>
+                <div class="text-xs font-bold text-[#3E7A4E]">R$ ${fmt(packs * it.packCost)}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const total = STOCK_CATALOG.reduce((sum, it) => sum + (cart[it.key] || 0) * it.packCost, 0);
+        document.getElementById('cart-total').textContent = `R$ ${fmt(total)}`;
+        document.getElementById('btn-cart-buy').disabled = total <= 0 || total > state.cash;
+
+        el.querySelectorAll('[data-cinc]').forEach(b => b.addEventListener('click', () => {
+          cart[b.dataset.cinc] = (cart[b.dataset.cinc] || 0) + 1;
+          renderEstoque();
+        }));
+        el.querySelectorAll('[data-cdec]').forEach(b => b.addEventListener('click', () => {
+          cart[b.dataset.cdec] = Math.max(0, (cart[b.dataset.cdec] || 0) - 1);
+          renderEstoque();
+        }));
+      }
+
+      document.getElementById('btn-cart-clear').addEventListener('click', () => {
+        cart = { beer: 0, ice: 0, drink: 0, food: 0 };
+        renderEstoque();
+      });
+
+      document.getElementById('btn-cart-buy').addEventListener('click', () => {
+        const total = STOCK_CATALOG.reduce((sum, it) => sum + (cart[it.key] || 0) * it.packCost, 0);
+        if (total <= 0 || total > state.cash) return;
+        state.cash -= total;
+        STOCK_CATALOG.forEach(it => {
+          state.stock[it.key] += (cart[it.key] || 0) * it.packQty;
+        });
+        cart = { beer: 0, ice: 0, drink: 0, food: 0 };
+        saveState();
+        updateHUD();
+        renderEstoque();
+        showToast(`Estoque comprado! (-R$ ${fmt(total)})`);
+      });
+
+      function renderCardapio() {
+        const el = document.getElementById('cardapio-list');
+        if (!el) return;
+        const beerLabel = hasUpgrade('chopp') ? 'Chopp Artesanal' : (hasUpgrade('garrafa600') ? 'Cerveja 600ml' : 'Cerveja Litrinho');
+        const foodLabel = hasUpgrade('picanha') ? 'Picanha na Chapa' : (hasUpgrade('calabresa') ? 'Porção de Calabresa' : 'Porção de Coxinha');
+        const items = [
+          { key: 'beer', name: beerLabel, icon: hasUpgrade('chopp') ? '🍻' : '🍺', cost: 3.5 + state.recipes.beerIce * 0.7, unlocked: true, min: 4, max: hasUpgrade('chopp') ? 28 : 20, label: 'Gelo p/ bebida', rKey: 'beerIce' },
+          { key: 'drink', name: 'Caipirinha da Casa', icon: '🍋', cost: 4.5 + state.recipes.drinkStrength * 1.2, unlocked: hasUpgrade('caipirinha'), min: 8, max: 28, label: 'Força da dose', rKey: 'drinkStrength' },
+          { key: 'food', name: foodLabel, icon: hasUpgrade('picanha') ? '🥩' : '🥟', cost: 3.8 + state.recipes.foodPortion * 1.0, unlocked: hasUpgrade('coxinha'), min: 6, max: hasUpgrade('picanha') ? 38 : 26, label: 'Tamanho porção', rKey: 'foodPortion' }
+        ];
+
+        el.innerHTML = items.map(it => {
+          if (!it.unlocked) {
+            return `<div class="ink-box p-4 opacity-60 flex flex-col items-center justify-center text-center gap-2 bg-[#E8DAC0]">
+              <span class="text-3xl">${it.icon}</span>
+              <div class="font-bold">${it.name}</div>
+              <span class="text-xs bg-[#2C221E] text-[#FFFBF0] px-2.5 py-0.5 rounded-full">Destrave em Melhorias</span>
+            </div>`;
+          }
+          const price = state.prices[it.key];
+          const margin = price - it.cost;
+          return `
+            <div class="ink-box p-3.5 flex flex-col justify-between gap-2.5 bg-[#FFFBF0]">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-base">${it.icon} ${it.name}</span>
+                <span class="font-bold text-[#3E7A4E] text-base">R$ ${fmt(price)}</span>
+              </div>
+              <input type="range" min="${it.min}" max="${it.max}" step="0.5" value="${price}" data-price="${it.key}" class="w-full" />
+              <div class="flex justify-between text-xs font-bold">
+                <span class="opacity-70">Custo: R$ ${fmt(it.cost)}</span>
+                <span class="${margin >= 0 ? 'text-[#3E7A4E]' : 'text-[#B84A39]'}">Margem: R$ ${fmt(margin)}</span>
+              </div>
+              <div class="pt-2 border-t-2 border-[#2C221E]/15 flex items-center justify-between text-xs font-bold">
+                <span>${it.label}</span>
+                <div class="flex gap-1">
+                  ${[1, 2].map(lvl => `
+                    <button data-rkey="${it.rKey}" data-rval="${lvl}" class="ink-btn px-2 py-0.5 text-[11px] ${state.recipes[it.rKey] === lvl ? 'bg-[#E5A93C]' : 'bg-[#FFFBF0]'}">
+                      ${lvl === 1 ? 'Padrão' : 'Caprichado'}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        el.querySelectorAll('input[data-price]').forEach(sl => sl.addEventListener('input', () => {
+          state.prices[sl.dataset.price] = Number(sl.value);
+          saveState();
+          renderCardapio();
+        }));
+        el.querySelectorAll('button[data-rkey]').forEach(btn => btn.addEventListener('click', () => {
+          state.recipes[btn.dataset.rkey] = Number(btn.dataset.rval);
+          saveState();
+          renderCardapio();
+        }));
+      }
+
+      function renderMelhorias() {
+        const canvas = document.getElementById('tree-canvas');
+        if (!canvas) return;
+        const visibleBranches = activeBranchFilter === 'all' ? Object.keys(BRANCH_META) : [activeBranchFilter];
+        const visibleUpgrades = UPGRADES.filter(u => visibleBranches.includes(u.branch));
+
+        document.querySelectorAll('.branch-tab').forEach(tab => {
+          const isAct = tab.dataset.branch === activeBranchFilter;
+          tab.classList.toggle('bg-[#2C221E]', isAct);
+          tab.classList.toggle('text-[#FFFBF0]', isAct);
+          tab.classList.toggle('bg-[#FFFBF0]', !isAct);
+          tab.classList.toggle('text-[#2C221E]', !isAct);
+        });
+
+        const canvasWidth = activeBranchFilter === 'all' ? 860 : 420;
+        canvas.style.minWidth = `${canvasWidth}px`;
+        canvas.style.width = '100%';
+        canvas.style.height = '400px';
+
+        const getX = (u) => activeBranchFilter === 'all' ? u.x : (u.x - BRANCH_META[u.branch].x) + 210;
+
+        let paths = '';
+        visibleUpgrades.forEach(u => {
+          (u.requires || []).forEach(reqId => {
+            const parent = UPGRADES.find(x => x.id === reqId);
+            if (!parent || !visibleBranches.includes(parent.branch)) return;
+            const x1 = getX(parent), y1 = parent.y + 22;
+            const x2 = getX(u), y2 = u.y - 22;
+            const active = hasUpgrade(parent.id);
+            const strokeColor = active ? BRANCH_META[u.branch].color : '#B8AC99';
+            const dash = active ? '' : 'stroke-dasharray="6 5"';
+            const midY = (y1 + y2) / 2;
+            paths += `<path d="M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}" fill="none" stroke="${strokeColor}" stroke-width="${active ? 5 : 3}" stroke-linecap="round" ${dash} />`;
+          });
+        });
+
+        const headers = visibleBranches.map(bKey => {
+          const meta = BRANCH_META[bKey];
+          const hx = activeBranchFilter === 'all' ? meta.x : 210;
+          return `<div style="left:${hx}px; top:0px; transform:translateX(-50%); background:${meta.color};" class="absolute px-3 py-0.5 rounded-full border-2 border-[#2C221E] text-[11px] font-bold text-[#FFFBF0] shadow-[2px_2px_0_#2C221E] whitespace-nowrap">${meta.icon} ${meta.label}</div>`;
+        }).join('');
+
+        const nodes = visibleUpgrades.map(u => {
+          const owned = hasUpgrade(u.id);
+          const unlocked = isUpgradeUnlocked(u);
+          const canAfford = !owned && unlocked && state.cash >= u.cost;
+          const isSelected = selectedNodeId === u.id;
+          const meta = BRANCH_META[u.branch];
+          const stateCls = owned ? '' : (unlocked ? `available ${canAfford ? 'can-afford' : ''}` : 'locked');
+          const bgStyle = owned ? `background:${meta.color}; color:#FFFBF0; box-shadow:0 3px 0 #2C221E;` : '';
+          const badge = owned ? '✅' : (unlocked ? `R$ ${u.cost}` : '🔒');
+
+          return `
+            <button data-node="${u.id}" style="left:${getX(u)}px; top:${u.y + 18}px; transform:translate(-50%, -50%); ${bgStyle}"
+              class="tree-node ${stateCls} ${isSelected ? 'selected' : ''} absolute w-[124px] sm:w-[132px] px-2 py-1.5 flex flex-col items-center justify-center text-center gap-0.5">
+              <div class="flex items-center gap-1 leading-none">
+                <span class="text-base">${u.icon}</span>
+                <span class="text-[11px] font-bold leading-tight">${u.name}</span>
+              </div>
+              <span class="text-[10px] font-bold ${owned ? 'opacity-95' : 'opacity-75'}">${badge}</span>
+            </button>
+          `;
+        }).join('');
+
+        canvas.innerHTML = `
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 ${canvasWidth} 400" preserveAspectRatio="xMidYMin meet">
+            <g transform="translate(0, 18)">${paths}</g>
+          </svg>
+          ${headers}
+          ${nodes}
+        `;
+
+        canvas.querySelectorAll('[data-node]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedNodeId = btn.dataset.node;
+            renderMelhorias();
+          });
+        });
+
+        renderInspector();
+      }
+
+      function renderInspector() {
+        const u = UPGRADES.find(x => x.id === selectedNodeId) || UPGRADES[0];
+        if (!u) return;
+        const meta = BRANCH_META[u.branch];
+        const owned = hasUpgrade(u.id);
+        const unlocked = isUpgradeUnlocked(u);
+        const reqEl = document.getElementById('insp-req');
+
+        document.getElementById('insp-branch').textContent = `${meta.icon} ${meta.label}`;
+        document.getElementById('insp-branch').style.background = meta.color;
+        document.getElementById('insp-branch').style.color = '#FFFBF0';
+        document.getElementById('insp-icon').textContent = u.icon;
+        document.getElementById('insp-name').textContent = u.name;
+        document.getElementById('insp-desc').textContent = u.desc;
+        document.getElementById('insp-status').textContent = owned ? '✅ Comprado' : (unlocked ? '🟢 Disponível' : '🔒 Bloqueado');
+
+        if (!owned && !unlocked && u.requires.length > 0) {
+          const names = u.requires.map(r => UPGRADES.find(x => x.id === r)?.name || r);
+          reqEl.textContent = u.reqMode === 'any'
+            ? `Requer: ${names.join(' OU ')}`
+            : `Requer: ${names.join(' + ')}`;
+          reqEl.classList.remove('hidden');
+        } else {
+          reqEl.classList.add('hidden');
+        }
+
+        const act = document.getElementById('insp-action');
+        if (owned) {
+          act.innerHTML = `<div class="bg-[#3E7A4E]/15 border-2 border-[#3E7A4E] text-[#2B5937] rounded-xl py-2 text-center text-sm font-bold">✅ Já faz parte do seu Bar!</div>`;
+        } else if (!unlocked) {
+          act.innerHTML = `<button class="ink-btn w-full bg-[#DFD6C7] py-2 text-xs font-bold" disabled>🔒 Desbloqueie o nó anterior</button>`;
+        } else {
+          const canBuy = state.cash >= u.cost;
+          act.innerHTML = `<button id="btn-buy-selected-node" class="ink-btn w-full bg-[#3E7A4E] text-[#FFFBF0] py-2.5 text-sm font-bold" ${canBuy ? '' : 'disabled'}>
+            ${canBuy ? `COMPRAR — R$ ${u.cost}` : `Faltam R$ ${fmt(u.cost - state.cash)}`}
+          </button>`;
+          const buyBtn = document.getElementById('btn-buy-selected-node');
+          if (buyBtn && canBuy) {
+            buyBtn.addEventListener('click', () => {
+              state.cash -= u.cost;
+              state.upgrades.push(u.id);
+              state.reputation += 6;
+              state.popularity = Math.min(100, state.popularity + 5);
+              saveState();
+              updateHUD();
+              renderMelhorias();
+              showToast(`${u.icon} ${u.name} desbloqueado!`);
+            });
+          }
+        }
+      }
+
+      document.querySelectorAll('.branch-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          activeBranchFilter = tab.dataset.branch;
+          const first = UPGRADES.find(u => activeBranchFilter === 'all' || u.branch === activeBranchFilter);
+          if (first && activeBranchFilter !== 'all') selectedNodeId = first.id;
+          renderMelhorias();
+        });
+      });
+
+      function renderMarketing() {
+        const el = document.getElementById('marketing-list');
+        if (!el) return;
+        el.innerHTML = MARKETING.map(m => {
+          const active = state.activeMarketing.includes(m.id);
+          return `
+            <div class="ink-box p-3 flex items-center justify-between gap-2 ${active ? 'bg-[#E5A93C]/25' : 'bg-[#FFFBF0]'}">
+              <div>
+                <div class="font-bold text-sm sm:text-base">${m.name}</div>
+                <div class="text-xs opacity-80">${m.desc}</div>
+              </div>
+              ${active
+                ? `<span class="text-xs font-bold text-[#3E7A4E] shrink-0">Ativo hoje</span>`
+                : `<button data-mkt="${m.id}" class="ink-btn bg-[#5B9BD5] text-[#FFFBF0] px-3 py-1.5 text-xs font-bold shrink-0" ${state.cash < m.cost ? 'disabled' : ''}>${m.cost === 0 ? 'Ativar' : `R$ ${m.cost}`}</button>`
+              }
+            </div>
+          `;
+        }).join('');
+
+        el.querySelectorAll('button[data-mkt]').forEach(btn => btn.addEventListener('click', () => {
+          const m = MARKETING.find(x => x.id === btn.dataset.mkt);
+          if (!m || state.cash < m.cost || state.activeMarketing.includes(m.id)) return;
+          state.cash -= m.cost;
+          state.activeMarketing.push(m.id);
+          if (m.pop) state.popularity = Math.min(100, state.popularity + m.pop);
+          saveState();
+          updateHUD();
+          renderMarketing();
+          showToast(`${m.name} ativado!`);
+        }));
+      }
+
+      function renderOpinioes() {
+        seedInitialThoughts();
+        const summaryEl = document.getElementById('thoughts-summary');
+        const feedEl = document.getElementById('thoughts-feed');
+        if (!summaryEl || !feedEl) return;
+
+        document.querySelectorAll('.thought-filter').forEach(btn => {
+          const active = btn.dataset.tfilter === thoughtFilter;
+          btn.classList.toggle('bg-[#2C221E]', active);
+          btn.classList.toggle('text-[#FFFBF0]', active);
+          btn.classList.toggle('bg-[#FFFBF0]', !active);
+          btn.classList.toggle('text-[#2C221E]', !active);
+        });
+
+        const moodMeta = {
+          happy: { emoji: '😄', cls: 'bg-[#3E7A4E]/15 border-[#3E7A4E] text-[#2B5937]' },
+          neutral: { emoji: '😐', cls: 'bg-[#E5A93C]/20 border-[#B86E1A] text-[#5A4235]' },
+          angry: { emoji: '😠', cls: 'bg-[#B84A39]/15 border-[#B84A39] text-[#8E2D20]' }
+        };
+
+        const filtered = (state.thoughts || []).filter(t => thoughtFilter === 'all' || t.mood === thoughtFilter);
+
+        // Agrupamento estilo RollerCoaster Tycoon
+        const counts = {};
+        filtered.forEach(t => {
+          const key = `${t.mood}||${t.text}`;
+          counts[key] = (counts[key] || 0) + 1;
+        });
+        const sortedGroups = Object.entries(counts)
+          .map(([k, count]) => {
+            const [mood, text] = k.split('||');
+            return { mood, text, count };
+          })
+          .sort((a, b) => b.count - a.count);
+
+        summaryEl.innerHTML = sortedGroups.length === 0
+          ? `<div class="text-xs opacity-60 font-bold text-center py-6">Nenhum pensamento nessa categoria ainda.</div>`
+          : sortedGroups.map(g => {
+              const m = moodMeta[g.mood] || moodMeta.neutral;
+              return `
+                <div class="border-2 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 ${m.cls}">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-lg shrink-0">${m.emoji}</span>
+                    <span class="text-xs font-bold leading-snug">"${g.text}"</span>
+                  </div>
+                  <span class="bg-[#FFFBF0] border border-[#2C221E] rounded-full px-2 py-0.5 text-[11px] font-bold shrink-0">${g.count}x</span>
+                </div>
+              `;
+            }).join('');
+
+        feedEl.innerHTML = filtered.length === 0
+          ? `<div class="text-xs opacity-60 font-bold text-center py-6">Abra o bar para ouvir os clientes!</div>`
+          : filtered.slice(0, 28).map(t => {
+              const m = moodMeta[t.mood] || moodMeta.neutral;
+              return `
+                <div class="bg-[#FFFBF0] border-2 border-[#2C221E] rounded-xl p-2 flex items-center gap-2.5">
+                  <div class="w-10 h-11 shrink-0 flex items-center justify-center bg-[#E8DAC0] border border-[#2C221E] rounded-lg overflow-hidden">
+                    <div class="scale-[0.68] origin-center">${getChibiSVG(t.type || 0)}</div>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-bold">${t.name}</span>
+                      <span class="text-[10px] font-bold opacity-60">Dia ${t.day} • ${m.emoji}</span>
+                    </div>
+                    <p class="font-hand text-base leading-tight text-[#2C221E] mt-0.5">"${t.text}"</p>
+                  </div>
+                </div>
+              `;
+            }).join('');
+      }
+
+      document.querySelectorAll('.thought-filter').forEach(btn => {
+        btn.addEventListener('click', () => {
+          thoughtFilter = btn.dataset.tfilter;
+          renderOpinioes();
+        });
+      });
+
+      // ---- CHIBI CUSTOMERS & LIVE EXPEDIENTE ----
+      function getUmbrellaSVG(color) {
+        return `
+          <svg viewBox="0 0 48 34" class="umbrella-svg w-14 h-10 sm:w-16 sm:h-11 -mb-3 relative z-20 drop-shadow-sm">
+            <line x1="24" y1="12" x2="24" y2="33" stroke="#2C221E" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M 4 20 C 4 6, 44 6, 44 20 Q 37 16 30 20 Q 24 16 18 20 Q 11 16 4 20 Z" fill="${color}" stroke="#2C221E" stroke-width="2.2"/>
+            <circle cx="24" cy="7" r="2" fill="#2C221E"/>
+          </svg>
+        `;
+      }
+
+      function spawnFloatText(xPct, yPct, text, color = '#2B5937') {
+        const layer = document.getElementById('play-scene-wrapper');
+        if (!layer) return;
+        const span = document.createElement('div');
+        span.className = 'float-text';
+        span.style.left = `${xPct}%`;
+        span.style.top = `${yPct}%`;
+        span.style.color = color;
+        span.textContent = text;
+        layer.appendChild(span);
+        setTimeout(() => span.remove(), 1050);
+      }
+
+      function getTrafficFactor() {
+        let f = (1 + (state.popularity / 100) * 0.85) * state.event.traffic;
+        if (hasUpgrade('mesas')) f *= 1.3;
+        if (hasUpgrade('tv')) f *= 1.2;
+        if (hasUpgrade('chopp') && state.weather.id === 'calor') f *= 1.18;
+        if (hasUpgrade('calabresa') && (state.weather.id === 'nublado' || state.weather.id === 'chuva')) f *= 1.18;
+        if (state.weather.id === 'chuva' && !hasUpgrade('toldo')) f *= 0.65;
+        state.activeMarketing.forEach(mid => {
+          const m = MARKETING.find(x => x.id === mid);
+          if (m) f *= (1 + m.traffic);
+        });
+        return f;
+      }
+
+      function spawnCustomer() {
+        const layer = document.getElementById('customers-layer');
+        if (!layer) return;
+        const fromLeft = Math.random() < 0.5;
+        const targetX = 34 + Math.random() * 30;
+        const startX = fromLeft ? -8 : 108;
+        const options = ['beer'];
+        if (hasUpgrade('caipirinha')) options.push('drink');
+        if (hasUpgrade('coxinha')) options.push('food');
+        const item = options[Math.floor(Math.random() * options.length)];
+        const arch = CUSTOMER_ARCHETYPES[Math.floor(Math.random() * CUSTOMER_ARCHETYPES.length)];
+        const isRain = state.weather.id === 'chuva';
+        const umbColors = ['#B84A39', '#5B9BD5', '#E5A93C', '#3E7A4E', '#8E6BA8'];
+        const umbColor = umbColors[Math.floor(Math.random() * umbColors.length)];
+
+        const el = document.createElement('div');
+        el.className = 'absolute bottom-[11%] pointer-events-auto cursor-pointer';
+        el.style.left = `${startX}%`;
+        el.innerHTML = `
+          <div class="flex flex-col items-center customer-walk">
+            <div class="bubble mb-0.5 bg-[#FFFBF0] border-2 border-[#2C221E] rounded-full px-2 py-0.5 text-sm shadow-sm">
+              ${item === 'beer' ? '🍺' : item === 'drink' ? '🍋' : '🥟'}
+            </div>
+            ${isRain ? getUmbrellaSVG(umbColor) : ''}
+            ${getChibiSVG(arch.type)}
+          </div>
+        `;
+        layer.appendChild(el);
+
+        const c = { id: cidSeq++, el, item, arch, isRain, x: startX, targetX, state: 'entering', waitTicks: 0, exitX: fromLeft ? 112 : -12 };
+        el.addEventListener('click', () => {
+          if (c.state === 'waiting') serveCustomer(c, true);
+        });
+        activeCustomers.push(c);
+      }
+
+      function serveCustomer(c, manualBonus) {
+        const price = state.prices[c.item];
+        const iceNeed = c.item === 'food' ? 0 : (c.item === 'beer' ? state.recipes.beerIce : 1);
+        let fairPrice = c.item === 'beer' ? 9.0 : (c.item === 'drink' ? 17 : 14);
+        if (c.item === 'beer') {
+          if (hasUpgrade('garrafa600')) fairPrice += 2.0;
+          if (hasUpgrade('chopp')) fairPrice += 4.5;
+          if (hasUpgrade('freezer')) fairPrice += 1.5;
+        }
+        if (c.item === 'food') {
+          if (hasUpgrade('calabresa')) fairPrice += 3.5;
+          if (hasUpgrade('picanha')) fairPrice += 8.0;
+        }
+        if (hasUpgrade('tv')) fairPrice += 1.5;
+        const bubble = c.el.querySelector('.bubble');
+
+        if (price > fairPrice * 1.45 && Math.random() < 0.72) {
+          bubble.textContent = '💸 Caro!';
+          dayStats.missed++;
+          state.satisfaction = Math.max(10, state.satisfaction - 2.2);
+          spawnFloatText(c.x, 60, 'Caro!', '#B84A39');
+          addThought('Tá meio caro pro meu bolso hoje.', 'angry', c.arch);
+        } else if (state.stock[c.item] < 1) {
+          bubble.textContent = '❌ Acabou!';
+          dayStats.missed++;
+          state.satisfaction = Math.max(10, state.satisfaction - 2.5);
+          spawnFloatText(c.x, 60, 'Sem estoque!', '#B84A39');
+          addThought('Vim atrás de pedir e já acabou o estoque!', 'angry', c.arch);
+        } else if (iceNeed > 0 && state.stock.ice < iceNeed) {
+          bubble.textContent = '🔥 Quente!';
+          dayStats.missed++;
+          state.satisfaction = Math.max(10, state.satisfaction - 2);
+          spawnFloatText(c.x, 60, 'Sem gelo!', '#B84A39');
+          addThought('Sem gelo não dá, cerveja quente ninguém merece!', 'angry', c.arch);
+        } else {
+          state.stock[c.item] -= 1;
+          if (iceNeed > 0) state.stock.ice = Math.max(0, state.stock.ice - iceNeed);
+          let bonusMult = 1;
+          if (c.item === 'food' && hasUpgrade('chapeiro')) bonusMult = 1.25;
+          if (c.item === 'beer' && hasUpgrade('chopp')) bonusMult = 1.3;
+          const total = (price * bonusMult) + (manualBonus ? 1.5 : 0);
+          state.cash += total;
+          dayStats.revenue += total;
+          dayStats.sales += 1;
+          const rainToldoBonus = (c.isRain && hasUpgrade('toldo')) ? 1.2 : 0;
+          state.satisfaction = Math.min(100, state.satisfaction + (hasUpgrade('mesas') ? 1.6 : 0.9) + rainToldoBonus);
+          bubble.textContent = '😄';
+          spawnFloatText(c.x, 58, `+R$ ${fmt(total)}`, '#2B5937');
+
+          if (c.isRain && hasUpgrade('toldo')) {
+            addThought('Ainda bem que tem toldo pra essa chuva!', 'happy', c.arch);
+          } else if (c.isRain && !hasUpgrade('toldo')) {
+            addThought('Tá molhando tudo! Um toldo faria falta aqui.', 'angry', c.arch);
+          } else if (hasUpgrade('tv') && Math.random() < 0.35) {
+            addThought('Show assistir o futebol aqui no Bar do Zé!', 'happy', c.arch);
+          } else if (c.item === 'beer' && hasUpgrade('freezer')) {
+            addThought('Essa cerveja tá trincando!', 'happy', c.arch);
+          } else if (c.item === 'food' && hasUpgrade('coxinha')) {
+            addThought('Coxinha quentinha da estufa, sensacional.', 'happy', c.arch);
+          } else if (!hasUpgrade('tv') && Math.random() < 0.25) {
+            addThought('Queria assistir o jogo aqui...', 'neutral', c.arch);
+          } else if (manualBonus) {
+            addThought('Atendimento vapt-vupt no balcão!', 'happy', c.arch);
+          } else if (state.weather.id === 'calor') {
+            addThought('Com esse calorão, nada melhor que parar aqui.', 'happy', c.arch);
+          } else {
+            addThought('Ambiente bom demais na esquina.', 'happy', c.arch);
+          }
+        }
+
+        c.state = 'leaving';
+        const umb = c.el.querySelector('.umbrella-svg');
+        if (umb && c.isRain) umb.classList.remove('umbrella-hidden');
+        c.el.firstElementChild.classList.remove('customer-idle');
+        c.el.firstElementChild.classList.add('customer-walk');
+        document.getElementById('play-sales').textContent = dayStats.sales;
+        document.getElementById('play-missed').textContent = dayStats.missed;
+        updateHUD();
+      }
+
+      function tickSimulation() {
+        for (let step = 0; step < simSpeed; step++) {
+          simMinute += 1.6;
+          const hour = 12 + Math.floor(simMinute / 60);
+          const min = Math.floor(simMinute % 60);
+          document.getElementById('play-clock').textContent = `${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+
+          spawnCooldown -= 1;
+          if (spawnCooldown <= 0 && simMinute < 440) {
+            spawnCustomer();
+            spawnCooldown = Math.max(9, Math.round(32 / getTrafficFactor()));
+          }
+
+          for (let i = activeCustomers.length - 1; i >= 0; i--) {
+            const c = activeCustomers[i];
+            if (c.state === 'entering') {
+              c.x += Math.sign(c.targetX - c.x) * 1.15;
+              if (Math.abs(c.targetX - c.x) < 1.5) {
+                c.state = 'waiting';
+                if (c.isRain && hasUpgrade('toldo')) {
+                  const umb = c.el.querySelector('.umbrella-svg');
+                  if (umb) umb.classList.add('umbrella-hidden');
+                  const bub = c.el.querySelector('.bubble');
+                  if (bub) bub.textContent = '⛱️ Seco!';
+                }
+                c.el.firstElementChild.classList.remove('customer-walk');
+                c.el.firstElementChild.classList.add('customer-idle');
+              }
+            } else if (c.state === 'waiting') {
+              c.waitTicks++;
+              const threshold = hasUpgrade('garcom') ? 8 : (hasUpgrade('sobrinho') ? 14 : 22);
+              if (c.waitTicks >= threshold) serveCustomer(c, false);
+            } else if (c.state === 'leaving') {
+              c.x += Math.sign(c.exitX - c.x) * 1.35;
+              if (c.x < -12 || c.x > 112) {
+                c.el.remove();
+                activeCustomers.splice(i, 1);
+                continue;
+              }
+            }
+            c.el.style.left = `${c.x}%`;
+          }
+
+          if (simMinute >= 480) {
+            endDay();
+            break;
+          }
+        }
+      }
+
+      function startDay() {
+        if (isRunning) return;
+        isRunning = true;
+        simMinute = 0;
+        spawnCooldown = 3;
+        dayStats = { revenue: 0, sales: 0, missed: 0 };
+        document.getElementById('customers-layer').innerHTML = '';
+        activeCustomers = [];
+        document.getElementById('play-sales').textContent = '0';
+        document.getElementById('play-missed').textContent = '0';
+        showScreen('play');
+        updateHUD();
+        simTimer = setInterval(tickSimulation, 80);
+      }
+
+      function renderResultsScreen(res) {
+        document.getElementById('res-day').textContent = res.day;
+        document.getElementById('res-total-rep').textContent = state.reputation;
+        document.getElementById('results-body').innerHTML = `
+          <div class="flex justify-between"><span>Faturamento (${res.sales} vendas)</span><span class="font-bold text-[#3E7A4E]">R$ ${fmt(res.revenue)}</span></div>
+          <div class="flex justify-between"><span>Aluguel / Luz / Água</span><span class="text-[#B84A39]">-R$ ${fmt(res.expenses)}</span></div>
+          <div class="flex justify-between"><span>Gelo derretido no dia</span><span>${res.iceMelted} porções</span></div>
+          <div class="flex justify-between"><span>Clientes perdidos</span><span class="${res.missed > 0 ? 'text-[#B84A39] font-bold' : ''}">${res.missed}</span></div>
+          <div class="flex justify-between"><span>Satisfação do público</span><span>${Math.round(state.satisfaction)}%</span></div>
+          <div class="flex justify-between"><span>Reputação ganha</span><span class="font-bold">⭐ +${res.repGained}</span></div>
+          ${res.autoBoughtText ? `<div class="text-xs bg-[#E5A93C]/25 border border-[#2C221E] rounded px-2 py-0.5 leading-normal my-1">🤖 Compra Automática: ${res.autoBoughtText}</div>` : ''}
+          <div class="flex justify-between font-bold text-lg pt-2 mt-1 border-t-2 border-[#2C221E]">
+            <span>Lucro Líquido</span>
+            <span class="${res.profit >= 0 ? 'text-[#3E7A4E]' : 'text-[#B84A39]'}">R$ ${fmt(res.profit)}</span>
+          </div>
+        `;
+        showScreen('results');
+      }
+
+      function endDay() {
+        if (!isRunning) return;
+        clearInterval(simTimer);
+        isRunning = false;
+
+        const meltRate = hasUpgrade('freezer') ? state.weather.iceMelt * 0.5 : state.weather.iceMelt;
+        const iceMelted = Math.floor(state.stock.ice * meltRate);
+        state.stock.ice = Math.max(0, state.stock.ice - iceMelted);
+
+        const expenses = 12 + state.upgrades.length * 2;
+        state.cash = Math.max(0, state.cash - expenses);
+
+        let autoBoughtText = '';
+        if (hasUpgrade('autocompra') && state.cash >= 40) {
+          if (state.stock.beer < 10) { state.stock.beer += 6; state.cash -= 21; autoBoughtText += '+6 cervejas '; }
+          if (state.stock.ice < 10) { state.stock.ice += 10; state.cash -= 7; autoBoughtText += '+10 gelo'; }
+        }
+
+        const repGained = Math.max(1, Math.floor(dayStats.sales * 0.4));
+        state.reputation += repGained;
+        state.popularity = Math.min(100, state.popularity + (dayStats.sales > 5 ? 3 : 0.5));
+        const res = {
+          day: state.day,
+          revenue: dayStats.revenue,
+          expenses,
+          iceMelted,
+          sales: dayStats.sales,
+          missed: dayStats.missed,
+          profit: dayStats.revenue - expenses,
+          repGained,
+          autoBoughtText
+        };
+        state.lastResult = res;
+
+        state.day += 1;
+        state.activeMarketing = [];
+        const w = WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
+        state.weather = { ...w, temp: w.temp() };
+        state.event = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+
+        saveState();
+        renderResultsScreen(res);
+      }
+
+      // ---- WIRE EVENTS ----
+      if (hasSave()) {
+        document.getElementById('btn-title-continue').classList.remove('hidden');
+        document.getElementById('title-save-day').textContent = state.day;
+      }
+
+      document.getElementById('btn-title-continue').addEventListener('click', () => {
+        updateHUD();
+        showSubscreen('home');
+        showScreen('hub');
+      });
+
+      document.getElementById('btn-title-new').addEventListener('click', () => {
+        try { localStorage.removeItem(SAVE_KEY); } catch {}
+        state = cloneObj(DEFAULT_STATE);
+        cart = { beer: 0, ice: 0, drink: 0, food: 0 };
+        saveState();
+        updateHUD();
+        showSubscreen('home');
+        showScreen('hub');
+      });
+
+      document.getElementById('btn-hub-to-title').addEventListener('click', () => {
+        document.getElementById('btn-title-continue').classList.remove('hidden');
+        document.getElementById('title-save-day').textContent = state.day;
+        showScreen('title');
+      });
+
+      document.querySelectorAll('.hub-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => showSubscreen(btn.dataset.sub));
+      });
+
+      document.getElementById('btn-hub-last-results').addEventListener('click', () => {
+        if (!state.lastResult) {
+          showToast('Abra o bar primeiro para gerar um fechamento!');
+          return;
+        }
+        renderResultsScreen(state.lastResult);
+      });
+
+      document.getElementById('btn-open-bar').addEventListener('click', startDay);
+      document.getElementById('btn-end-day').addEventListener('click', endDay);
+
+      document.getElementById('btn-next-day').addEventListener('click', () => {
+        updateHUD();
+        showSubscreen('home');
+        showScreen('hub');
+      });
+
+      document.getElementById('btn-results-opinioes').addEventListener('click', () => {
+        updateHUD();
+        showSubscreen('opinioes');
+        showScreen('hub');
+      });
+
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          simSpeed = Number(btn.dataset.speed);
+          document.querySelectorAll('.speed-btn').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('bg-[#E5A93C]', active);
+            b.classList.toggle('bg-[#FFFBF0]', !active);
+          });
+        });
+      });
+
+      // Init
+      updateHUD();
+      showScreen('title');
+    });
+  </script>
+</body>
+</html>
