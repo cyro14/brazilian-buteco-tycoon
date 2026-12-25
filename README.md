@@ -18,6 +18,10 @@ Um jogo tycoon de boteco brasileiro que roda direto no navegador. Você é o don
 - Progresso salvo localmente no navegador (localStorage).
 - Em português brasileiro.
 
+## Documentação
+
+- 📖 **[GDD — Game Design Document & Bíblia de Design Visual](GDD.md)** — visão geral, arquitetura de telas (estilo *Lemonade Tycoon*), core loop, árvore incremental de 4 ramos (Bebidas, Culinária, Móveis & Estrutura, Equipe & Automação), clima e eventos do bairro, paleta aquarela & nanquim, sufixo de prompt para assets de IA e roadmap pós-MVP.
+
 ## Desenvolvimento
 
 Repositório do jogo e espaço de desenvolvimento/teste mantidos por Cyro Montagna Silvany.
