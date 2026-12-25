@@ -136,6 +136,17 @@
     .customer-walk { animation: paperBounce 0.4s infinite ease-in-out; }
     .customer-idle { animation: paperIdle 1.5s infinite ease-in-out; }
 
+    @keyframes waitPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.14); }
+    }
+    /* Cliente esperando atendimento: o balão pulsa de leve para mostrar
+       que dá para tocar nele e atender rapidinho (+bônus). */
+    .customer-waiting .bubble { animation: waitPulse 0.9s infinite ease-in-out; }
+
+    /* TV quebrada: cursor de clique sobre a TV no palco do expediente. */
+    .upg-visual-tv.tv-broken { cursor: pointer; }
+
     .float-text {
       position: absolute;
       pointer-events: none;
@@ -532,6 +543,7 @@
       <div class="pointer-events-auto ink-panel px-3 py-1.5 flex items-center gap-2 text-xs sm:text-sm font-bold">
         <span class="text-[#3E7A4E]">✔ <span id="play-sales">0</span></span>
         <span class="text-[#B84A39]">✖ <span id="play-missed">0</span></span>
+        <span id="tv-broken-chip" class="hidden text-[#B84A39]">📺 TV quebrada! Toque na TV</span>
       </div>
     </div>
 
@@ -657,6 +669,13 @@
         <line x1="28" y1="4" x2="28" y2="30" stroke="#FFFBF0" stroke-width="1" opacity="0.6" />
         <circle cx="28" cy="17" r="5" fill="none" stroke="#FFFBF0" stroke-width="1" opacity="0.6" />
         <text x="28" y="20" text-anchor="middle" font-size="7" font-weight="700" fill="#FDE047">GOL!</text>
+        <!-- TV quebrada: estática cinza + X vermelho (só aparece quando quebra) -->
+        <g class="tv-broken-overlay" opacity="0">
+          <rect x="4" y="4" width="48" height="26" rx="2" fill="#6E6A66" stroke="#2C221E" stroke-width="2" />
+          <polyline points="8,12 15,19 21,11 28,21 35,12 42,19 47,12" fill="none" stroke="#FFFBF0" stroke-width="1.4" opacity="0.85" />
+          <line x1="12" y1="9" x2="44" y2="25" stroke="#B84A39" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="44" y1="9" x2="12" y2="25" stroke="#B84A39" stroke-width="2.5" stroke-linecap="round" />
+        </g>
       </g>
       <g transform="translate(216, 246)">
         <rect x="0" y="0" width="60" height="72" rx="5" fill="#354A3E" stroke="#2C221E" stroke-width="2.5" />
@@ -946,6 +965,7 @@
       let activeCustomers = [];
       let cidSeq = 1;
       let dayStats = { revenue: 0, sales: 0, missed: 0 };
+      let tvBroken = false; // TV de Futebol pifou neste expediente (zera a cada novo dia)
 
       function addThought(text, mood, archetype) {
         const arch = archetype || CUSTOMER_ARCHETYPES[Math.floor(Math.random() * CUSTOMER_ARCHETYPES.length)];
@@ -981,6 +1001,15 @@
           slot.appendChild(barTpl.content.cloneNode(true));
         }
       });
+
+      // Click na TV de Futebol no palco do expediente: conserta quando pifou
+      const playTV = document.querySelector('#play-svg-slot .upg-visual-tv');
+      if (playTV) {
+        playTV.addEventListener('click', () => {
+          if (!isRunning) return;
+          if (tvBroken) repairTV();
+        });
+      }
 
       // Click on Caramel Dog in play screen
       const playDog = document.querySelector('#play-svg-slot .caramel-dog');
@@ -1033,7 +1062,12 @@
         document.querySelectorAll('.sky-bg').forEach(el => el.setAttribute('fill', state.weather.sky));
         document.querySelectorAll('.sun-orb').forEach(el => el.setAttribute('opacity', isRain || state.weather.id === 'nublado' ? '0.2' : '1'));
         document.querySelectorAll('.upg-visual-freezer').forEach(el => el.setAttribute('opacity', hasUpgrade('freezer') ? '1' : '0'));
-        document.querySelectorAll('.upg-visual-tv').forEach(el => el.setAttribute('opacity', hasUpgrade('tv') ? '1' : '0'));
+        document.querySelectorAll('.upg-visual-tv').forEach(el => {
+          el.setAttribute('opacity', hasUpgrade('tv') ? '1' : '0');
+          const broken = el.querySelector('.tv-broken-overlay');
+          if (broken) broken.setAttribute('opacity', (hasUpgrade('tv') && tvBroken) ? '1' : '0');
+          el.classList.toggle('tv-broken', hasUpgrade('tv') && tvBroken);
+        });
         document.querySelectorAll('.upg-visual-toldo').forEach(el => el.setAttribute('opacity', hasUpgrade('toldo') ? '1' : '0'));
         document.querySelectorAll('.upg-visual-banquinhos').forEach(el => el.setAttribute('opacity', hasUpgrade('banquinhos') ? '1' : '0'));
         document.querySelectorAll('.upg-visual-estufa').forEach(el => el.setAttribute('opacity', hasUpgrade('coxinha') ? '1' : '0'));
@@ -1485,10 +1519,37 @@
         setTimeout(() => span.remove(), 1050);
       }
 
+      // ---- TV DE FUTEBOL QUEBRADA (evento leve do expediente) ----
+      // A TV só quebra quando o jogador já a comprou. Enquanto quebrada, o
+      // bônus dela (movimento e tolerância ao preço) fica suspenso; tocar na
+      // TV conserta na hora, de graça. A chance é baixa (~15% dos dias) para
+      // não virar chatice, e o estado zera a cada novo dia.
+      function tvWorks() { return hasUpgrade('tv') && !tvBroken; }
+
+      function breakTV() {
+        if (!hasUpgrade('tv') || tvBroken || !isRunning) return;
+        tvBroken = true;
+        syncAllSVGs();
+        const chip = document.getElementById('tv-broken-chip');
+        if (chip) chip.classList.remove('hidden');
+        showToast('⚡ A TV de Futebol pifou! Toque nela pra consertar 📺');
+        addThought('A TV pifou bem no meio do jogo...', 'angry', CUSTOMER_ARCHETYPES[5]);
+      }
+
+      function repairTV() {
+        if (!tvBroken) return;
+        tvBroken = false;
+        syncAllSVGs();
+        const chip = document.getElementById('tv-broken-chip');
+        if (chip) chip.classList.add('hidden');
+        spawnFloatText(76, 52, '📺 TV de volta!', '#3E7A4E');
+        showToast('TV consertada! O jogo voltou a passar 📺');
+      }
+
       function getTrafficFactor() {
         let f = (1 + (state.popularity / 100) * 0.85) * state.event.traffic;
         if (hasUpgrade('mesas')) f *= 1.3;
-        if (hasUpgrade('tv')) f *= 1.2;
+        if (tvWorks()) f *= 1.2;
         if (hasUpgrade('chopp') && state.weather.id === 'calor') f *= 1.18;
         if (hasUpgrade('calabresa') && (state.weather.id === 'nublado' || state.weather.id === 'chuva')) f *= 1.18;
         if (state.weather.id === 'chuva' && !hasUpgrade('toldo')) f *= 0.65;
@@ -1548,7 +1609,7 @@
           if (hasUpgrade('calabresa')) fairPrice += 3.5;
           if (hasUpgrade('picanha')) fairPrice += 8.0;
         }
-        if (hasUpgrade('tv')) fairPrice += 1.5;
+        if (tvWorks()) fairPrice += 1.5;
         if (hasUpgrade('banquinhos')) fairPrice += 2.0;
         const bubble = c.el.querySelector('.bubble');
 
@@ -1589,8 +1650,10 @@
             addThought('Ainda bem que tem toldo pra essa chuva!', 'happy', c.arch);
           } else if (c.isRain && !hasUpgrade('toldo')) {
             addThought('Tá molhando tudo! Um toldo faria falta aqui.', 'angry', c.arch);
-          } else if (hasUpgrade('tv') && Math.random() < 0.35) {
+          } else if (tvWorks() && Math.random() < 0.35) {
             addThought('Show assistir o futebol aqui no Bar do Zé!', 'happy', c.arch);
+          } else if (tvBroken && Math.random() < 0.3) {
+            addThought('A TV pifou bem no meio do jogo...', 'angry', c.arch);
           } else if (hasUpgrade('banquinhos') && Math.random() < 0.3) {
             addThought('Sentar no banquinho com uma gelada, não tem preço!', 'happy', c.arch);
           } else if (c.item === 'beer' && hasUpgrade('freezer')) {
@@ -1612,6 +1675,7 @@
         const umb = c.el.querySelector('.umbrella-svg');
         if (umb && c.isRain) umb.classList.remove('umbrella-hidden');
         c.el.firstElementChild.classList.remove('customer-idle');
+        c.el.firstElementChild.classList.remove('customer-waiting');
         c.el.firstElementChild.classList.add('customer-walk');
         document.getElementById('play-sales').textContent = dayStats.sales;
         document.getElementById('play-missed').textContent = dayStats.missed;
@@ -1631,12 +1695,21 @@
             spawnCooldown = Math.max(9, Math.round(32 / getTrafficFactor()));
           }
 
+          // TV de Futebol pode pifar no meio do expediente (só com TV comprada)
+          if (hasUpgrade('tv') && !tvBroken && simMinute > 60 && Math.random() < 0.0006) breakTV();
+
           for (let i = activeCustomers.length - 1; i >= 0; i--) {
             const c = activeCustomers[i];
             if (c.state === 'entering') {
               c.x += Math.sign(c.targetX - c.x) * 1.15;
               if (Math.abs(c.targetX - c.x) < 1.5) {
                 c.state = 'waiting';
+                c.el.firstElementChild.classList.add('customer-waiting');
+                if (!state.serveHintSeen) {
+                  state.serveHintSeen = true;
+                  showToast('👆 Toque num cliente esperando pra atender rapidinho (+R$ 1,50)!');
+                  saveState();
+                }
                 if (c.isRain && hasUpgrade('toldo')) {
                   const umb = c.el.querySelector('.umbrella-svg');
                   if (umb) umb.classList.add('umbrella-hidden');
@@ -1693,6 +1766,9 @@
       function startDay() {
         if (isRunning) return;
         isRunning = true;
+        tvBroken = false;
+        const tvChip = document.getElementById('tv-broken-chip');
+        if (tvChip) tvChip.classList.add('hidden');
         simMinute = 0;
         spawnCooldown = 3;
         dayStats = { revenue: 0, sales: 0, missed: 0 };
@@ -1728,6 +1804,9 @@
         if (!isRunning) return;
         clearInterval(simTimer);
         isRunning = false;
+        tvBroken = false;
+        const tvChipEnd = document.getElementById('tv-broken-chip');
+        if (tvChipEnd) tvChipEnd.classList.add('hidden');
 
         const meltRate = hasUpgrade('freezer') ? state.weather.iceMelt * 0.5 : state.weather.iceMelt;
         const iceMelted = Math.floor(state.stock.ice * meltRate);
@@ -1841,6 +1920,15 @@
           });
         });
       });
+
+      // Gancho de teste (não afeta o jogo): permite forçar e verificar a
+      // TV quebrada em testes automatizados.
+      window.__boteco = {
+        breakTV: () => breakTV(),
+        repairTV: () => repairTV(),
+        isTVBroken: () => tvBroken,
+        tvWorks: () => tvWorks()
+      };
 
       // Init
       updateHUD();
