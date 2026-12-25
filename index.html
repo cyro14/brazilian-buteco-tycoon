@@ -334,8 +334,8 @@
     <main class="flex-1 min-h-0 ink-panel p-3 sm:p-4 overflow-hidden flex flex-col">
 
       <!-- SUB-SCREEN A: MORNING DASHBOARD -->
-      <div id="sub-home" class="subscreen active justify-between gap-3">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 flex-1 min-h-0">
+      <div id="sub-home" class="subscreen active justify-between gap-3 scroll-y">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 flex-1 min-h-0 max-md:flex-none">
           <!-- Left: Forecast, Event & Big Icon Nav -->
           <div class="md:col-span-6 flex flex-col gap-3 min-h-0">
             <div class="ink-box p-3 flex-1 flex flex-col justify-between bg-[#F5ECD7]">
@@ -392,6 +392,27 @@
                 <span class="text-[10px] sm:text-[11px] font-bold">RESULTADOS</span>
               </button>
             </div>
+
+            <!-- Trocar de Bar (meta de progressão — GDD §9) -->
+            <button id="btn-home-trocar-bar" data-sub="bar" class="hub-nav-btn ink-btn bg-[#3E7A4E] text-[#FFFBF0] py-2.5 px-3 flex items-center justify-between gap-2 shrink-0">
+              <span class="flex items-center gap-2 text-left min-w-0">
+                <span class="text-2xl shrink-0">🏠</span>
+                <span class="min-w-0">
+                  <span id="home-bar-level-name" class="block text-[11px] sm:text-xs font-bold leading-tight">Bar Residencial Simples</span>
+                  <span id="home-bar-next" class="block text-[10px] opacity-85 leading-tight">Próximo: Bar de Esquina — R$ 1.500,00</span>
+                </span>
+              </span>
+              <span class="text-[10px] sm:text-[11px] font-bold bg-[#FFFBF0] text-[#2C221E] rounded-lg px-2 py-1 shrink-0">TROCAR DE BAR →</span>
+            </button>
+
+            <!-- Fiado do Zé: liga/desliga (só aparece com o nó comprado) -->
+            <button id="btn-home-fiado" class="ink-btn bg-[#F3D186] py-2 px-3 hidden w-full items-center justify-between gap-2 shrink-0">
+              <span class="flex items-center gap-2 text-left">
+                <span class="text-xl">📒</span>
+                <span class="text-[11px] sm:text-xs font-bold">Fiado do Zé — freguês paga amanhã</span>
+              </span>
+              <span id="home-fiado-state" class="text-[10px] sm:text-[11px] font-bold bg-[#FFFBF0] border-2 border-[#2C221E] rounded-lg px-2 py-0.5 shrink-0">DESLIGADO</span>
+            </button>
           </div>
 
           <!-- Right: Live Mini Preview of Bar do Zé -->
@@ -447,7 +468,6 @@
             <button data-branch="moveis" class="branch-tab ink-btn bg-[#FFFBF0] px-2.5 py-1 text-[11px] font-bold">📺 Móveis</button>
             <button data-branch="equipe" class="branch-tab ink-btn bg-[#FFFBF0] px-2.5 py-1 text-[11px] font-bold">🧑‍🍳 Equipe</button>
             <button data-branch="entretenimento" class="branch-tab ink-btn bg-[#FFFBF0] px-2.5 py-1 text-[11px] font-bold">🎱 Entretenimento</button>
-            <button data-branch="funcionarios" class="branch-tab ink-btn bg-[#FFFBF0] px-2.5 py-1 text-[11px] font-bold">🧑‍💼 Funcionários</button>
             <button data-branch="decoracoes" class="branch-tab ink-btn bg-[#FFFBF0] px-2.5 py-1 text-[11px] font-bold">🎨 Decorações</button>
             <button data-sub="home" class="hub-nav-btn ink-btn bg-[#E8DAC0] px-3 py-1 text-xs font-bold ml-1">← Voltar</button>
           </div>
@@ -487,6 +507,16 @@
           <button data-sub="home" class="hub-nav-btn ink-btn bg-[#E8DAC0] px-3 py-1 text-xs font-bold">← Voltar</button>
         </div>
         <div id="marketing-list" class="flex-1 scroll-y grid grid-cols-1 md:grid-cols-2 gap-3 pr-1"></div>
+      </div>
+
+      <!-- SUB-SCREEN: TROCAR DE BAR (Meta de progressão — GDD §9) -->
+      <div id="sub-bar" class="subscreen gap-3">
+        <div class="flex items-center justify-between border-b-2 border-[#2C221E]/20 pb-2 shrink-0">
+          <h2 class="text-lg sm:text-xl font-bold">🏠 Trocar de Bar</h2>
+          <button data-sub="home" class="hub-nav-btn ink-btn bg-[#E8DAC0] px-3 py-1 text-xs font-bold">← Voltar</button>
+        </div>
+        <p class="text-xs sm:text-sm font-bold opacity-80 shrink-0">A meta do Zé: começar num bar simples residencial e chegar até um bar chique. Cada troca aumenta o movimento, a tolerância ao preço e a satisfação — e muda a fachada do bar!</p>
+        <div id="bar-levels-list" class="flex-1 scroll-y grid grid-cols-1 md:grid-cols-2 gap-3 pr-1"></div>
       </div>
 
       <!-- SUB-SCREEN F: OPINIÕES / PENSAMENTOS (Estilo RollerCoaster Tycoon) -->
@@ -881,6 +911,48 @@
         </g>
       </g>
 
+      <!-- Níveis do bar (GDD §9): visuais da fachada por nível -->
+      <g class="barlvl-1" opacity="0">
+        <!-- Bar de Esquina: placa de esquina + mesinha extra na rua -->
+        <g transform="translate(96, 226)">
+          <rect x="0" y="0" width="46" height="30" rx="4" fill="#3E7A4E" stroke="#2C221E" stroke-width="2.5" />
+          <text x="23" y="13" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFBF0">ESQUINA</text>
+          <text x="23" y="24" text-anchor="middle" font-size="8" font-weight="700" fill="#F3D186">DO ZÉ</text>
+        </g>
+        <g transform="translate(668, 316)">
+          <rect x="-10" y="14" width="14" height="20" rx="3" fill="#B84A39" stroke="#2C221E" stroke-width="2" />
+          <rect x="36" y="14" width="14" height="20" rx="3" fill="#B84A39" stroke="#2C221E" stroke-width="2" />
+          <rect x="2" y="12" width="36" height="8" rx="3" fill="#D15643" stroke="#2C221E" stroke-width="2" />
+        </g>
+      </g>
+      <g class="barlvl-2" opacity="0">
+        <!-- Bar de Bairro com Varanda: sacada no sobrado + floreiras -->
+        <rect x="190" y="128" width="420" height="10" rx="3" fill="#A06B43" stroke="#2C221E" stroke-width="2.5" />
+        <g stroke="#2C221E" stroke-width="2">
+          <line x1="200" y1="138" x2="200" y2="158" /><line x1="230" y1="138" x2="230" y2="158" /><line x1="260" y1="138" x2="260" y2="158" /><line x1="290" y1="138" x2="290" y2="158" /><line x1="320" y1="138" x2="320" y2="158" /><line x1="350" y1="138" x2="350" y2="158" /><line x1="380" y1="138" x2="380" y2="158" /><line x1="410" y1="138" x2="410" y2="158" /><line x1="440" y1="138" x2="440" y2="158" /><line x1="470" y1="138" x2="470" y2="158" /><line x1="500" y1="138" x2="500" y2="158" /><line x1="530" y1="138" x2="530" y2="158" /><line x1="560" y1="138" x2="560" y2="158" /><line x1="590" y1="138" x2="590" y2="158" />
+        </g>
+        <g transform="translate(220, 118)">
+          <ellipse cx="7" cy="6" rx="4" ry="9" fill="#3E7A4E" stroke="#2C221E" stroke-width="1.5" transform="rotate(-15 7 6)" />
+          <ellipse cx="14" cy="4" rx="4" ry="10" fill="#4E8A5E" stroke="#2C221E" stroke-width="1.5" />
+          <path d="M 0 14 L 28 14 L 25 26 L 3 26 Z" fill="#B84A39" stroke="#2C221E" stroke-width="2" />
+        </g>
+        <g transform="translate(556, 118)">
+          <ellipse cx="7" cy="6" rx="4" ry="9" fill="#3E7A4E" stroke="#2C221E" stroke-width="1.5" transform="rotate(-15 7 6)" />
+          <ellipse cx="14" cy="4" rx="4" ry="10" fill="#4E8A5E" stroke="#2C221E" stroke-width="1.5" />
+          <path d="M 0 14 L 28 14 L 25 26 L 3 26 Z" fill="#B84A39" stroke="#2C221E" stroke-width="2" />
+        </g>
+      </g>
+      <g class="barlvl-3" opacity="0">
+        <!-- Bar Chique: moldura dourada na placa + estrelas + tapete vermelho -->
+        <rect x="270" y="163" width="260" height="54" rx="10" fill="none" stroke="#F6CF65" stroke-width="3" />
+        <polygon points="400,156 402,164 410,164 404,169 406,177 400,172 394,177 396,169 390,164 398,164" fill="#F6CF65" stroke="#2C221E" stroke-width="1.5" />
+        <polygon points="262,190 264,196 270,196 265,200 267,206 262,202 257,206 259,200 254,196 260,196" fill="#F6CF65" stroke="#2C221E" stroke-width="1.5" />
+        <polygon points="538,190 540,196 546,196 541,200 543,206 538,202 533,206 535,200 530,196 536,196" fill="#F6CF65" stroke="#2C221E" stroke-width="1.5" />
+        <rect x="340" y="340" width="120" height="68" fill="#B84A39" stroke="#2C221E" stroke-width="2.5" />
+        <rect x="340" y="340" width="120" height="10" fill="#8E2D20" stroke="#2C221E" stroke-width="1.5" />
+        <rect x="340" y="398" width="120" height="10" fill="#8E2D20" stroke="#2C221E" stroke-width="1.5" />
+      </g>
+
       <!-- Cachorro Caramelo -->
       <g class="caramel-dog cursor-pointer" transform="translate(96, 370)">
         <ellipse cx="26" cy="20" rx="22" ry="11" fill="#D4924A" stroke="#2C221E" stroke-width="2.5" />
@@ -904,12 +976,12 @@
       ];
 
       const EVENTS = [
-        { text: 'Dia de Jogo do Brasil! A turma está com dobro de sede.', traffic: 1.38 },
-        { text: 'Sexta-feira de pagamento! Todo mundo quer petiscar.', traffic: 1.28 },
-        { text: 'Calorão histórico no bairro: gelo virou ouro!', traffic: 1.18 },
-        { text: 'Frente fria chegando: pessoal procurando coxinha quentinha.', traffic: 1.0 },
-        { text: 'Cachorro Caramelo dormiu na porta e atraiu simpatia!', traffic: 1.2 },
-        { text: 'Domingo tranquilo na esquina. Movimento normal.', traffic: 1.0 }
+        { id: 'jogo', text: 'Dia de Jogo do Brasil! A turma está com dobro de sede.', traffic: 1.38 },
+        { id: 'sexta', text: 'Sexta-feira de pagamento! Todo mundo quer petiscar.', traffic: 1.28 },
+        { id: 'calorao', text: 'Calorão histórico no bairro: gelo virou ouro!', traffic: 1.18 },
+        { id: 'fria', text: 'Frente fria chegando: pessoal procurando coxinha quentinha.', traffic: 1.0 },
+        { id: 'caramelo', text: 'Cachorro Caramelo dormiu na porta e atraiu simpatia!', traffic: 1.2 },
+        { id: 'domingo', text: 'Domingo tranquilo na esquina. Movimento normal.', traffic: 1.0 }
       ];
 
       const STOCK_CATALOG = [
@@ -925,8 +997,7 @@
         moveis: { label: 'Móveis & Estrutura', icon: '📺', color: '#5B9BD5', x: 525 },
         equipe: { label: 'Equipe & Automação', icon: '🧑‍🍳', color: '#3E7A4E', x: 745 },
         entretenimento: { label: 'Entretenimento', icon: '🎱', color: '#8E6BA8', x: 965 },
-        funcionarios: { label: 'Funcionários', icon: '🧑‍💼', color: '#C98A2E', x: 1185 },
-        decoracoes: { label: 'Decorações', icon: '🎨', color: '#C65D7B', x: 1405 }
+        decoracoes: { label: 'Decorações', icon: '🎨', color: '#C65D7B', x: 1185 }
       };
 
       const UPGRADES = [
@@ -941,6 +1012,7 @@
         { id: 'coxinha', branch: 'culinaria', icon: '🥟', name: 'Estufa de Salgados', desc: 'Destrava Coxinha/Bolinho (aparece no balcão do bar!).', cost: 140, requires: ['amendoim'], x: 300, y: 142 },
         { id: 'calabresa', branch: 'culinaria', icon: '🍳', name: 'Porção de Calabresa', desc: 'Explosão de vendas em dias nublados e frios (+valor).', cost: 240, requires: ['coxinha'], x: 300, y: 242 },
         { id: 'picanha', branch: 'culinaria', icon: '🥩', name: 'Picanha na Chapa', desc: 'Prato premium de altíssimo lucro e reputação no bairro.', cost: 420, requires: ['calabresa'], x: 300, y: 342 },
+        { id: 'combo', branch: 'culinaria', icon: '🍺🥟', name: 'Combo do Torcedor', desc: 'Destrava o Combo do Torcedor no Cardápio: 1 cerveja + 1 petisco com preço próprio. Vende muito mais em Dia de Jogo do Brasil!', cost: 300, requires: ['calabresa'], x: 300, y: 442 },
 
         // 3. Ramo Móveis & Estrutura (com bifurcação!)
         { id: 'mesas_plastico', branch: 'moveis', icon: '🪑', name: 'Mesas de Plástico', desc: 'A clássica estrutura inicial na calçada do Bar do Zé.', cost: 0, requires: [], starter: true, x: 525, y: 42 },
@@ -950,32 +1022,44 @@
         { id: 'toldo', branch: 'moveis', icon: '⛱️', name: 'Toldo Retrátil', desc: 'Protege os clientes da chuva fina (precisa Freezer ou TV).', cost: 260, requires: ['freezer', 'tv'], reqMode: 'any', x: 598, y: 248 },
         { id: 'mesas', branch: 'moveis', icon: '✨', name: 'Luzinhas & Madeira', desc: '+30% movimento, +satisfação e visual noturno lindo no bar.', cost: 360, requires: ['toldo'], x: 525, y: 348 },
 
-        // 4. Ramo Equipe & Automação
+        // 4. Ramo Equipe & Automação (mesclado com Funcionários — GDD §4)
         { id: 'sobrinho', branch: 'equipe', icon: '👦', name: 'Sobrinho no Caixa', desc: 'Agiliza o atendimento no balcão em 30%.', cost: 150, requires: [], x: 745, y: 42 },
         { id: 'chapeiro', branch: 'equipe', icon: '🧑‍🍳', name: 'Chapeiro', desc: '+25% de lucro e velocidade nas porções e salgados.', cost: 230, requires: ['sobrinho'], x: 745, y: 142 },
         { id: 'garcom', branch: 'equipe', icon: '🤵', name: 'Garçom Mestre', desc: 'Atende clientes impacientes automaticamente, reduz fila.', cost: 340, requires: ['chapeiro'], x: 745, y: 242 },
-        { id: 'autocompra', branch: 'equipe', icon: '🤖', name: 'Compra Automática', desc: 'Repõe gelo e cerveja automaticamente todo início de dia.', cost: 450, requires: ['garcom'], x: 745, y: 342 },
+        { id: 'autocompra', branch: 'equipe', icon: '🧑‍💼', name: 'Gerente de Compras', desc: 'O Gerente de Compras repõe gelo e cerveja automaticamente todo início de dia.', cost: 450, requires: ['garcom'], x: 745, y: 342 },
+        { id: 'garcom_novo', branch: 'equipe', icon: '🍽️', name: 'Garçom', desc: 'Funcionário contratado: agiliza o atendimento no balcão (fila anda mais rápido). O Garçom Mestre continua sendo a evolução máxima do atendimento.', cost: 180, requires: [], x: 745, y: 442 },
+        { id: 'faxineiro', branch: 'equipe', icon: '🧹', name: 'Faxineiro', desc: 'Mantém o bar limpinho: +satisfação a cada atendimento e menos reclamação quando um cliente é perdido.', cost: 150, requires: ['garcom_novo'], x: 745, y: 542 },
+        { id: 'fiado', branch: 'equipe', icon: '📒', name: 'Fiado do Zé', desc: 'Destrava o Fiado do Zé: freguês satisfeito consome agora e paga amanhã. +movimento e +satisfação (ligue na tela inicial).', cost: 260, requires: ['garcom'], x: 745, y: 642 },
+        { id: 'fregues', branch: 'equipe', icon: '⭐', name: 'Freguês Fiel', desc: 'Freguês satisfeito vira habitué e volta no dia seguinte com pedido maior e mais paciência. Requer Fiado do Zé.', cost: 240, requires: ['fiado'], x: 745, y: 742 },
 
         // 5. Ramo Entretenimento (GDD §8)
         { id: 'sinuca', branch: 'entretenimento', icon: '🎱', name: 'Sinuca', desc: 'Mesa de sinuca na calçada: gera R$ 14 de renda por hora enquanto o bar está aberto.', cost: 300, requires: [], x: 965, y: 42 },
         { id: 'caixasom', branch: 'entretenimento', icon: '🔊', name: 'Caixa de Som', desc: 'Som ambiente permanente: o freguês fica mais tempo e pede de novo (45% de chance de segundo pedido). Requer Mesas de Plástico. Não é a ação diária "Som na Caixa" do Marketing.', cost: 190, requires: ['mesas_plastico'], x: 965, y: 142 },
         { id: 'show', branch: 'entretenimento', icon: '🎤', name: 'Show ao Vivo', desc: 'Palco com músico na calçada: +35% movimento e +satisfação. A evolução do entretenimento!', cost: 420, requires: ['sinuca', 'caixasom'], reqMode: 'any', x: 965, y: 242 },
+        { id: 'radio', branch: 'entretenimento', icon: '📻', name: 'Anúncio na Rádio', desc: 'Destrava o anúncio diário na rádio do bairro no Marketing: +40% movimento (maior em dia nublado ou de chuva).', cost: 200, requires: ['caixasom'], x: 965, y: 342 },
+        { id: 'banca', branch: 'entretenimento', icon: '🃏', name: 'Banca de Troca', desc: 'Destrava a banca diária de troca de figurinhas no Marketing: +30% movimento (dobro em Dia de Jogo do Brasil).', cost: 160, requires: ['radio'], x: 965, y: 442 },
 
-        // 6. Ramo Funcionários (GDD §8)
-        { id: 'garcom_novo', branch: 'funcionarios', icon: '🍽️', name: 'Garçom', desc: 'Funcionário contratado: agiliza o atendimento no balcão (fila anda mais rápido). O Garçom Mestre continua sendo a evolução máxima do atendimento.', cost: 180, requires: [], x: 1185, y: 42 },
-        { id: 'faxineiro', branch: 'funcionarios', icon: '🧹', name: 'Faxineiro', desc: 'Mantém o bar limpinho: +satisfação a cada atendimento e menos reclamação quando um cliente é perdido.', cost: 150, requires: ['garcom_novo'], x: 1185, y: 142 },
-
-        // 7. Ramo Decorações (GDD §8)
-        { id: 'quadro_time', branch: 'decoracoes', icon: '🖼️', name: 'Quadro do Time', desc: 'Quadro do time do coração na parede: +satisfação e charme no bar.', cost: 120, requires: [], x: 1405, y: 42 },
-        { id: 'planta', branch: 'decoracoes', icon: '🪴', name: 'Planta na Porta', desc: 'Vaso com plantinha na entrada: +satisfação e o bar fica mais aconchegante.', cost: 160, requires: ['quadro_time'], x: 1405, y: 142 },
-        { id: 'neon', branch: 'decoracoes', icon: '💡', name: 'Letreiro Neon', desc: 'Letreiro neon ABERTO na fachada: +movimento e +satisfação. O bar brilha na rua!', cost: 300, requires: ['planta'], x: 1405, y: 242 }
+        // 6. Ramo Decorações (GDD §8)
+        { id: 'quadro_time', branch: 'decoracoes', icon: '🖼️', name: 'Quadro do Time', desc: 'Quadro do time do coração na parede: +satisfação e charme no bar.', cost: 120, requires: [], x: 1185, y: 42 },
+        { id: 'planta', branch: 'decoracoes', icon: '🪴', name: 'Planta na Porta', desc: 'Vaso com plantinha na entrada: +satisfação e o bar fica mais aconchegante.', cost: 160, requires: ['quadro_time'], x: 1185, y: 142 },
+        { id: 'neon', branch: 'decoracoes', icon: '💡', name: 'Letreiro Neon', desc: 'Letreiro neon ABERTO na fachada: +movimento e +satisfação. O bar brilha na rua!', cost: 300, requires: ['planta'], x: 1185, y: 242 }
       ];
 
       const MARKETING = [
         { id: 'boca', name: 'Boca a Boca', desc: '+10% de movimento hoje (grátis).', cost: 0, traffic: 0.1, pop: 0 },
         { id: 'cartaz', name: 'Cartaz no Poste', desc: '+20% de movimento hoje.', cost: 25, traffic: 0.2, pop: 1 },
         { id: 'whatsapp', name: 'WhatsApp do Bairro', desc: '+35% de movimento e +2% Pop.', cost: 55, traffic: 0.35, pop: 2 },
-        { id: 'som', name: 'Som na Caixa (Samba)', desc: '+50% de movimento e +4% Pop.', cost: 95, traffic: 0.5, pop: 4 }
+        { id: 'som', name: 'Som na Caixa (Samba)', desc: '+50% de movimento e +4% Pop.', cost: 95, traffic: 0.5, pop: 4 },
+        { id: 'radio', name: 'Anúncio na Rádio do Bairro', desc: '+40% de movimento e +3% Pop. (maior em dia nublado ou de chuva).', cost: 70, traffic: 0.4, pop: 3, requiresUpgrade: 'radio', boostRain: 0.6 },
+        { id: 'banca', name: 'Banca de Troca de Figurinhas', desc: '+30% de movimento e +3% Pop. (dobro em Dia de Jogo do Brasil).', cost: 40, traffic: 0.3, pop: 3, requiresUpgrade: 'banca', boostGame: 0.6 }
+      ];
+
+      // Níveis do bar (meta de progressão — GDD §9): o bar cresce junto com o Zé.
+      const BAR_LEVELS = [
+        { name: 'Bar Residencial Simples', icon: '🏠', cost: 0, rep: 0, traffic: 1, fair: 0, sat: 0, desc: 'O bar onde tudo começou: uma garagem adaptada na rua de casa, mesa de plástico na calçada e cerveja gelada.' },
+        { name: 'Bar de Esquina', icon: '🏪', cost: 1500, rep: 15, traffic: 1.15, fair: 1.0, sat: 0, desc: 'O ponto da esquina: mais visibilidade, mais gente passando e a placa do bar brilhando na esquina.' },
+        { name: 'Bar de Bairro com Varanda', icon: '🏡', cost: 4000, rep: 50, traffic: 1.3, fair: 2.0, sat: 0.3, desc: 'Varanda com vista pra rua, mesinhas a mais e o clima de boteco de bairro que todo mundo ama.' },
+        { name: 'Bar Chique', icon: '✨', cost: 10000, rep: 120, traffic: 1.5, fair: 3.5, sat: 0.5, desc: 'O bar chique do bairro: toldo elegante, luz dourada e freguês que paga sem reclamar do preço.' }
       ];
 
       const CUSTOMER_ARCHETYPES = [
@@ -992,12 +1076,18 @@
       const DEFAULT_STATE = {
         day: 1,
         barName: 'Bar do Zé',
+        barLevel: 0,
+        fiadoOn: false,
+        fiadoPending: 0,
+        nextDayRegulars: [],
+        todayRegulars: [],
+        regularCooldown: {},
         cash: 150,
         reputation: 0,
         popularity: 25,
         satisfaction: 78,
         stock: { beer: 18, ice: 24, drink: 8, food: 8 },
-        prices: { beer: 8, drink: 14, food: 12 },
+        prices: { beer: 8, drink: 14, food: 12, combo: 18 },
         recipes: { beerIce: 1, drinkStrength: 1, foodPortion: 1 },
         upgrades: ['litrinho', 'amendoim', 'mesas_plastico'],
         activeMarketing: [],
@@ -1067,7 +1157,7 @@
           el.setAttribute('font-size', barNameFontSize(name));
         });
         const caption = document.getElementById('hub-preview-caption');
-        if (caption) caption.textContent = `📍 ${name} • Fase 1`;
+        if (caption) caption.textContent = `📍 ${name} • ${BAR_LEVELS[state.barLevel || 0].name}`;
         document.title = `Boteco Tycoon — ${name}`;
         const input = document.getElementById('input-bar-name');
         if (input && document.activeElement !== input) input.value = name;
@@ -1111,7 +1201,7 @@
       let spawnCooldown = 0;
       let activeCustomers = [];
       let cidSeq = 1;
-      let dayStats = { revenue: 0, sales: 0, missed: 0, extraRevenue: 0, reorders: 0, sinucaHours: 0 };
+      let dayStats = { revenue: 0, sales: 0, missed: 0, extraRevenue: 0, reorders: 0, sinucaHours: 0, fiadoToday: 0, comboRevenue: 0, comboSales: 0, regularsSpawned: 0 };
       let tvBroken = false; // TV de Futebol pifou neste expediente (zera a cada novo dia)
       let lastSinucaHour = 0; // última hora de expediente já paga pela sinuca
 
@@ -1205,6 +1295,7 @@
         if (id === 'cardapio') renderCardapio();
         if (id === 'melhorias') renderMelhorias();
         if (id === 'marketing') renderMarketing();
+        if (id === 'bar') renderBarLevels();
         if (id === 'opinioes') renderOpinioes();
       }
 
@@ -1229,6 +1320,9 @@
         document.querySelectorAll('.upg-visual-quadro').forEach(el => el.setAttribute('opacity', hasUpgrade('quadro_time') ? '1' : '0'));
         document.querySelectorAll('.upg-visual-planta').forEach(el => el.setAttribute('opacity', hasUpgrade('planta') ? '1' : '0'));
         document.querySelectorAll('.upg-visual-neon').forEach(el => el.setAttribute('opacity', hasUpgrade('neon') ? '1' : '0'));
+        document.querySelectorAll('.barlvl-1').forEach(el => el.setAttribute('opacity', (state.barLevel || 0) >= 1 ? '1' : '0'));
+        document.querySelectorAll('.barlvl-2').forEach(el => el.setAttribute('opacity', (state.barLevel || 0) >= 2 ? '1' : '0'));
+        document.querySelectorAll('.barlvl-3').forEach(el => el.setAttribute('opacity', (state.barLevel || 0) >= 3 ? '1' : '0'));
         document.querySelectorAll('.upg-visual-estufa').forEach(el => el.setAttribute('opacity', hasUpgrade('coxinha') ? '1' : '0'));
         document.querySelectorAll('.upg-visual-mesas').forEach(el => el.setAttribute('opacity', hasUpgrade('mesas') ? '1' : '0.4'));
         document.querySelectorAll('.upg-visual-lights').forEach(el => el.setAttribute('opacity', state.activeMarketing.includes('som') || hasUpgrade('mesas') ? '1' : '0'));
@@ -1265,7 +1359,22 @@
         const popVal = document.getElementById('hub-pop-val');
         if (popVal) popVal.textContent = `${Math.round(state.popularity)}%`;
         const news = document.getElementById('hub-newsflash');
-        if (news) news.textContent = state.event.text;
+        if (news) news.textContent = state.event.text + (state.activeMarketing.includes('radio') ? ' 📻 Anúncio na rádio do bairro no ar!' : '');
+        const barNameEl = document.getElementById('home-bar-level-name');
+        if (barNameEl) barNameEl.textContent = BAR_LEVELS[state.barLevel || 0].name;
+        const barNextEl = document.getElementById('home-bar-next');
+        if (barNextEl) {
+          const nextLvl = BAR_LEVELS[(state.barLevel || 0) + 1];
+          barNextEl.textContent = nextLvl ? `Próximo: ${nextLvl.name} — R$ ${fmt(nextLvl.cost)}` : 'Você chegou ao bar chique! ✨';
+        }
+        const fiadoBtn = document.getElementById('btn-home-fiado');
+        if (fiadoBtn) {
+          const showFiado = hasUpgrade('fiado');
+          fiadoBtn.classList.toggle('hidden', !showFiado);
+          fiadoBtn.classList.toggle('flex', showFiado);
+          const fiadoStateEl = document.getElementById('home-fiado-state');
+          if (fiadoStateEl) fiadoStateEl.textContent = state.fiadoOn ? 'LIGADO ✅' : 'DESLIGADO';
+        }
         const upgCount = document.getElementById('upg-count');
         if (upgCount) upgCount.textContent = state.upgrades.length;
         const upgTotal = document.getElementById('upg-total');
@@ -1351,7 +1460,8 @@
         const items = [
           { key: 'beer', name: beerLabel, icon: hasUpgrade('chopp') ? '🍻' : '🍺', cost: 3.5 + state.recipes.beerIce * 0.7, unlocked: true, min: 4, max: hasUpgrade('chopp') ? 28 : 20, label: 'Gelo p/ bebida', rKey: 'beerIce' },
           { key: 'drink', name: 'Caipirinha da Casa', icon: '🍋', cost: 4.5 + state.recipes.drinkStrength * 1.2, unlocked: hasUpgrade('caipirinha'), min: 8, max: 28, label: 'Força da dose', rKey: 'drinkStrength' },
-          { key: 'food', name: foodLabel, icon: hasUpgrade('picanha') ? '🥩' : '🥟', cost: 3.8 + state.recipes.foodPortion * 1.0, unlocked: hasUpgrade('coxinha'), min: 6, max: hasUpgrade('picanha') ? 38 : 26, label: 'Tamanho porção', rKey: 'foodPortion' }
+          { key: 'food', name: foodLabel, icon: hasUpgrade('picanha') ? '🥩' : '🥟', cost: 3.8 + state.recipes.foodPortion * 1.0, unlocked: hasUpgrade('coxinha'), min: 6, max: hasUpgrade('picanha') ? 38 : 26, label: 'Tamanho porção', rKey: 'foodPortion' },
+          { key: 'combo', name: 'Combo do Torcedor', icon: '🍺🥟', cost: (3.5 + state.recipes.beerIce * 0.7) + (3.8 + state.recipes.foodPortion * 1.0), unlocked: hasUpgrade('combo'), min: 10, max: 34, label: 'Cerveja + Petisco', rKey: null }
         ];
 
         el.innerHTML = items.map(it => {
@@ -1375,6 +1485,7 @@
                 <span class="opacity-70">Custo: R$ ${fmt(it.cost)}</span>
                 <span class="${margin >= 0 ? 'text-[#3E7A4E]' : 'text-[#B84A39]'}">Margem: R$ ${fmt(margin)}</span>
               </div>
+              ${it.rKey ? `
               <div class="pt-2 border-t-2 border-[#2C221E]/15 flex items-center justify-between text-xs font-bold">
                 <span>${it.label}</span>
                 <div class="flex gap-1">
@@ -1384,7 +1495,8 @@
                     </button>
                   `).join('')}
                 </div>
-              </div>
+              </div>` : `
+              <div class="pt-2 border-t-2 border-[#2C221E]/15 text-xs font-bold opacity-70">1 cerveja + 1 petisco • vende mais em Dia de Jogo do Brasil!</div>`}
             </div>
           `;
         }).join('');
@@ -1415,10 +1527,11 @@
           tab.classList.toggle('text-[#2C221E]', !isAct);
         });
 
-        const canvasWidth = activeBranchFilter === 'all' ? 1560 : 420;
+        const canvasWidth = activeBranchFilter === 'all' ? 1340 : 420;
+        const canvasHeight = Math.max(400, ...visibleUpgrades.map(u => u.y)) + 58;
         canvas.style.minWidth = `${canvasWidth}px`;
         canvas.style.width = '100%';
-        canvas.style.height = '400px';
+        canvas.style.height = `${canvasHeight}px`;
 
         const getX = (u) => activeBranchFilter === 'all' ? u.x : (u.x - BRANCH_META[u.branch].x) + 210;
 
@@ -1466,7 +1579,7 @@
         }).join('');
 
         canvas.innerHTML = `
-          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 ${canvasWidth} 400" preserveAspectRatio="xMidYMin meet">
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 ${canvasWidth} ${canvasHeight}" preserveAspectRatio="xMinYMin meet">
             <g transform="translate(0, 18)">${paths}</g>
           </svg>
           ${headers}
@@ -1549,6 +1662,18 @@
         if (!el) return;
         el.innerHTML = MARKETING.map(m => {
           const active = state.activeMarketing.includes(m.id);
+          const locked = m.requiresUpgrade && !hasUpgrade(m.requiresUpgrade);
+          if (locked) {
+            return `
+              <div class="ink-box p-3 flex items-center justify-between gap-2 bg-[#E8DAC0] opacity-70">
+                <div>
+                  <div class="font-bold text-sm sm:text-base">🔒 ${m.name}</div>
+                  <div class="text-xs opacity-80">${m.desc}</div>
+                </div>
+                <span class="text-[11px] font-bold bg-[#2C221E] text-[#FFFBF0] px-2.5 py-1 rounded-full shrink-0">Destrave em Melhorias</span>
+              </div>
+            `;
+          }
           return `
             <div class="ink-box p-3 flex items-center justify-between gap-2 ${active ? 'bg-[#E5A93C]/25' : 'bg-[#FFFBF0]'}">
               <div>
@@ -1569,10 +1694,64 @@
           state.cash -= m.cost;
           state.activeMarketing.push(m.id);
           if (m.pop) state.popularity = Math.min(100, state.popularity + m.pop);
+          if (m.id === 'radio') addThought('Ouvi o anúncio do bar na rádio do bairro!', 'happy');
+          if (m.id === 'banca') addThought('Troquei figurinha repetida na banca da calçada!', 'happy');
           saveState();
           updateHUD();
           renderMarketing();
           showToast(`${m.name} ativado!`);
+        }));
+      }
+
+      function renderBarLevels() {
+        const el = document.getElementById('bar-levels-list');
+        if (!el) return;
+        el.innerHTML = BAR_LEVELS.map((lvl, idx) => {
+          const isCurrent = state.barLevel === idx;
+          const isNext = state.barLevel + 1 === idx;
+          const isPast = idx < state.barLevel;
+          const canAfford = state.cash >= lvl.cost;
+          const repOk = state.reputation >= lvl.rep;
+          const blocked = isNext && (!canAfford || !repOk);
+          const status = isCurrent ? '📍 SEU BAR ATUAL' : isPast ? '✅ Já foi seu' : isNext ? (blocked ? '🔒 Bloqueado' : '🟢 Disponível') : '🔒 Depois';
+          const effects = [
+            lvl.traffic > 1 ? `+${Math.round((lvl.traffic - 1) * 100)}% movimento` : null,
+            lvl.fair > 0 ? `+R$ ${fmt(lvl.fair)} tolerância ao preço` : null,
+            lvl.sat > 0 ? `+${lvl.sat} satisfação/atendimento` : null
+          ].filter(Boolean).join(' • ') || 'O bar onde tudo começou.';
+          return `
+            <div class="ink-box p-3.5 flex flex-col justify-between gap-2 ${isCurrent ? 'bg-[#3E7A4E]/15 border-[#3E7A4E]' : 'bg-[#FFFBF0]'}">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-base">${lvl.icon} ${idx + 1}. ${lvl.name}</span>
+                  <span class="text-[10px] font-bold bg-[#E8DAC0] border border-[#2C221E] rounded-full px-2 py-0.5 whitespace-nowrap">${status}</span>
+                </div>
+                <p class="text-xs opacity-80 mt-1 leading-snug">${lvl.desc}</p>
+                <p class="text-xs font-bold mt-2 text-[#3E7A4E]">${effects}</p>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <span class="text-sm font-bold">${idx === 0 ? 'Grátis' : `R$ ${fmt(lvl.cost)}`}${lvl.rep > 0 ? ` • ⭐ ${lvl.rep} Rep` : ''}</span>
+                ${isNext ? `<button data-bar-buy="${idx}" class="ink-btn bg-[#3E7A4E] text-[#FFFBF0] px-4 py-2 text-xs font-bold" ${blocked ? 'disabled' : ''}>${blocked ? (canAfford ? `Faltam ⭐ ${lvl.rep - state.reputation} Rep` : `Faltam R$ ${fmt(lvl.cost - state.cash)}`) : 'TROCAR DE BAR'}</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        el.querySelectorAll('button[data-bar-buy]').forEach(btn => btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.barBuy);
+          const lvl = BAR_LEVELS[idx];
+          if (!lvl || idx !== state.barLevel + 1) return;
+          if (state.cash < lvl.cost || state.reputation < lvl.rep) return;
+          state.cash -= lvl.cost;
+          state.barLevel = idx;
+          state.reputation += 10;
+          state.popularity = Math.min(100, state.popularity + 8);
+          saveState();
+          applyBarName();
+          updateHUD();
+          renderBarLevels();
+          syncAllSVGs();
+          showToast(`🏠 Agora o bar é ${lvl.name}!`);
         }));
       }
 
@@ -1705,8 +1884,16 @@
         showToast('TV consertada! O jogo voltou a passar 📺');
       }
 
+      function getMarketingTraffic(m) {
+        if (m.id === 'radio' && (state.weather.id === 'nublado' || state.weather.id === 'chuva')) return m.boostRain || m.traffic;
+        if (m.id === 'banca' && state.event && state.event.id === 'jogo') return m.boostGame || m.traffic;
+        return m.traffic;
+      }
+
       function getTrafficFactor() {
         let f = (1 + (state.popularity / 100) * 0.85) * state.event.traffic;
+        f *= BAR_LEVELS[state.barLevel || 0].traffic;
+        if (hasUpgrade('fiado') && state.fiadoOn) f *= 1.08;
         if (hasUpgrade('mesas')) f *= 1.3;
         if (tvWorks()) f *= 1.2;
         if (hasUpgrade('show')) f *= 1.35;
@@ -1718,7 +1905,7 @@
         if (state.weather.id === 'chuva' && !hasUpgrade('toldo')) f *= 0.65;
         state.activeMarketing.forEach(mid => {
           const m = MARKETING.find(x => x.id === mid);
-          if (m) f *= (1 + m.traffic);
+          if (m) f *= (1 + getMarketingTraffic(m));
         });
         return f;
       }
@@ -1726,14 +1913,24 @@
       function spawnCustomer() {
         const layer = document.getElementById('customers-layer');
         if (!layer) return;
+        // Freguês Fiel: habitués marcados para hoje chegam primeiro, com estrela.
+        let regular = null;
+        if (hasUpgrade('fregues') && Array.isArray(state.todayRegulars) && state.todayRegulars.length > 0 && (dayStats.regularsSpawned || 0) < state.todayRegulars.length) {
+          regular = state.todayRegulars[dayStats.regularsSpawned || 0];
+          dayStats.regularsSpawned = (dayStats.regularsSpawned || 0) + 1;
+        }
         const fromLeft = Math.random() < 0.5;
         const targetX = 34 + Math.random() * 30;
         const startX = fromLeft ? -8 : 108;
         const options = ['beer'];
         if (hasUpgrade('caipirinha')) options.push('drink');
         if (hasUpgrade('coxinha')) options.push('food');
+        if (hasUpgrade('combo')) {
+          options.push('combo');
+          if (state.event && state.event.id === 'jogo') options.push('combo');
+        }
         const item = options[Math.floor(Math.random() * options.length)];
-        const arch = CUSTOMER_ARCHETYPES[Math.floor(Math.random() * CUSTOMER_ARCHETYPES.length)];
+        const arch = regular ? { name: regular.name, type: regular.type } : CUSTOMER_ARCHETYPES[Math.floor(Math.random() * CUSTOMER_ARCHETYPES.length)];
         const isRain = state.weather.id === 'chuva';
         const umbColors = ['#B84A39', '#5B9BD5', '#E5A93C', '#3E7A4E', '#8E6BA8'];
         const umbColor = umbColors[Math.floor(Math.random() * umbColors.length)];
@@ -1743,8 +1940,9 @@
         el.style.left = `${startX}%`;
         el.innerHTML = `
           <div class="flex flex-col items-center customer-walk">
+            ${regular ? '<div class="text-sm leading-none -mb-0.5" title="Freguês Fiel">⭐</div>' : ''}
             <div class="bubble mb-0.5 bg-[#FFFBF0] border-2 border-[#2C221E] rounded-full px-2 py-0.5 text-sm shadow-sm">
-              ${item === 'beer' ? '🍺' : item === 'drink' ? '🍋' : '🥟'}
+              ${item === 'beer' ? '🍺' : item === 'drink' ? '🍋' : item === 'combo' ? '🍺+🥟' : '🥟'}
             </div>
             ${isRain ? getUmbrellaSVG(umbColor) : ''}
             ${getChibiSVG(arch.type)}
@@ -1752,17 +1950,25 @@
         `;
         layer.appendChild(el);
 
-        const c = { id: cidSeq++, el, item, arch, isRain, x: startX, targetX, state: 'entering', waitTicks: 0, exitX: fromLeft ? 112 : -12 };
+        const c = { id: cidSeq++, el, item, arch, isRain, isRegular: !!regular, x: startX, targetX, state: 'entering', waitTicks: 0, exitX: fromLeft ? 112 : -12 };
         el.addEventListener('click', () => {
           if (c.state === 'waiting') serveCustomer(c, true);
         });
         activeCustomers.push(c);
       }
 
+      // Freguês Fiel: habitué mal atendido some por alguns dias.
+      function loseRegular(arch) {
+        if (!arch || !arch.name) return;
+        state.regularCooldown = state.regularCooldown || {};
+        state.regularCooldown[arch.name] = 3;
+        addThought('Fui mal atendido... não volto tão cedo!', 'angry', arch);
+      }
+
       function serveCustomer(c, manualBonus) {
         const price = state.prices[c.item];
-        const iceNeed = c.item === 'food' ? 0 : (c.item === 'beer' ? state.recipes.beerIce : 1);
-        let fairPrice = c.item === 'beer' ? 9.0 : (c.item === 'drink' ? 17 : 14);
+        const iceNeed = c.item === 'food' ? 0 : (c.item === 'drink' ? 1 : state.recipes.beerIce);
+        let fairPrice = c.item === 'beer' ? 9.0 : (c.item === 'drink' ? 17 : (c.item === 'combo' ? 23 : 14));
         if (c.item === 'beer') {
           if (hasUpgrade('garrafa600')) fairPrice += 2.0;
           if (hasUpgrade('chopp')) fairPrice += 4.5;
@@ -1772,44 +1978,83 @@
           if (hasUpgrade('calabresa')) fairPrice += 3.5;
           if (hasUpgrade('picanha')) fairPrice += 8.0;
         }
+        if (c.item === 'combo') {
+          if (hasUpgrade('garrafa600')) fairPrice += 2.0;
+          if (hasUpgrade('chopp')) fairPrice += 4.5;
+          if (hasUpgrade('calabresa')) fairPrice += 3.5;
+          if (hasUpgrade('picanha')) fairPrice += 8.0;
+        }
         if (tvWorks()) fairPrice += 1.5;
         if (hasUpgrade('banquinhos')) fairPrice += 2.0;
+        fairPrice += BAR_LEVELS[state.barLevel || 0].fair;
         const bubble = c.el.querySelector('.bubble');
 
         const cleanEase = hasUpgrade('faxineiro') ? 0.7 : 0; // bar limpo: cliente perdido reclama menos
-        if (price > fairPrice * 1.45 && Math.random() < 0.72) {
+        const priceLimit = fairPrice * 1.45 * (c.isRegular ? 1.2 : 1); // freguês fiel tolera preço maior
+        if (price > priceLimit && Math.random() < 0.72) {
           bubble.textContent = '💸 Caro!';
           dayStats.missed++;
           state.satisfaction = Math.max(10, state.satisfaction - (2.2 - cleanEase));
           spawnFloatText(c.x, 60, 'Caro!', '#B84A39');
           addThought('Tá meio caro pro meu bolso hoje.', 'angry', c.arch);
-        } else if (state.stock[c.item] < 1) {
+          if (c.isRegular) loseRegular(c.arch);
+        } else if ((c.item === 'combo' ? (state.stock.beer < 1 || state.stock.food < 1) : state.stock[c.item] < 1)) {
           bubble.textContent = '❌ Acabou!';
           dayStats.missed++;
           state.satisfaction = Math.max(10, state.satisfaction - (2.5 - cleanEase));
           spawnFloatText(c.x, 60, 'Sem estoque!', '#B84A39');
           addThought('Vim atrás de pedir e já acabou o estoque!', 'angry', c.arch);
+          if (c.isRegular) loseRegular(c.arch);
         } else if (iceNeed > 0 && state.stock.ice < iceNeed) {
           bubble.textContent = '🔥 Quente!';
           dayStats.missed++;
           state.satisfaction = Math.max(10, state.satisfaction - (2 - cleanEase));
           spawnFloatText(c.x, 60, 'Sem gelo!', '#B84A39');
           addThought('Sem gelo não dá, cerveja quente ninguém merece!', 'angry', c.arch);
+          if (c.isRegular) loseRegular(c.arch);
         } else {
-          state.stock[c.item] -= 1;
+          if (c.item === 'combo') { state.stock.beer -= 1; state.stock.food -= 1; }
+          else state.stock[c.item] -= 1;
           if (iceNeed > 0) state.stock.ice = Math.max(0, state.stock.ice - iceNeed);
           let bonusMult = 1;
           if (c.item === 'food' && hasUpgrade('chapeiro')) bonusMult = 1.25;
           if (c.item === 'beer' && hasUpgrade('chopp')) bonusMult = 1.3;
-          const total = (price * bonusMult) + (manualBonus ? 1.5 : 0);
-          state.cash += total;
-          dayStats.revenue += total;
-          dayStats.sales += 1;
+          if (c.item === 'combo' && hasUpgrade('chapeiro')) bonusMult = 1.15;
+          const total = (price * bonusMult) + (manualBonus ? 1.5 : 0) + (c.isRegular ? 2 : 0);
           const rainToldoBonus = (c.isRain && hasUpgrade('toldo')) ? 1.2 : 0;
           const decorCount = ['quadro_time', 'planta', 'neon'].filter(id => hasUpgrade(id)).length;
-          state.satisfaction = Math.min(100, state.satisfaction + (hasUpgrade('mesas') ? 1.6 : 0.9) + (hasUpgrade('banquinhos') ? 0.5 : 0) + (hasUpgrade('show') ? 0.8 : 0) + (hasUpgrade('faxineiro') ? 0.6 : 0) + decorCount * 0.3 + rainToldoBonus);
-          bubble.textContent = '😄';
-          spawnFloatText(c.x, 58, `+R$ ${fmt(total)}`, '#2B5937');
+          state.satisfaction = Math.min(100, state.satisfaction + (hasUpgrade('mesas') ? 1.6 : 0.9) + (hasUpgrade('banquinhos') ? 0.5 : 0) + (hasUpgrade('show') ? 0.8 : 0) + (hasUpgrade('faxineiro') ? 0.6 : 0) + decorCount * 0.3 + rainToldoBonus + BAR_LEVELS[state.barLevel || 0].sat + (hasUpgrade('fiado') && state.fiadoOn ? 0.2 : 0));
+          // Fiado do Zé: freguês satisfeito consome agora e paga amanhã.
+          const isFiadoSale = hasUpgrade('fiado') && state.fiadoOn && state.satisfaction >= 60 && Math.random() < 0.25;
+          if (isFiadoSale) {
+            dayStats.fiadoToday = (dayStats.fiadoToday || 0) + total;
+            bubble.textContent = '📒';
+            spawnFloatText(c.x, 58, `Fiado R$ ${fmt(total)}`, '#B86E1A');
+            addThought('Depois eu pago, Zé, anota aí no caderno!', 'happy', c.arch);
+          } else {
+            state.cash += total;
+            dayStats.revenue += total;
+            if (c.item === 'combo') {
+              dayStats.comboRevenue = (dayStats.comboRevenue || 0) + total;
+              dayStats.comboSales = (dayStats.comboSales || 0) + 1;
+            }
+            bubble.textContent = '😄';
+            spawnFloatText(c.x, 58, `+R$ ${fmt(total)}`, '#2B5937');
+          }
+          dayStats.sales += 1;
+          // Freguês Fiel: quem sai satisfeito pode virar habitué de amanhã.
+          if (hasUpgrade('fregues')) {
+            state.nextDayRegulars = state.nextDayRegulars || [];
+            if (c.isRegular) {
+              if (Math.random() < 0.7 && !state.nextDayRegulars.some(r => r.name === c.arch.name)) {
+                state.nextDayRegulars.push({ name: c.arch.name, type: c.arch.type });
+                addThought('Voltei! Aqui o atendimento é bom demais!', 'happy', c.arch);
+              }
+            } else if (Math.random() < 0.18 && state.nextDayRegulars.length < 3 && !(state.regularCooldown || {})[c.arch.name] && !state.nextDayRegulars.some(r => r.name === c.arch.name)) {
+              state.nextDayRegulars.push({ name: c.arch.name, type: c.arch.type });
+              addThought('Virei freguês fiel desse bar!', 'happy', c.arch);
+            }
+          }
 
           if (c.isRain && hasUpgrade('toldo')) {
             addThought('Ainda bem que tem toldo pra essa chuva!', 'happy', c.arch);
@@ -1825,6 +2070,8 @@
             addThought('Show ao vivo no bar, que demais!', 'happy', c.arch);
           } else if (hasUpgrade('caixasom') && Math.random() < 0.25) {
             addThought('O som aqui tá bom demais, dá pra ficar a noite toda!', 'happy', c.arch);
+          } else if (c.item === 'combo') {
+            addThought('Combo do torcedor! Cerveja e petisco, perfeito!', 'happy', c.arch);
           } else if (hasUpgrade('sinuca') && Math.random() < 0.25) {
             addThought('Depois dessa, vou jogar uma sinuca!', 'happy', c.arch);
           } else if (hasUpgrade('neon') && Math.random() < 0.2) {
@@ -1937,7 +2184,8 @@
               }
             } else if (c.state === 'waiting') {
               c.waitTicks++;
-              const threshold = hasUpgrade('garcom') ? 8 : (hasUpgrade('garcom_novo') ? 12 : (hasUpgrade('sobrinho') ? 14 : 22));
+              let threshold = hasUpgrade('garcom') ? 8 : (hasUpgrade('garcom_novo') ? 12 : (hasUpgrade('sobrinho') ? 14 : 22));
+              if (c.isRegular) threshold = Math.max(4, Math.ceil(threshold / 2));
               if (c.waitTicks >= threshold) serveCustomer(c, false);
             } else if (c.state === 'leaving') {
               c.x += Math.sign(c.exitX - c.x) * 1.35;
@@ -1988,7 +2236,9 @@
         simMinute = 0;
         lastSinucaHour = 0;
         spawnCooldown = 3;
-        dayStats = { revenue: 0, sales: 0, missed: 0, extraRevenue: 0, reorders: 0, sinucaHours: 0 };
+        state.todayRegulars = (state.nextDayRegulars || []).slice(0, 3);
+        state.nextDayRegulars = [];
+        dayStats = { revenue: 0, sales: 0, missed: 0, extraRevenue: 0, reorders: 0, sinucaHours: 0, fiadoToday: 0, comboRevenue: 0, comboSales: 0, regularsSpawned: 0 };
         document.getElementById('customers-layer').innerHTML = '';
         activeCustomers = [];
         document.getElementById('play-sales').textContent = '0';
@@ -2005,12 +2255,16 @@
           <div class="flex justify-between"><span>Faturamento (${res.sales} vendas)</span><span class="font-bold text-[#3E7A4E]">R$ ${fmt(res.revenue)}</span></div>
           ${res.extraRevenue ? `<div class="flex justify-between"><span>Renda extra (sinuca)</span><span class="font-bold text-[#3E7A4E]">R$ ${fmt(res.extraRevenue)}</span></div>` : ''}
           ${res.reorders ? `<div class="flex justify-between"><span>Segundos pedidos (caixa de som)</span><span>${res.reorders}</span></div>` : ''}
+          ${res.comboRevenue ? `<div class="flex justify-between"><span>Combo do Torcedor (${res.comboSales} vendas)</span><span class="font-bold text-[#3E7A4E]">R$ ${fmt(res.comboRevenue)}</span></div>` : ''}
+          ${res.fiadoPaid ? `<div class="flex justify-between"><span>Fiado recebido hoje</span><span class="font-bold text-[#3E7A4E]">+R$ ${fmt(res.fiadoPaid)}</span></div>` : ''}
+          ${res.fiadoCalote ? `<div class="flex justify-between"><span>Calote no fiado</span><span class="text-[#B84A39] font-bold">-R$ ${fmt(res.fiadoCalote)}</span></div>` : ''}
+          ${res.fiadoToday ? `<div class="flex justify-between"><span>Fiado a receber (paga amanhã)</span><span>R$ ${fmt(res.fiadoToday)}</span></div>` : ''}
           <div class="flex justify-between"><span>Aluguel / Luz / Água</span><span class="text-[#B84A39]">-R$ ${fmt(res.expenses)}</span></div>
           <div class="flex justify-between"><span>Gelo derretido no dia</span><span>${res.iceMelted} porções</span></div>
           <div class="flex justify-between"><span>Clientes perdidos</span><span class="${res.missed > 0 ? 'text-[#B84A39] font-bold' : ''}">${res.missed}</span></div>
           <div class="flex justify-between"><span>Satisfação do público</span><span>${Math.round(state.satisfaction)}%</span></div>
           <div class="flex justify-between"><span>Reputação ganha</span><span class="font-bold">⭐ +${res.repGained}</span></div>
-          ${res.autoBoughtText ? `<div class="text-xs bg-[#E5A93C]/25 border border-[#2C221E] rounded px-2 py-0.5 leading-normal my-1">🤖 Compra Automática: ${res.autoBoughtText}</div>` : ''}
+          ${res.autoBoughtText ? `<div class="text-xs bg-[#E5A93C]/25 border border-[#2C221E] rounded px-2 py-0.5 leading-normal my-1">🧑‍💼 Gerente de Compras: ${res.autoBoughtText}</div>` : ''}
           <div class="flex justify-between font-bold text-lg pt-2 mt-1 border-t-2 border-[#2C221E]">
             <span>Lucro Líquido</span>
             <span class="${res.profit >= 0 ? 'text-[#3E7A4E]' : 'text-[#B84A39]'}">R$ ${fmt(res.profit)}</span>
@@ -2026,6 +2280,31 @@
         tvBroken = false;
         const tvChipEnd = document.getElementById('tv-broken-chip');
         if (tvChipEnd) tvChipEnd.classList.add('hidden');
+
+        // Freguês Fiel: esfria o sumiço de quem foi mal atendido
+        if (state.regularCooldown) {
+          Object.keys(state.regularCooldown).forEach(k => {
+            state.regularCooldown[k] -= 1;
+            if (state.regularCooldown[k] <= 0) delete state.regularCooldown[k];
+          });
+        }
+
+        // Fiado do Zé: o que ficou pendente ontem é pago hoje (ou vira calote).
+        let fiadoPaid = 0, fiadoCalote = 0;
+        if ((state.fiadoPending || 0) > 0) {
+          const isFriday = state.event && state.event.id === 'sexta';
+          let payChance = isFriday ? 0.95 : 0.8;
+          if (state.reputation < 10) payChance -= 0.25;
+          if (Math.random() < payChance) {
+            fiadoPaid = state.fiadoPending;
+            state.cash += fiadoPaid;
+          } else {
+            fiadoCalote = state.fiadoPending;
+            addThought('O freguês sumiu sem pagar o fiado...', 'angry');
+          }
+        }
+        const fiadoToday = dayStats.fiadoToday || 0;
+        state.fiadoPending = fiadoToday;
 
         const meltRate = hasUpgrade('freezer') ? state.weather.iceMelt * 0.5 : state.weather.iceMelt;
         const iceMelted = Math.floor(state.stock.ice * meltRate);
@@ -2048,11 +2327,16 @@
           revenue: dayStats.revenue,
           extraRevenue: dayStats.extraRevenue || 0,
           reorders: dayStats.reorders || 0,
+          comboRevenue: dayStats.comboRevenue || 0,
+          comboSales: dayStats.comboSales || 0,
+          fiadoPaid,
+          fiadoCalote,
+          fiadoToday,
           expenses,
           iceMelted,
           sales: dayStats.sales,
           missed: dayStats.missed,
-          profit: dayStats.revenue + (dayStats.extraRevenue || 0) - expenses,
+          profit: dayStats.revenue + (dayStats.extraRevenue || 0) + fiadoPaid - expenses,
           repGained,
           autoBoughtText
         };
@@ -2127,6 +2411,14 @@
         renderResultsScreen(state.lastResult);
       });
 
+      document.getElementById('btn-home-fiado').addEventListener('click', () => {
+        if (!hasUpgrade('fiado')) return;
+        state.fiadoOn = !state.fiadoOn;
+        saveState();
+        updateHUD();
+        showToast(state.fiadoOn ? '📒 Fiado do Zé ligado! Freguês satisfeito paga amanhã.' : '📒 Fiado do Zé desligado.');
+      });
+
       document.getElementById('btn-open-bar').addEventListener('click', tryOpenBar);
       document.getElementById('btn-lowstock-goto-stock').addEventListener('click', () => {
         document.getElementById('low-stock-modal').classList.add('hidden');
@@ -2171,7 +2463,9 @@
         hasUpgrade: (id) => hasUpgrade(id),
         getState: () => state,
         getDayStats: () => dayStats,
-        getTrafficFactor: () => getTrafficFactor()
+        getTrafficFactor: () => getTrafficFactor(),
+        getBarLevel: () => state.barLevel,
+        getBarLevels: () => BAR_LEVELS
       };
 
       // Init

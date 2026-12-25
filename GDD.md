@@ -8,7 +8,7 @@
 * **Título:** *Boteco Tycoon — Bar do Zé*
 * **Gênero:** Simulação de Gestão / Tycoon Incremental
 * **Plataforma:** Web (Desktop & Mobile responsivo, offline-first com `localStorage`)
-* **Pilar Principal:** A nostalgia do *Lemonade Tycoon* (tomada de decisão diária rápida, impacto do clima/eventos e fluxo de telas separadas) unida à progressão satisfatória de uma **árvore incremental de 4 ramos** e à cultura brasileira de boteco.
+* **Pilar Principal:** A nostalgia do *Lemonade Tycoon* (tomada de decisão diária rápida, impacto do clima/eventos e fluxo de telas separadas) unida à progressão satisfatória de uma **árvore incremental de 6 ramos** e à cultura brasileira de boteco.
 
 ---
 
@@ -20,12 +20,13 @@ O jogo roda em tela cheia (`100vw × 100vh`, sem rolagem de página inteira) div
 2. **Hub Diário (Preparação):**
    * **Barra Superior (HUD):** Dia atual, Previsão do Tempo, pílulas de Estoque (Cerveja, Gelo, Limão/Cachaça, Petiscos), barras de Popularidade/Satisfação e Caixa (`R$`).
    * **Sub-telas:**
-     * `INÍCIO` — Jornal do Bairro (clima + evento aleatório), prévia ao vivo do bar e grade de navegação por ícones.
+     * `INÍCIO` — Jornal do Bairro (clima + evento aleatório), prévia ao vivo do bar e grade de navegação por ícones. Mostra também o nível atual do bar (botão `TROCAR DE BAR`) e o liga/desliga do Fiado do Zé (quando destravado).
      * `ESTOQUE` — Compra de insumos em pacotes com controles `− / +`, subtotal do carrinho e botão `COMPRAR`.
-     * `CARDÁPIO` — Sliders de preço e opção de receita (`Padrão` / `Caprichado`) exibindo custo unitário e margem.
-     * `MELHORIAS` — Árvore incremental visual com 4 ramos encadeados, linhas SVG, filtros por ramo e painel lateral de inspeção/compra.
-     * `MARKETING` — Ações diárias de divulgação para atrair movimento e aumentar popularidade.
+     * `CARDÁPIO` — Sliders de preço e opção de receita (`Padrão` / `Caprichado`) exibindo custo unitário e margem. Inclui o Combo do Torcedor (quando destravado).
+     * `MELHORIAS` — Árvore incremental visual com 6 ramos encadeados, linhas SVG, filtros por ramo e painel lateral de inspeção/compra.
+     * `MARKETING` — Ações diárias de divulgação para atrair movimento e aumentar popularidade. Anúncio na Rádio e Banca de Troca aparecem aqui quando destravados na árvore.
      * `OPINIÕES` — Pensamentos dos clientes no estilo *RollerCoaster Tycoon*, com filtro por sentimento (`Felizes`, `Neutros`, `Reclamações`), resumo agrupado (`6x "..."`) e feed recente.
+     * `TROCAR DE BAR` — Meta de progressão do jogo (§9): os 4 níveis do bar, com custo, reputação exigida, efeitos e mudança visual da fachada.
      * `RESULTADOS` — Atalho para rever o último caderno de fechamento.
    * **Barra Inferior:** `MENU PRINCIPAL` e `ABRIR O BAR`.
    * **Aviso de Estoque Baixo (Modal):** Antes de abrir o bar, verifica estoques críticos (ex.: `<= 10` ou `0 / ESGOTADO`) com as opções `IR AO ESTOQUE` ou `ABRIR ASSIM MESMO`.
@@ -33,7 +34,7 @@ O jogo roda em tela cheia (`100vw × 100vh`, sem rolagem de página inteira) div
    * Cena em tela cheia com clientes chibi animados chegando pela calçada, balões de desejo/reação, controles de velocidade (`1x`, `2x`, `4x`) e botão `ENCERRAR DIA`.
    * **Interações ativas:** clicar no cliente esperando para atender rápido (+bônus) e clicar no **Cachorro Caramelo** para ganhar Popularidade.
 4. **Tela de Fechamento (Caderninho de Caixa):**
-   * Resumo do dia: Faturamento, Aluguel/Luz/Água, Gelo derretido, Clientes perdidos, Satisfação, Reputação ganha e Lucro Líquido.
+   * Resumo do dia: Faturamento, Aluguel/Luz/Água, Gelo derretido, Clientes perdidos, Satisfação, Reputação ganha e Lucro Líquido. Inclui linhas separadas para Renda extra (sinuca), Segundos pedidos (caixa de som), Combo do Torcedor, Fiado recebido / Calote / Fiado a receber e a reposição do Gerente de Compras.
    * Botões `VER OPINIÕES` e `PRÓXIMO DIA`.
 
 ---
@@ -42,11 +43,12 @@ O jogo roda em tela cheia (`100vw × 100vh`, sem rolagem de página inteira) div
 
 1. **Manhã (Planejamento):** Checar clima e Jornal do Bairro, repor estoque, ajustar preços/receitas, ativar marketing e comprar melhorias na árvore.
 2. **Tarde/Noite (Operação):** A porta de aço sobe, clientes entram e consomem conforme clima, preço justo e estoque. Em dias de chuva, chegam de guarda-chuva (e fecham sob o Toldo Retrátil, se comprado).
-3. **Madrugada (Fechamento):** Apuração de lucro/prejuízo, derretimento de gelo, compra automática (se destravada) e avanço para o próximo dia.
+3. **Madrugada (Fechamento):** Apuração de lucro/prejuízo, derretimento de gelo, compra automática do Gerente de Compras (se destravado), acerto do fiado do dia anterior e avanço para o próximo dia.
+4. **Meta de longo prazo:** Juntar caixa e reputação para **trocar de bar** (§9) — do Bar Residencial Simples até o Bar Chique — com fachada nova a cada nível.
 
 ---
 
-## 4. Árvore Incremental (4 Ramos Encadeados)
+## 4. Árvore Incremental (6 Ramos Encadeados)
 
 Todos os upgrades geram impacto econômico e, nos móveis/estrutura, **impacto visual direto** no cenário do *Bar do Zé*:
 
@@ -65,6 +67,7 @@ Todos os upgrades geram impacto econômico e, nos móveis/estrutura, **impacto v
 | **Estufa de Salgados** | Amendoim | R$ 140 | Destrava Coxinha/Bolinho (aparece no balcão). |
 | **Porção de Calabresa** | Estufa | R$ 240 | Mais vendas e valor em dias nublados/frios. |
 | **Picanha na Chapa** | Calabresa | R$ 420 | Prato premium de alto lucro e reputação. |
+| **Combo do Torcedor** | Calabresa | R$ 300 | Destrava o Combo do Torcedor no Cardápio: 1 cerveja + 1 petisco com preço próprio (slider e margem próprios). Vende muito mais em Dia de Jogo do Brasil; o cliente aparece com balão duplo e o Caderninho separa o faturamento do combo. |
 
 ### Ramo 3 — 📺 Móveis & Estrutura (com bifurcação)
 | Nó | Pré-requisito | Custo | Efeito |
@@ -76,12 +79,34 @@ Todos os upgrades geram impacto econômico e, nos móveis/estrutura, **impacto v
 | **Luzinhas & Madeira** | Toldo Retrátil | R$ 360 | +30% movimento, +satisfação e varal de luzinhas. |
 
 ### Ramo 4 — 🧑‍🍳 Equipe & Automação
+Equipe e Funcionários são o mesmo ramo: o antigo Ramo 6 — Funcionários foi mesclado aqui. O Garçom (contratação simples) convive com o Garçom Mestre (evolução máxima do atendimento).
+
 | Nó | Pré-requisito | Custo | Efeito |
 | :--- | :--- | :---: | :--- |
 | **Sobrinho no Caixa** | — | R$ 150 | Agiliza o atendimento no balcão em 30%. |
 | **Chapeiro** | Sobrinho | R$ 230 | +25% de lucro e velocidade nas porções. |
 | **Garçom Mestre** | Chapeiro | R$ 340 | Reduz drasticamente o tempo de espera na fila. |
-| **Compra Automática** | Garçom Mestre | R$ 450 | Repõe cerveja e gelo automaticamente todo início de dia. |
+| **Gerente de Compras** | Garçom Mestre | R$ 450 | Repõe cerveja e gelo automaticamente todo início de dia. (Antes chamado de Compra Automática — só o nome mudou.) |
+| **Garçom** | — | R$ 180 | Funcionário contratado: agiliza o atendimento no balcão (fila anda mais rápido). |
+| **Faxineiro** | Garçom | R$ 150 | +Satisfação a cada atendimento e menos reclamação quando um cliente é perdido. |
+| **Fiado do Zé** | Garçom Mestre | R$ 260 | Destrava o Fiado do Zé (liga/desliga na tela inicial): freguês satisfeito consome agora e paga amanhã. +Movimento e +satisfação enquanto ligado. O valor aparece como "a receber" no Caderninho e é pago no dia seguinte (chance maior na Sexta-feira de pagamento; calote se a reputação estiver baixa). |
+| **Freguês Fiel** | Fiado do Zé | R$ 240 | Freguês satisfeito vira habitué (estrela sobre a cabeça) e volta no dia seguinte com pedido maior (+R$ 2,00), mais paciência e tolerância a preço maior. Se for mal atendido ou faltar estoque, some por 3 dias. |
+
+### Ramo 5 — 🎱 Entretenimento
+| Nó | Pré-requisito | Custo | Efeito |
+| :--- | :--- | :---: | :--- |
+| **Sinuca** | — | R$ 300 | Gera R$ 14 de renda por hora de expediente. |
+| **Caixa de Som** | Mesas de Plástico | R$ 190 | O freguês fica mais tempo e tem 45% de chance de fazer um segundo pedido. Diferente da ação diária "Som na Caixa" do Marketing. |
+| **Show ao Vivo** | Sinuca **OU** Caixa de Som | R$ 420 | +35% de movimento e +satisfação. |
+| **Anúncio na Rádio** | Caixa de Som | R$ 200 | Destrava a ação diária Anúncio na Rádio do Bairro no Marketing (R$ 70/dia): +40% de movimento e +3% Pop. Efeito maior em dia nublado ou de chuva (+60%). O Jornal do Bairro mostra a notinha da rádio. |
+| **Banca de Troca** | Anúncio na Rádio | R$ 160 | Destrava a ação diária Banca de Troca de Figurinhas no Marketing (R$ 40/dia): +30% de movimento e +3% Pop. Efeito dobrado em Dia de Jogo do Brasil (+60%). |
+
+### Ramo 6 — 🎨 Decorações
+| Nó | Pré-requisito | Custo | Efeito |
+| :--- | :--- | :---: | :--- |
+| **Quadro do Time** | — | R$ 120 | +3% movimento, +0,3 satisfação/atendimento. |
+| **Planta na Porta** | Quadro do Time | R$ 160 | +3% movimento, +0,3 satisfação/atendimento. |
+| **Letreiro Neon** | Planta | R$ 300 | +5% movimento, +0,3 satisfação/atendimento. |
 
 ---
 
@@ -89,7 +114,7 @@ Todos os upgrades geram impacto econômico e, nos móveis/estrutura, **impacto v
 
 * **Climas:** `Calorão` (gelo derrete mais rápido, alto movimento), `Sol Agradável`, `Nublado`, `Chuva Fina` (clientes com guarda-chuva; penalidade de movimento se não tiver Toldo Retrátil).
 * **Eventos do Bairro:** Dia de Jogo do Brasil, Sexta-feira de pagamento, Calorão histórico, Frente fria, Cachorro Caramelo na porta, Domingo tranquilo.
-* **Pensamentos (Estilo *RollerCoaster Tycoon*):** Frases dinâmicas geradas conforme o estado real do bar (preço caro, falta de gelo/estoque, chuva com ou sem toldo, TV de futebol, cerveja trincando no freezer, coxinha quentinha da estufa, Cachorro Caramelo).
+* **Pensamentos (Estilo *RollerCoaster Tycoon*):** Frases dinâmicas geradas conforme o estado real do bar (preço caro, falta de gelo/estoque, chuva com ou sem toldo, TV de futebol, cerveja trincando no freezer, coxinha quentinha da estufa, Cachorro Caramelo, combo do torcedor, fiado, freguês fiel, rádio do bairro, banca de figurinhas).
 
 ---
 
@@ -119,28 +144,45 @@ Em jogos estilo *Lemonade Tycoon*, diversos clientes caminham e interagem simult
 ---
 
 ## 7. Roadmap de Evolução (Pós-MVP)
-1. Desbloqueio de novas fachadas (Fase 2: *Boteco da Esquina*, Fase 3: *Pé-Sujo de Respeito*, Fase 4: *Bar de Drinks & Petiscaria*, Fase 5: *Império da Boemia*).
+1. ~~Desbloqueio de novas fachadas (Fase 2: *Boteco da Esquina*, Fase 3: *Pé-Sujo de Respeito*, Fase 4: *Bar de Drinks & Petiscaria*, Fase 5: *Império da Boemia*).~~ **Implementado como Trocar de Bar (§9):** Bar Residencial Simples → Bar de Esquina → Bar de Bairro com Varanda → Bar Chique.
 2. Efeitos sonoros leves (tilintar de copos, chuva ambiente, moeda no caixa).
 3. Mais eventos aleatórios (fiscalização da prefeitura, falta de luz na rua, samba ao vivo).
 4. Substituição/integração opcional dos SVGs por sprites PNG recortados em aquarela minimalista.
+
 ---
 
-## 8. Novos Ramos de Pesquisa (em definição)
+## 8. Ramos de Pesquisa (em definição)
 
-Ramos novos da árvore incremental, em pesquisa — efeitos e custos detalhados ainda a definir, salvo onde indicado.
+O antigo Ramo 6 — Funcionários foi **mesclado no Ramo 4 — Equipe & Automação** (Garçom e Faxineiro agora vivem lá, com os mesmos custos e efeitos). Os ramos novos da árvore incremental, já implementados:
 
 ### Ramo 5 — 🎱 Entretenimento
 | Nó | Efeito |
 | :--- | :--- |
-| **Sinuca** | Gera renda por hora. |
+| **Sinuca** | Gera R$ 14 de renda por hora de expediente. |
 | **Caixa de Som** | Faz os clientes ficarem no bar consumindo mais; requer mesa e cadeira. |
 | **Show ao Vivo** | Evolução do ramo de Entretenimento. |
+| **Anúncio na Rádio** | Destrava a ação diária na rádio do bairro (Marketing). |
+| **Banca de Troca** | Destrava a banca diária de troca de figurinhas (Marketing). |
 
-### Ramo 6 — 🧑‍💼 Funcionários
-| Nó | Efeito |
-| :--- | :--- |
-| **Garçom** | A definir. |
-| **Faxineiro** | A definir. |
+### Ramo 6 — 🎨 Decorações
+* Quadro do Time, Planta na Porta e Letreiro Neon — itens de decoração com impacto visual e de satisfação.
 
-### Ramo 7 — 🎨 Decorações
-* Itens de decoração para o bar — a definir.
+### Em definição (backlog do quadro)
+* **Vender álbum de figurinhas**, **Pessoas muito grandes**, **Compra Automática Completa** (repor Limão & Cachaça e Petiscos também — depende do Gerente de Compras), **Exigências de Reputação**, **Drinks e comidas com tempos diferentes de preparo**, **Funcionários devem aparecer no bar**.
+
+---
+
+## 9. Trocar de Bar (Meta de Progressão)
+
+A intenção original da ideia do jogo: o Zé começa num bar simples residencial e, juntando caixa e reputação, troca de bar até chegar num bar chique. Cada nível é comprado em sequência na sub-tela `TROCAR DE BAR` do Hub Diário (também acessível pelo botão na tela inicial do hub, que mostra o nível atual e o próximo com o custo).
+
+| Nível | Nome | Custo | Reputação exigida | Efeitos | Visual da fachada |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| 1 | **Bar Residencial Simples** | Grátis (inicial) | — | Base (sem bônus). | Fachada ocre original. |
+| 2 | **Bar de Esquina** | R$ 1.500 | ⭐ 15 | +15% movimento, +R$ 1,00 de tolerância ao preço justo. | Placa "ESQUINA DO ZÉ" na esquina + mesinha extra na rua. |
+| 3 | **Bar de Bairro com Varanda** | R$ 4.000 | ⭐ 50 | +30% movimento, +R$ 2,00 de tolerância ao preço, +0,3 satisfação por atendimento. | Sacada com grade no sobrado + floreiras nas janelas. |
+| 4 | **Bar Chique** | R$ 10.000 | ⭐ 120 | +50% movimento, +R$ 3,50 de tolerância ao preço, +0,5 satisfação por atendimento. | Moldura dourada na placa + estrelas + tapete vermelho na entrada. |
+
+* Os custos são de longo prazo (um dia bom lucra algumas centenas de reais): a Esquina chega em poucos dias de jogo, a Varanda em cerca de duas semanas e o Bar Chique é a meta final.
+* Trocar de bar também dá +10 de reputação e +8% de popularidade na hora.
+* A legenda da prévia do bar no hub mostra sempre o nível atual (ex.: `📍 Bar do Zé • Bar de Esquina`).
