@@ -531,7 +531,6 @@
       <div id="sub-cardapio" class="subscreen gap-3">
         <div class="flex items-center justify-between border-b-2 border-[#2C221E]/20 pb-2 shrink-0">
           <h2 class="text-lg sm:text-xl font-bold">📝 Cardápio &amp; Receitas</h2>
-          <span class="text-[11px] font-bold opacity-70 text-right">⏱ Cada item tem seu tempo de preparo — prato demorado segura o atendimento e a fila; o Chapeiro acelera as comidas.</span>
           <button data-sub="home" class="hub-nav-btn ink-btn bg-[#E8DAC0] px-3 py-1 text-xs font-bold">← Voltar</button>
         </div>
         <div id="cardapio-list" class="flex-1 scroll-y grid grid-cols-1 md:grid-cols-3 gap-3 pr-1"></div>
@@ -659,18 +658,45 @@
     </div>
 
     <!-- Compact Top HUD -->
-    <div class="absolute top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-      <div class="pointer-events-auto ink-panel px-3 py-1.5 flex items-center gap-3 text-xs sm:text-sm font-bold">
-        <span class="bg-[#E5A93C] border border-[#2C221E] rounded-lg px-2 py-0.5">🕒 <span id="play-clock">12:00</span></span>
-        <span class="text-[#3E7A4E]">R$ <span id="play-cash">150,00</span></span>
-        <span class="hidden sm:inline text-[#2C221E]/80">🍺 <span id="play-beer">18</span> • 🧊 <span id="play-ice">24</span> • 🍋 <span id="play-drink">8</span> • 🥟 <span id="play-food">8</span></span>
+    <div class="absolute top-3 left-3 right-3 z-30 flex flex-col gap-2 pointer-events-none">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="pointer-events-auto ink-panel px-3 py-1.5 flex items-center gap-3 text-xs sm:text-sm font-bold">
+          <span class="bg-[#E5A93C] border border-[#2C221E] rounded-lg px-2 py-0.5">🕒 <span id="play-clock">12:00</span></span>
+          <span class="text-[#3E7A4E]">R$ <span id="play-cash">150,00</span></span>
+        </div>
+
+        <div class="pointer-events-auto ink-panel px-3 py-1.5 flex items-center gap-2 text-xs sm:text-sm font-bold">
+          <span class="text-[#3E7A4E]">✔ <span id="play-sales">0</span></span>
+          <span class="text-[#B84A39]">✖ <span id="play-missed">0</span></span>
+          <span id="play-queue-chip" title="Clientes esperando na fila do balcão">🚶 Fila: <span id="play-queue">0</span></span>
+          <span id="tv-broken-chip" class="hidden text-[#B84A39]">📺 TV quebrada! Toque na TV</span>
+        </div>
       </div>
 
-      <div class="pointer-events-auto ink-panel px-3 py-1.5 flex items-center gap-2 text-xs sm:text-sm font-bold">
-        <span class="text-[#3E7A4E]">✔ <span id="play-sales">0</span></span>
-        <span class="text-[#B84A39]">✖ <span id="play-missed">0</span></span>
-        <span id="play-queue-chip" title="Clientes esperando na fila do balcão">🚶 Fila: <span id="play-queue">0</span></span>
-        <span id="tv-broken-chip" class="hidden text-[#B84A39]">📺 TV quebrada! Toque na TV</span>
+      <!-- Painel de Recursos (card #41): faixa horizontal no topo do
+           expediente com a quantidade dos estoques críticos e a reputação,
+           visível em qualquer tamanho de tela (antes os estoques só
+           apareciam em telas grandes, como texto corrido). A pílula avisa
+           quando o estoque está baixo (âmbar com ≤10) ou esgotado
+           (vermelho com 0), para o jogador decidir fechar o dia antes de
+           perder clientes — e reputação — por falta de estoque. -->
+      <div id="play-resources" class="pointer-events-auto ink-panel px-2 py-1.5 flex items-center gap-1.5 overflow-x-auto text-xs sm:text-sm font-bold">
+        <span class="shrink-0 uppercase tracking-wide text-[10px] sm:text-[11px] opacity-75 mr-0.5">📦 Recursos</span>
+        <div id="pill-play-beer" class="bg-[#FFFBF0] border-2 border-[#2C221E] rounded-lg px-2 py-0.5 flex items-center gap-1 shrink-0" title="Cerveja 600ml">
+          <span>🍺</span><span id="play-beer">18</span>
+        </div>
+        <div id="pill-play-ice" class="bg-[#FFFBF0] border-2 border-[#2C221E] rounded-lg px-2 py-0.5 flex items-center gap-1 shrink-0" title="Gelo">
+          <span>🧊</span><span id="play-ice">24</span>
+        </div>
+        <div id="pill-play-drink" class="bg-[#FFFBF0] border-2 border-[#2C221E] rounded-lg px-2 py-0.5 flex items-center gap-1 shrink-0" title="Limão &amp; Cachaça">
+          <span>🍋</span><span id="play-drink">8</span>
+        </div>
+        <div id="pill-play-food" class="bg-[#FFFBF0] border-2 border-[#2C221E] rounded-lg px-2 py-0.5 flex items-center gap-1 shrink-0" title="Petiscos">
+          <span>🥟</span><span id="play-food">8</span>
+        </div>
+        <div class="bg-[#FFFBF0] border-2 border-[#2C221E] rounded-lg px-2 py-0.5 flex items-center gap-1 shrink-0" title="Reputação">
+          <span>⭐</span><span id="play-rep">0</span>
+        </div>
       </div>
     </div>
 
@@ -1519,39 +1545,9 @@
         if (item.startsWith('coffee_')) return '☕';
         return item === 'beer' ? '🍺' : item === 'drink' ? '🍋' : item === 'combo' ? '🍺+🥟' : '🥟';
       }
-      // Tempos de preparo (card #18 — Drinks e comidas com tempos
-      // diferentes de preparo): cada item leva um tempo próprio para ficar
-      // pronto, em passos de simulação. Bebida gelada e refri são só tirar
-      // do freezer; suco é feito na hora; caipirinha precisa macerar o
-      // limão; a comida depende do prato da vez (coxinha quentinha da
-      // estufa, calabresa fritada, picanha grelhada na chapa); o combo é
-      // cerveja + petisco, então soma os dois. O Chapeiro acelera o
-      // preparo das comidas (e do combo) em 40%.
-      function foodPrepTicks() {
-        let p = hasUpgrade('picanha') ? 10 : (hasUpgrade('calabresa') ? 7 : 4);
-        if (hasUpgrade('chapeiro')) p = Math.max(2, Math.round(p * 0.6));
-        return p;
-      }
-      function prepTime(item) {
-        if (item === 'beer') return 2;
-        if (item === 'drink') return 6;
-        if (item === 'food') return foodPrepTicks();
-        if (item === 'combo') return 2 + foodPrepTicks();
-        if (item.startsWith('soda_')) return 2;
-        if (item.startsWith('coffee_')) return 3;
-        if (item.startsWith('juice_')) return 4;
-        return 3;
-      }
-      function prepLabel(ticks) {
-        if (ticks <= 2) return 'Rapidinho';
-        if (ticks <= 4) return 'Rápido';
-        if (ticks <= 7) return 'Médio';
-        return 'Demorado';
-      }
       // Tempo até o atendimento automático (em passos de simulação).
       function serveThreshold(c) {
         let t = hasUpgrade('garcom') ? 8 : (hasUpgrade('garcom_novo') ? 12 : (hasUpgrade('sobrinho') ? 14 : 22));
-        t += prepTime(c.item); // o pedido só sai quando o preparo termina
         if (c.isRegular) t = Math.max(4, Math.ceil(t / 2));
         if (c.isExigent) t = Math.max(4, Math.ceil(t * 0.55));
         return t;
@@ -1871,8 +1867,38 @@
         if (playDrink) playDrink.textContent = Math.floor(state.stock.drink);
         const playFood = document.getElementById('play-food');
         if (playFood) playFood.textContent = Math.floor(state.stock.food);
+        const playRep = document.getElementById('play-rep');
+        if (playRep) playRep.textContent = state.reputation;
+        syncPlayResourcePills();
 
         syncAllSVGs();
+      }
+
+      // Painel de Recursos do expediente (card #41): colore as pílulas
+      // dos estoques críticos nos mesmos limites do aviso de estoque baixo
+      // (≤10 BAIXO em âmbar, 0 ESGOTADO em vermelho) para o jogador ver na
+      // hora quando vale fechar o dia antes de perder clientes por falta
+      // de estoque. Cores por estilo inline para não depender do Tailwind
+      // em tempo de execução.
+      function syncPlayResourcePills() {
+        [['beer', 'pill-play-beer', 'Cerveja 600ml'], ['ice', 'pill-play-ice', 'Gelo'], ['drink', 'pill-play-drink', 'Limão & Cachaça'], ['food', 'pill-play-food', 'Petiscos']].forEach(([key, pillId, label]) => {
+          const pill = document.getElementById(pillId);
+          if (!pill) return;
+          const qty = Math.floor(state.stock[key] || 0);
+          if (qty <= 0) {
+            pill.style.background = '#B84A39';
+            pill.style.color = '#FFFBF0';
+            pill.title = `${label} — ESGOTADO`;
+          } else if (qty <= 10) {
+            pill.style.background = '#E5A93C';
+            pill.style.color = '#2C221E';
+            pill.title = `${label} — BAIXO (${qty})`;
+          } else {
+            pill.style.background = '';
+            pill.style.color = '';
+            pill.title = label;
+          }
+        });
       }
 
       // ---- SUB-SCREEN RENDERERS ----
@@ -1987,10 +2013,6 @@
               <div class="flex justify-between text-xs font-bold">
                 <span class="opacity-70">Custo: R$ ${fmt(it.cost)}</span>
                 <span class="${margin >= 0 ? 'text-[#3E7A4E]' : 'text-[#B84A39]'}">Margem: R$ ${fmt(margin)}</span>
-              </div>
-              <div class="flex justify-between text-xs font-bold">
-                <span title="Tempo de preparo do pedido: item demorado segura o atendimento e a fila no expediente.">⏱ Preparo: ${prepLabel(prepTime(it.key))}</span>
-                ${it.key === 'food' && hasUpgrade('chapeiro') ? '<span class="text-[#3E7A4E]">🧑‍🍳 Chapeiro acelera!</span>' : ''}
               </div>
               ${it.rKey ? `
               <div class="pt-2 border-t-2 border-[#2C221E]/15 flex items-center justify-between text-xs font-bold">
@@ -2523,12 +2545,9 @@
       const QUEUE_PATIENCE = 32; // paciência base de quem espera, em ticks
       let windowCooldown = 0; // ticks até a janela atender o próximo da fila
       // Ritmo da janela do balcão: intervalo entre um atendimento e o próximo.
-      // A janela fica ocupada enquanto o pedido é finalizado, então item
-      // demorado segura a fila (metade do preparo trava o balcão; o resto
-      // é o tempo do Zé servir). O Sobrinho no Caixa despacha rápido.
-      function windowServiceInterval(item) {
-        const base = hasUpgrade('sobrinho') ? 4 : 10;
-        return base + Math.ceil(prepTime(item || 'beer') / 2);
+      function windowServiceInterval() {
+        if (hasUpgrade('sobrinho')) return 4; // Sobrinho no Caixa despacha rápido
+        return 10;
       }
       // Paciência de quem espera: freguês fiel tem mais, exigente tem pouca.
       // Arquétipos podem ter paciência própria (arch.patience) e o pedreiro
@@ -2832,8 +2851,6 @@
             addThought('Show ao vivo no bar, que demais!', 'happy', c.arch);
           } else if (hasUpgrade('caixasom') && Math.random() < 0.25) {
             addThought('O som aqui tá bom demais, dá pra ficar a noite toda!', 'happy', c.arch);
-          } else if (prepTime(c.item) >= 8) {
-            addThought('Demorou, mas valeu a espera, tava bom demais!', 'happy', c.arch);
           } else if (c.item === 'combo') {
             addThought('Combo do torcedor! Cerveja e petisco, perfeito!', 'happy', c.arch);
           } else if (c.item.startsWith('juice_')) {
@@ -3099,7 +3116,7 @@
             if (next) {
               next.servedAtWindow = true;
               serveCustomer(next, false);
-              windowCooldown = windowServiceInterval(next.item);
+              windowCooldown = windowServiceInterval();
             }
           }
 
@@ -3418,9 +3435,7 @@
         getBarLevel: () => state.barLevel,
         getBarLevels: () => BAR_LEVELS,
         // Clientes vivos (card #34): inspeção do expediente em testes.
-        getActiveCustomers: () => activeCustomers.map(c => ({ name: c.arch.name, item: c.item, state: c.state, seat: c.seat, isExigent: c.isExigent, patience: patienceLimit(c), waitTicks: c.waitTicks, watchTicks: c.watchTicks, servedAtWindow: c.servedAtWindow, prep: prepTime(c.item) })),
-        getPrepTime: (item) => prepTime(item),
-        getFoodPrepTicks: () => foodPrepTicks(),
+        getActiveCustomers: () => activeCustomers.map(c => ({ name: c.arch.name, item: c.item, state: c.state, seat: c.seat, isExigent: c.isExigent, patience: patienceLimit(c), waitTicks: c.waitTicks, watchTicks: c.watchTicks, servedAtWindow: c.servedAtWindow })),
         getArchetypes: () => CUSTOMER_ARCHETYPES.map(a => a.name),
         getMenuProducts: () => Object.keys(MENU_PRODUCTS),
         getStockCatalog: () => STOCK_CATALOG.map(i => i.key),
