@@ -531,6 +531,7 @@
       <div id="sub-cardapio" class="subscreen gap-3">
         <div class="flex items-center justify-between border-b-2 border-[#2C221E]/20 pb-2 shrink-0">
           <h2 class="text-lg sm:text-xl font-bold">📝 Cardápio &amp; Receitas</h2>
+          <span class="text-[11px] font-bold opacity-70 text-right">⏱ Cada item tem seu tempo de preparo — prato demorado segura o atendimento e a fila; o Chapeiro acelera as comidas.</span>
           <button data-sub="home" class="hub-nav-btn ink-btn bg-[#E8DAC0] px-3 py-1 text-xs font-bold">← Voltar</button>
         </div>
         <div id="cardapio-list" class="flex-1 scroll-y grid grid-cols-1 md:grid-cols-3 gap-3 pr-1"></div>
@@ -1545,9 +1546,39 @@
         if (item.startsWith('coffee_')) return '☕';
         return item === 'beer' ? '🍺' : item === 'drink' ? '🍋' : item === 'combo' ? '🍺+🥟' : '🥟';
       }
+      // Tempos de preparo (card #18 — Drinks e comidas com tempos
+      // diferentes de preparo): cada item leva um tempo próprio para ficar
+      // pronto, em passos de simulação. Bebida gelada e refri são só tirar
+      // do freezer; suco é feito na hora; caipirinha precisa macerar o
+      // limão; a comida depende do prato da vez (coxinha quentinha da
+      // estufa, calabresa fritada, picanha grelhada na chapa); o combo é
+      // cerveja + petisco, então soma os dois. O Chapeiro acelera o
+      // preparo das comidas (e do combo) em 40%.
+      function foodPrepTicks() {
+        let p = hasUpgrade('picanha') ? 10 : (hasUpgrade('calabresa') ? 7 : 4);
+        if (hasUpgrade('chapeiro')) p = Math.max(2, Math.round(p * 0.6));
+        return p;
+      }
+      function prepTime(item) {
+        if (item === 'beer') return 2;
+        if (item === 'drink') return 6;
+        if (item === 'food') return foodPrepTicks();
+        if (item === 'combo') return 2 + foodPrepTicks();
+        if (item.startsWith('soda_')) return 2;
+        if (item.startsWith('coffee_')) return 3;
+        if (item.startsWith('juice_')) return 4;
+        return 3;
+      }
+      function prepLabel(ticks) {
+        if (ticks <= 2) return 'Rapidinho';
+        if (ticks <= 4) return 'Rápido';
+        if (ticks <= 7) return 'Médio';
+        return 'Demorado';
+      }
       // Tempo até o atendimento automático (em passos de simulação).
       function serveThreshold(c) {
         let t = hasUpgrade('garcom') ? 8 : (hasUpgrade('garcom_novo') ? 12 : (hasUpgrade('sobrinho') ? 14 : 22));
+        t += prepTime(c.item); // o pedido só sai quando o preparo termina
         if (c.isRegular) t = Math.max(4, Math.ceil(t / 2));
         if (c.isExigent) t = Math.max(4, Math.ceil(t * 0.55));
         return t;
@@ -2013,6 +2044,10 @@
               <div class="flex justify-between text-xs font-bold">
                 <span class="opacity-70">Custo: R$ ${fmt(it.cost)}</span>
                 <span class="${margin >= 0 ? 'text-[#3E7A4E]' : 'text-[#B84A39]'}">Margem: R$ ${fmt(margin)}</span>
+              </div>
+              <div class="flex justify-between text-xs font-bold">
+                <span title="Tempo de preparo do pedido: item demorado segura o atendimento e a fila no expediente.">⏱ Preparo: ${prepLabel(prepTime(it.key))}</span>
+                ${it.key === 'food' && hasUpgrade('chapeiro') ? '<span class="text-[#3E7A4E]">🧑‍🍳 Chapeiro acelera!</span>' : ''}
               </div>
               ${it.rKey ? `
               <div class="pt-2 border-t-2 border-[#2C221E]/15 flex items-center justify-between text-xs font-bold">
@@ -2545,9 +2580,12 @@
       const QUEUE_PATIENCE = 32; // paciência base de quem espera, em ticks
       let windowCooldown = 0; // ticks até a janela atender o próximo da fila
       // Ritmo da janela do balcão: intervalo entre um atendimento e o próximo.
-      function windowServiceInterval() {
-        if (hasUpgrade('sobrinho')) return 4; // Sobrinho no Caixa despacha rápido
-        return 10;
+      // A janela fica ocupada enquanto o pedido é finalizado, então item
+      // demorado segura a fila (metade do preparo trava o balcão; o resto
+      // é o tempo do Zé servir). O Sobrinho no Caixa despacha rápido.
+      function windowServiceInterval(item) {
+        const base = hasUpgrade('sobrinho') ? 4 : 10;
+        return base + Math.ceil(prepTime(item || 'beer') / 2);
       }
       // Paciência de quem espera: freguês fiel tem mais, exigente tem pouca.
       // Arquétipos podem ter paciência própria (arch.patience) e o pedreiro
@@ -2851,6 +2889,8 @@
             addThought('Show ao vivo no bar, que demais!', 'happy', c.arch);
           } else if (hasUpgrade('caixasom') && Math.random() < 0.25) {
             addThought('O som aqui tá bom demais, dá pra ficar a noite toda!', 'happy', c.arch);
+          } else if (prepTime(c.item) >= 8) {
+            addThought('Demorou, mas valeu a espera, tava bom demais!', 'happy', c.arch);
           } else if (c.item === 'combo') {
             addThought('Combo do torcedor! Cerveja e petisco, perfeito!', 'happy', c.arch);
           } else if (c.item.startsWith('juice_')) {
@@ -3116,7 +3156,7 @@
             if (next) {
               next.servedAtWindow = true;
               serveCustomer(next, false);
-              windowCooldown = windowServiceInterval();
+              windowCooldown = windowServiceInterval(next.item);
             }
           }
 
@@ -3435,7 +3475,9 @@
         getBarLevel: () => state.barLevel,
         getBarLevels: () => BAR_LEVELS,
         // Clientes vivos (card #34): inspeção do expediente em testes.
-        getActiveCustomers: () => activeCustomers.map(c => ({ name: c.arch.name, item: c.item, state: c.state, seat: c.seat, isExigent: c.isExigent, patience: patienceLimit(c), waitTicks: c.waitTicks, watchTicks: c.watchTicks, servedAtWindow: c.servedAtWindow })),
+        getActiveCustomers: () => activeCustomers.map(c => ({ name: c.arch.name, item: c.item, state: c.state, seat: c.seat, isExigent: c.isExigent, patience: patienceLimit(c), waitTicks: c.waitTicks, watchTicks: c.watchTicks, servedAtWindow: c.servedAtWindow, prep: prepTime(c.item) })),
+        getPrepTime: (item) => prepTime(item),
+        getFoodPrepTicks: () => foodPrepTicks(),
         getArchetypes: () => CUSTOMER_ARCHETYPES.map(a => a.name),
         getMenuProducts: () => Object.keys(MENU_PRODUCTS),
         getStockCatalog: () => STOCK_CATALOG.map(i => i.key),
