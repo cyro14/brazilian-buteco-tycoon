@@ -226,6 +226,15 @@
     #play-svg-slot .sun-orb { opacity: 0; }
     #play-svg-slot .sky-clouds { display: none; }
 
+    /* No expediente, só personagens e props das evoluções ficam por cima
+       do vídeo do dia: a fachada, os vizinhos, a calçada e os visuais de
+       nível do bar são escondidos só no palco (a prévia do hub e os cards
+       de Trocar de Bar continuam com a fachada completa). */
+    #play-svg-slot .bar-building,
+    #play-svg-slot .barlvl-1,
+    #play-svg-slot .barlvl-2,
+    #play-svg-slot .barlvl-3 { display: none; }
+
     input[type="range"] { accent-color: var(--bottle); cursor: pointer; }
 
     /* Internal clean scrollbars only for long sub-lists */
@@ -478,7 +487,7 @@
 
           <!-- Right: Live Mini Preview of Bar do Zé -->
           <div class="md:col-span-6 ink-box overflow-hidden relative bg-[#CFE7F5] min-h-[180px] flex flex-col">
-            <div id="hub-preview-slot" class="w-full h-full flex-1"></div>
+            <img id="hub-preview-img" class="absolute inset-0 w-full h-full object-cover" alt="Bar do Zé fechado" />
             <div id="hub-preview-caption" class="absolute bottom-2 left-2 bg-[#FFFBF0]/90 border-2 border-[#2C221E] rounded-lg px-2.5 py-0.5 text-xs font-bold">
               📍 Bar do Zé • Fase 1
             </div>
@@ -723,14 +732,17 @@
       <circle class="sun-orb" cx="690" cy="65" r="28" fill="#F6CF65" stroke="#2C221E" stroke-width="2.5" />
 
       <!-- Vizinhos -->
+      <g class="bar-building">
       <rect x="0" y="190" width="130" height="146" fill="#E6D2B5" stroke="#2C221E" stroke-width="2.5" />
       <polygon points="0,190 135,190 120,165 0,165" fill="#C9735B" stroke="#2C221E" stroke-width="2.5" />
       <rect x="670" y="195" width="130" height="141" fill="#DFC7A9" stroke="#2C221E" stroke-width="2.5" />
       <polygon points="665,195 800,195 800,170 680,170" fill="#C9735B" stroke="#2C221E" stroke-width="2.5" />
       <circle cx="88" cy="185" r="30" fill="#6F9A66" stroke="#2C221E" stroke-width="2.5" />
       <circle cx="715" cy="188" r="28" fill="#7DA872" stroke="#2C221E" stroke-width="2.5" />
+      </g>
 
       <!-- Sobrado Tijolinho -->
+      <g class="bar-building">
       <rect x="130" y="42" width="540" height="118" fill="#C96F53" stroke="#2C221E" stroke-width="3" />
       <g stroke="#9D4E37" stroke-width="1.5" opacity="0.5">
         <line x1="130" y1="68" x2="670" y2="68" /><line x1="130" y1="94" x2="670" y2="94" /><line x1="130" y1="120" x2="670" y2="120" />
@@ -744,23 +756,30 @@
       <rect x="330" y="96" width="22" height="24" rx="2" fill="#F5ECD7" stroke="#2C221E" stroke-width="1.8" />
       <rect x="366" y="99" width="20" height="26" rx="2" fill="#5B9BD5" stroke="#2C221E" stroke-width="1.8" />
       <rect x="405" y="100" width="22" height="22" rx="2" fill="#E5A93C" stroke="#2C221E" stroke-width="1.8" />
+      </g>
 
       <!-- Fachada Ocre -->
+      <g class="bar-building">
       <rect x="130" y="158" width="540" height="182" fill="#E5A93C" stroke="#2C221E" stroke-width="3" />
       <rect x="275" y="168" width="250" height="44" rx="8" fill="#FFFBF0" stroke="#2C221E" stroke-width="3" />
       <text class="facade-sign-text" x="400" y="198" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="25" fill="#B84A39" letter-spacing="1">BAR DO ZÉ</text>
+      </g>
 
       <!-- Porta / Balcão -->
+      <g class="bar-building">
       <rect x="295" y="224" width="210" height="116" fill="#5A4235" stroke="#2C221E" stroke-width="3" />
       <rect x="305" y="286" width="190" height="54" fill="#A06B43" stroke="#2C221E" stroke-width="2.5" />
       <rect x="300" y="280" width="200" height="10" rx="2" fill="#F5ECD7" stroke="#2C221E" stroke-width="2" />
-      <g transform="translate(384, 240)">
+      </g>
+      <g class="ze-visual" transform="translate(384, 240)">
         <rect x="4" y="22" width="24" height="22" rx="6" fill="#FFFBF0" stroke="#2C221E" stroke-width="2" />
         <circle cx="16" cy="12" r="11" fill="#F1C29B" stroke="#2C221E" stroke-width="2" />
         <path d="M 10 15 Q 16 12 22 15" fill="none" stroke="#2C221E" stroke-width="2.5" stroke-linecap="round" />
         <circle cx="12" cy="10" r="1.5" fill="#2C221E" /><circle cx="20" cy="10" r="1.5" fill="#2C221E" />
       </g>
+      <g class="bar-building">
       <rect class="metal-shutter" x="295" y="224" width="210" height="18" fill="#9DA3A6" stroke="#2C221E" stroke-width="2.5" />
+      </g>
 
       <!-- Melhorias Visuais -->
       <g class="upg-visual-freezer" opacity="0">
@@ -782,12 +801,12 @@
           <line x1="44" y1="9" x2="12" y2="25" stroke="#B84A39" stroke-width="2.5" stroke-linecap="round" />
         </g>
       </g>
-      <g transform="translate(216, 246)">
+      <g class="bar-building"><g transform="translate(216, 246)">
         <rect x="0" y="0" width="60" height="72" rx="5" fill="#354A3E" stroke="#2C221E" stroke-width="2.5" />
         <text x="30" y="22" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="13" fill="#F5ECD7">HOJE:</text>
         <text x="30" y="40" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="11" fill="#F3D186">Cerveja</text>
         <text x="30" y="55" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="11" fill="#F3D186">Coxinha</text>
-      </g>
+      </g></g>
       <g class="upg-visual-estufa" opacity="0">
         <rect x="582" y="274" width="58" height="38" rx="4" fill="#FFFBF0" fill-opacity="0.9" stroke="#2C221E" stroke-width="2.5" />
         <circle cx="598" cy="298" r="6" fill="#D98B3A" stroke="#2C221E" stroke-width="1.5" />
@@ -812,9 +831,11 @@
       </g>
 
       <!-- Calçada & Rua -->
+      <g class="bar-building">
       <rect x="0" y="336" width="800" height="72" fill="#E3DAC9" stroke="#2C221E" stroke-width="3" />
       <rect x="0" y="408" width="800" height="42" fill="#6E6A66" stroke="#2C221E" stroke-width="3" />
       <line x1="0" y1="429" x2="800" y2="429" stroke="#E5A93C" stroke-width="4" stroke-dasharray="36 24" />
+      </g>
 
       <!-- Mesas vermelhas -->
       <g transform="translate(155, 316)">
@@ -1382,7 +1403,7 @@
 
       // Mount reusable Bar do Zé SVGs safely
       const barTpl = document.getElementById('bar-svg-template');
-      ['hub-preview-slot', 'play-svg-slot'].forEach(slotId => {
+      ['play-svg-slot'].forEach(slotId => {
         const slot = document.getElementById(slotId);
         if (slot && barTpl) {
           slot.innerHTML = '';
@@ -1482,6 +1503,8 @@
           if (!url) return;
           const im = document.querySelector('#title-bg-slot img');
           if (im && !im.getAttribute('src')) im.src = url;
+          const hubIm = document.getElementById('hub-preview-img');
+          if (hubIm && !hubIm.getAttribute('src')) hubIm.src = url;
         }).catch(() => {});
       }
 
