@@ -1708,7 +1708,7 @@
         document.querySelectorAll('.barlvl-2').forEach(el => el.setAttribute('opacity', (state.barLevel || 0) >= 2 ? '1' : '0'));
         document.querySelectorAll('.barlvl-3').forEach(el => el.setAttribute('opacity', (state.barLevel || 0) >= 3 ? '1' : '0'));
         document.querySelectorAll('.upg-visual-estufa').forEach(el => el.setAttribute('opacity', hasUpgrade('coxinha') ? '1' : '0'));
-        document.querySelectorAll('.upg-visual-mesas').forEach(el => el.setAttribute('opacity', hasUpgrade('mesas') ? '1' : '0'));
+        document.querySelectorAll('.upg-visual-mesas').forEach(el => el.setAttribute('opacity', hasUpgrade('mesas_plastico') ? '1' : '0'));
         document.querySelectorAll('.upg-visual-lights').forEach(el => el.setAttribute('opacity', state.activeMarketing.includes('som') || hasUpgrade('mesas') ? '1' : '0'));
         document.querySelectorAll('.metal-shutter').forEach(el => el.setAttribute('height', isRunning ? '16' : '84'));
 
