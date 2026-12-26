@@ -531,7 +531,6 @@
       <div id="sub-cardapio" class="subscreen gap-3">
         <div class="flex items-center justify-between border-b-2 border-[#2C221E]/20 pb-2 shrink-0">
           <h2 class="text-lg sm:text-xl font-bold">📝 Cardápio &amp; Receitas</h2>
-          <span class="text-[11px] font-bold opacity-70 text-right">⏱ Cada item tem seu tempo de preparo — prato demorado segura o atendimento e a fila; o Chapeiro acelera as comidas.</span>
           <button data-sub="home" class="hub-nav-btn ink-btn bg-[#E8DAC0] px-3 py-1 text-xs font-bold">← Voltar</button>
         </div>
         <div id="cardapio-list" class="flex-1 scroll-y grid grid-cols-1 md:grid-cols-3 gap-3 pr-1"></div>
@@ -1239,12 +1238,12 @@
         { id: 'mesas', branch: 'moveis', icon: '✨', name: 'Luzinhas & Madeira', desc: '+30% movimento, +satisfação e visual noturno lindo no bar.', cost: 360, requires: ['toldo'], x: 525, y: 348 },
 
         // 4. Ramo Equipe & Automação (mesclado com Funcionários — GDD §4)
-        { id: 'sobrinho', branch: 'equipe', icon: '👦', name: 'Sobrinho no Caixa', desc: 'Agiliza o atendimento no balcão em 30%. Salário: R$ 8/dia.', cost: 150, requires: [], x: 745, y: 42 },
-        { id: 'chapeiro', branch: 'equipe', icon: '🧑‍🍳', name: 'Chapeiro', desc: '+25% de lucro e velocidade nas porções e salgados. Salário: R$ 12/dia.', cost: 230, requires: ['sobrinho'], x: 745, y: 142 },
-        { id: 'garcom', branch: 'equipe', icon: '🤵', name: 'Garçom Mestre', desc: 'Atende clientes impacientes automaticamente, reduz fila. Salário: R$ 17/dia.', cost: 340, requires: ['chapeiro'], x: 745, y: 242 },
-        { id: 'autocompra', branch: 'equipe', icon: '🧑‍💼', name: 'Gerente de Compras', desc: 'O Gerente de Compras repõe gelo e cerveja automaticamente todo início de dia. Salário: R$ 23/dia.', cost: 450, requires: ['garcom'], x: 745, y: 342 },
-        { id: 'garcom_novo', branch: 'equipe', icon: '🍽️', name: 'Garçom', desc: 'Funcionário contratado: agiliza o atendimento no balcão (fila anda mais rápido). O Garçom Mestre continua sendo a evolução máxima do atendimento. Salário: R$ 9/dia.', cost: 180, requires: [], x: 745, y: 442 },
-        { id: 'faxineiro', branch: 'equipe', icon: '🧹', name: 'Faxineiro', desc: 'Mantém o bar limpinho: +satisfação a cada atendimento e menos reclamação quando um cliente é perdido. Salário: R$ 8/dia.', cost: 150, requires: ['garcom_novo'], x: 745, y: 542 },
+        { id: 'sobrinho', branch: 'equipe', icon: '👦', name: 'Sobrinho no Caixa', desc: 'Agiliza o atendimento no balcão em 30%.', cost: 150, requires: [], x: 745, y: 42 },
+        { id: 'chapeiro', branch: 'equipe', icon: '🧑‍🍳', name: 'Chapeiro', desc: '+25% de lucro e velocidade nas porções e salgados.', cost: 230, requires: ['sobrinho'], x: 745, y: 142 },
+        { id: 'garcom', branch: 'equipe', icon: '🤵', name: 'Garçom Mestre', desc: 'Atende clientes impacientes automaticamente, reduz fila.', cost: 340, requires: ['chapeiro'], x: 745, y: 242 },
+        { id: 'autocompra', branch: 'equipe', icon: '🧑‍💼', name: 'Gerente de Compras', desc: 'O Gerente de Compras repõe gelo e cerveja automaticamente todo início de dia.', cost: 450, requires: ['garcom'], x: 745, y: 342 },
+        { id: 'garcom_novo', branch: 'equipe', icon: '🍽️', name: 'Garçom', desc: 'Funcionário contratado: agiliza o atendimento no balcão (fila anda mais rápido). O Garçom Mestre continua sendo a evolução máxima do atendimento.', cost: 180, requires: [], x: 745, y: 442 },
+        { id: 'faxineiro', branch: 'equipe', icon: '🧹', name: 'Faxineiro', desc: 'Mantém o bar limpinho: +satisfação a cada atendimento e menos reclamação quando um cliente é perdido.', cost: 150, requires: ['garcom_novo'], x: 745, y: 542 },
         { id: 'fiado', branch: 'equipe', icon: '📒', name: 'Fiado do Zé', desc: 'Destrava o Fiado do Zé: freguês satisfeito consome agora e paga amanhã. +movimento e +satisfação (ligue na tela inicial).', cost: 260, requires: ['garcom'], x: 745, y: 642 },
         { id: 'fregues', branch: 'equipe', icon: '⭐', name: 'Freguês Fiel', desc: 'Freguês satisfeito vira habitué e volta no dia seguinte com pedido maior e mais paciência. Requer Fiado do Zé.', cost: 240, requires: ['fiado'], x: 745, y: 742 },
 
@@ -1261,22 +1260,6 @@
         { id: 'planta', branch: 'decoracoes', icon: '🪴', name: 'Planta na Porta', desc: 'Vaso com plantinha na entrada: +satisfação e o bar fica mais aconchegante.', cost: 160, requires: ['quadro_time'], x: 1185, y: 142 },
         { id: 'neon', branch: 'decoracoes', icon: '💡', name: 'Letreiro Neon', desc: 'Letreiro neon ABERTO na fachada: +movimento e +satisfação. O bar brilha na rua!', cost: 300, requires: ['planta'], x: 1185, y: 242 }
       ];
-
-      // Salário diário dos funcionários (card #36, GDD §4): quem é gente
-      // trabalhando no bar recebe todo fim de dia, além do custo de contratação.
-      // Valor ≈ 5% do custo de contratação, arredondado — o suficiente para
-      // pesar no caixa sem inviabilizar o começo do jogo.
-      const SALARIES = {
-        sobrinho: 8,      // Sobrinho no Caixa
-        chapeiro: 12,     // Chapeiro
-        garcom: 17,       // Garçom Mestre
-        autocompra: 23,   // Gerente de Compras
-        garcom_novo: 9,   // Garçom
-        faxineiro: 8      // Faxineiro
-      };
-
-      function hiredStaff() { return Object.keys(SALARIES).filter(id => hasUpgrade(id)); }
-      function dailySalaries() { return hiredStaff().reduce((sum, id) => sum + SALARIES[id], 0); }
 
       const MARKETING = [
         { id: 'boca', name: 'Boca a Boca', desc: '+10% de movimento hoje (grátis).', cost: 0, traffic: 0.1, pop: 0 },
@@ -1492,6 +1475,12 @@
       let cart = {};
       let isRunning = false;
       let simSpeed = 1;
+      // Ritmo do expediente (card #40 — Diminuir velocidade do expediente):
+      // era 80ms por tick e o dia em 1x durava só 24s, rápido demais para
+      // acompanhar. Com 160ms o dia em 1x dura ~48s (2x: ~24s, 4x: ~12s);
+      // tudo que é movido por tick (andar dos clientes, paciência, fila,
+      // relógio) fica mais lento junto, sem mudar a economia do dia.
+      const TICK_MS = 160;
       let simTimer = null;
       let simMinute = 0;
       let spawnCooldown = 0;
@@ -1513,39 +1502,9 @@
         if (item.startsWith('coffee_')) return '☕';
         return item === 'beer' ? '🍺' : item === 'drink' ? '🍋' : item === 'combo' ? '🍺+🥟' : '🥟';
       }
-      // Tempos de preparo (card #18 — Drinks e comidas com tempos
-      // diferentes de preparo): cada item leva um tempo próprio para ficar
-      // pronto, em passos de simulação. Bebida gelada e refri são só tirar
-      // do freezer; suco é feito na hora; caipirinha precisa macerar o
-      // limão; a comida depende do prato da vez (coxinha quentinha da
-      // estufa, calabresa fritada, picanha grelhada na chapa); o combo é
-      // cerveja + petisco, então soma os dois. O Chapeiro acelera o
-      // preparo das comidas (e do combo) em 40%.
-      function foodPrepTicks() {
-        let p = hasUpgrade('picanha') ? 10 : (hasUpgrade('calabresa') ? 7 : 4);
-        if (hasUpgrade('chapeiro')) p = Math.max(2, Math.round(p * 0.6));
-        return p;
-      }
-      function prepTime(item) {
-        if (item === 'beer') return 2;
-        if (item === 'drink') return 6;
-        if (item === 'food') return foodPrepTicks();
-        if (item === 'combo') return 2 + foodPrepTicks();
-        if (item.startsWith('soda_')) return 2;
-        if (item.startsWith('coffee_')) return 3;
-        if (item.startsWith('juice_')) return 4;
-        return 3;
-      }
-      function prepLabel(ticks) {
-        if (ticks <= 2) return 'Rapidinho';
-        if (ticks <= 4) return 'Rápido';
-        if (ticks <= 7) return 'Médio';
-        return 'Demorado';
-      }
       // Tempo até o atendimento automático (em passos de simulação).
       function serveThreshold(c) {
         let t = hasUpgrade('garcom') ? 8 : (hasUpgrade('garcom_novo') ? 12 : (hasUpgrade('sobrinho') ? 14 : 22));
-        t += prepTime(c.item); // o pedido só sai quando o preparo termina
         if (c.isRegular) t = Math.max(4, Math.ceil(t / 2));
         if (c.isExigent) t = Math.max(4, Math.ceil(t * 0.55));
         return t;
@@ -1642,12 +1601,15 @@
       }
 
       // Vídeo do dia passando (expediente): toca sem som, em tempo real com o
-      // relógio do jogo em 1x (turno de 24s) e acompanha a velocidade (2x/4x).
+      // relógio do jogo e acompanha a velocidade (2x/4x). O vídeo tem ~24s e
+      // o dia em 1x dura ~48s (card #40), então ele roda à metade da
+      // velocidade do jogo para terminar junto com o expediente.
+      function dayVideoRate() { return simSpeed * 80 / TICK_MS; }
       function startDayVideo() {
         const v = document.getElementById('day-video');
         if (!v) return;
         if (!v.getAttribute('src') && dayVideoURL) v.src = dayVideoURL;
-        v.playbackRate = simSpeed;
+        v.playbackRate = dayVideoRate();
         const start = () => {
           try { v.currentTime = 0; } catch (e) {}
           const pr = v.play();
@@ -1979,10 +1941,6 @@
                 <span class="opacity-70">Custo: R$ ${fmt(it.cost)}</span>
                 <span class="${margin >= 0 ? 'text-[#3E7A4E]' : 'text-[#B84A39]'}">Margem: R$ ${fmt(margin)}</span>
               </div>
-              <div class="flex justify-between text-xs font-bold">
-                <span title="Tempo de preparo do pedido: item demorado segura o atendimento e a fila no expediente.">⏱ Preparo: ${prepLabel(prepTime(it.key))}</span>
-                ${it.key === 'food' && hasUpgrade('chapeiro') ? '<span class="text-[#3E7A4E]">🧑‍🍳 Chapeiro acelera!</span>' : ''}
-              </div>
               ${it.rKey ? `
               <div class="pt-2 border-t-2 border-[#2C221E]/15 flex items-center justify-between text-xs font-bold">
                 <span>${it.label}</span>
@@ -2122,10 +2080,7 @@
 
         const act = document.getElementById('insp-action');
         if (owned) {
-          const salaryLine = SALARIES[u.id]
-            ? `<div class="text-center text-xs font-bold text-[#2C221E] mt-1">💰 Salário: R$ ${SALARIES[u.id]}/dia — pago todo fim de dia.</div>`
-            : '';
-          act.innerHTML = `<div class="bg-[#3E7A4E]/15 border-2 border-[#3E7A4E] text-[#2B5937] rounded-xl py-2 text-center text-sm font-bold">✅ Já faz parte do seu Bar!</div>${salaryLine}`;
+          act.innerHTML = `<div class="bg-[#3E7A4E]/15 border-2 border-[#3E7A4E] text-[#2B5937] rounded-xl py-2 text-center text-sm font-bold">✅ Já faz parte do seu Bar!</div>`;
         } else if (!unlocked) {
           act.innerHTML = `<button class="ink-btn w-full bg-[#DFD6C7] py-2 text-xs font-bold" disabled>🔒 Desbloqueie o nó anterior</button>`;
         } else {
@@ -2514,12 +2469,9 @@
       const QUEUE_PATIENCE = 32; // paciência base de quem espera, em ticks
       let windowCooldown = 0; // ticks até a janela atender o próximo da fila
       // Ritmo da janela do balcão: intervalo entre um atendimento e o próximo.
-      // A janela fica ocupada enquanto o pedido é finalizado, então item
-      // demorado segura a fila (metade do preparo trava o balcão; o resto
-      // é o tempo do Zé servir). O Sobrinho no Caixa despacha rápido.
-      function windowServiceInterval(item) {
-        const base = hasUpgrade('sobrinho') ? 4 : 10;
-        return base + Math.ceil(prepTime(item || 'beer') / 2);
+      function windowServiceInterval() {
+        if (hasUpgrade('sobrinho')) return 4; // Sobrinho no Caixa despacha rápido
+        return 10;
       }
       // Paciência de quem espera: freguês fiel tem mais, exigente tem pouca.
       // Arquétipos podem ter paciência própria (arch.patience) e o pedreiro
@@ -2823,8 +2775,6 @@
             addThought('Show ao vivo no bar, que demais!', 'happy', c.arch);
           } else if (hasUpgrade('caixasom') && Math.random() < 0.25) {
             addThought('O som aqui tá bom demais, dá pra ficar a noite toda!', 'happy', c.arch);
-          } else if (prepTime(c.item) >= 8) {
-            addThought('Demorou, mas valeu a espera, tava bom demais!', 'happy', c.arch);
           } else if (c.item === 'combo') {
             addThought('Combo do torcedor! Cerveja e petisco, perfeito!', 'happy', c.arch);
           } else if (c.item.startsWith('juice_')) {
@@ -3090,7 +3040,7 @@
             if (next) {
               next.servedAtWindow = true;
               serveCustomer(next, false);
-              windowCooldown = windowServiceInterval(next.item);
+              windowCooldown = windowServiceInterval();
             }
           }
 
@@ -3157,7 +3107,7 @@
         showScreen('play');
         updateHUD();
         startDayVideo();
-        simTimer = setInterval(tickSimulation, 80);
+        simTimer = setInterval(tickSimulation, TICK_MS);
       }
 
       function renderResultsScreen(res) {
@@ -3175,7 +3125,6 @@
           ${res.fiadoCalote ? `<div class="flex justify-between"><span>Calote no fiado</span><span class="text-[#B84A39] font-bold">-R$ ${fmt(res.fiadoCalote)}</span></div>` : ''}
           ${res.fiadoToday ? `<div class="flex justify-between"><span>Fiado a receber (paga amanhã)</span><span>R$ ${fmt(res.fiadoToday)}</span></div>` : ''}
           <div class="flex justify-between"><span>Aluguel / Luz / Água</span><span class="text-[#B84A39]">-R$ ${fmt(res.expenses)}</span></div>
-          ${res.salaries ? `<div class="flex justify-between"><span>💰 Salários da equipe (${res.salaryCount} ${res.salaryCount === 1 ? 'funcionário' : 'funcionários'})</span><span class="text-[#B84A39]">-R$ ${fmt(res.salaries)}</span></div>` : ''}
           <div class="flex justify-between"><span>Gelo derretido no dia</span><span>${res.iceMelted} porções</span></div>
           <div class="flex justify-between"><span>Clientes perdidos</span><span class="${res.missed > 0 ? 'text-[#B84A39] font-bold' : ''}">${res.missed}</span></div>
           ${res.queueLost ? `<div class="flex justify-between"><span>😤 Desistiram na fila</span><span class="text-[#B84A39] font-bold">${res.queueLost}</span></div>` : ''}
@@ -3235,13 +3184,6 @@
         const expenses = 12 + state.upgrades.length * 2;
         state.cash = Math.max(0, state.cash - expenses);
 
-        // Salário diário dos funcionários (card #36): cada funcionário
-        // contratado recebe no fim do dia. Sem caixa, o salário fica
-        // pendente no zero — ninguém é demitido por falta de dinheiro.
-        const salaries = dailySalaries();
-        const salaryCount = hiredStaff().length;
-        state.cash = Math.max(0, state.cash - salaries);
-
         let autoBoughtText = '';
         if (hasUpgrade('autocompra') && state.cash >= 40) {
           if (state.stock.beer < 10) { state.stock.beer += 6; state.cash -= 21; autoBoughtText += '+6 cervejas '; }
@@ -3264,8 +3206,6 @@
           fiadoCalote,
           fiadoToday,
           expenses,
-          salaries,
-          salaryCount,
           iceMelted,
           sales: dayStats.sales,
           missed: dayStats.missed,
@@ -3274,7 +3214,7 @@
           windowOrders: dayStats.windowOrders || 0,
           exigentServed: dayStats.exigentServed || 0,
           exigentLost: dayStats.exigentLost || 0,
-          profit: dayStats.revenue + (dayStats.extraRevenue || 0) + (dayStats.albumRevenue || 0) + fiadoPaid - expenses - salaries,
+          profit: dayStats.revenue + (dayStats.extraRevenue || 0) + (dayStats.albumRevenue || 0) + fiadoPaid - expenses,
           repGained,
           autoBoughtText
         };
@@ -3386,7 +3326,7 @@
         btn.addEventListener('click', () => {
           simSpeed = Number(btn.dataset.speed);
           const dv = document.getElementById('day-video');
-          if (dv) dv.playbackRate = simSpeed;
+          if (dv) dv.playbackRate = dayVideoRate();
           document.querySelectorAll('.speed-btn').forEach(b => {
             const active = b === btn;
             b.classList.toggle('bg-[#E5A93C]', active);
@@ -3409,9 +3349,7 @@
         getBarLevel: () => state.barLevel,
         getBarLevels: () => BAR_LEVELS,
         // Clientes vivos (card #34): inspeção do expediente em testes.
-        getActiveCustomers: () => activeCustomers.map(c => ({ name: c.arch.name, item: c.item, state: c.state, seat: c.seat, isExigent: c.isExigent, patience: patienceLimit(c), waitTicks: c.waitTicks, watchTicks: c.watchTicks, servedAtWindow: c.servedAtWindow, prep: prepTime(c.item) })),
-        getPrepTime: (item) => prepTime(item),
-        getFoodPrepTicks: () => foodPrepTicks(),
+        getActiveCustomers: () => activeCustomers.map(c => ({ name: c.arch.name, item: c.item, state: c.state, seat: c.seat, isExigent: c.isExigent, patience: patienceLimit(c), waitTicks: c.waitTicks, watchTicks: c.watchTicks, servedAtWindow: c.servedAtWindow })),
         getArchetypes: () => CUSTOMER_ARCHETYPES.map(a => a.name),
         getMenuProducts: () => Object.keys(MENU_PRODUCTS),
         getStockCatalog: () => STOCK_CATALOG.map(i => i.key),
@@ -3423,9 +3361,6 @@
         spawnCustomer: () => spawnCustomer(),
         startDay: () => startDay(),
         endDay: () => endDay(),
-        getDailySalaries: () => dailySalaries(),
-        getSalaries: () => ({ ...SALARIES }),
-        getHiredStaff: () => hiredStaff(),
         isRunning: () => isRunning,
         getSimMinute: () => simMinute,
         isInfiniteMoney: () => infiniteMoney,
