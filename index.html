@@ -1238,12 +1238,12 @@
         { id: 'mesas', branch: 'moveis', icon: '✨', name: 'Luzinhas & Madeira', desc: '+30% movimento, +satisfação e visual noturno lindo no bar.', cost: 360, requires: ['toldo'], x: 525, y: 348 },
 
         // 4. Ramo Equipe & Automação (mesclado com Funcionários — GDD §4)
-        { id: 'sobrinho', branch: 'equipe', icon: '👦', name: 'Sobrinho no Caixa', desc: 'Agiliza o atendimento no balcão em 30%.', cost: 150, requires: [], x: 745, y: 42 },
-        { id: 'chapeiro', branch: 'equipe', icon: '🧑‍🍳', name: 'Chapeiro', desc: '+25% de lucro e velocidade nas porções e salgados.', cost: 230, requires: ['sobrinho'], x: 745, y: 142 },
-        { id: 'garcom', branch: 'equipe', icon: '🤵', name: 'Garçom Mestre', desc: 'Atende clientes impacientes automaticamente, reduz fila.', cost: 340, requires: ['chapeiro'], x: 745, y: 242 },
-        { id: 'autocompra', branch: 'equipe', icon: '🧑‍💼', name: 'Gerente de Compras', desc: 'O Gerente de Compras repõe gelo e cerveja automaticamente todo início de dia.', cost: 450, requires: ['garcom'], x: 745, y: 342 },
-        { id: 'garcom_novo', branch: 'equipe', icon: '🍽️', name: 'Garçom', desc: 'Funcionário contratado: agiliza o atendimento no balcão (fila anda mais rápido). O Garçom Mestre continua sendo a evolução máxima do atendimento.', cost: 180, requires: [], x: 745, y: 442 },
-        { id: 'faxineiro', branch: 'equipe', icon: '🧹', name: 'Faxineiro', desc: 'Mantém o bar limpinho: +satisfação a cada atendimento e menos reclamação quando um cliente é perdido.', cost: 150, requires: ['garcom_novo'], x: 745, y: 542 },
+        { id: 'sobrinho', branch: 'equipe', icon: '👦', name: 'Sobrinho no Caixa', desc: 'Agiliza o atendimento no balcão em 30%. Salário: R$ 8/dia.', cost: 150, requires: [], x: 745, y: 42 },
+        { id: 'chapeiro', branch: 'equipe', icon: '🧑‍🍳', name: 'Chapeiro', desc: '+25% de lucro e velocidade nas porções e salgados. Salário: R$ 12/dia.', cost: 230, requires: ['sobrinho'], x: 745, y: 142 },
+        { id: 'garcom', branch: 'equipe', icon: '🤵', name: 'Garçom Mestre', desc: 'Atende clientes impacientes automaticamente, reduz fila. Salário: R$ 17/dia.', cost: 340, requires: ['chapeiro'], x: 745, y: 242 },
+        { id: 'autocompra', branch: 'equipe', icon: '🧑‍💼', name: 'Gerente de Compras', desc: 'O Gerente de Compras repõe gelo e cerveja automaticamente todo início de dia. Salário: R$ 23/dia.', cost: 450, requires: ['garcom'], x: 745, y: 342 },
+        { id: 'garcom_novo', branch: 'equipe', icon: '🍽️', name: 'Garçom', desc: 'Funcionário contratado: agiliza o atendimento no balcão (fila anda mais rápido). O Garçom Mestre continua sendo a evolução máxima do atendimento. Salário: R$ 9/dia.', cost: 180, requires: [], x: 745, y: 442 },
+        { id: 'faxineiro', branch: 'equipe', icon: '🧹', name: 'Faxineiro', desc: 'Mantém o bar limpinho: +satisfação a cada atendimento e menos reclamação quando um cliente é perdido. Salário: R$ 8/dia.', cost: 150, requires: ['garcom_novo'], x: 745, y: 542 },
         { id: 'fiado', branch: 'equipe', icon: '📒', name: 'Fiado do Zé', desc: 'Destrava o Fiado do Zé: freguês satisfeito consome agora e paga amanhã. +movimento e +satisfação (ligue na tela inicial).', cost: 260, requires: ['garcom'], x: 745, y: 642 },
         { id: 'fregues', branch: 'equipe', icon: '⭐', name: 'Freguês Fiel', desc: 'Freguês satisfeito vira habitué e volta no dia seguinte com pedido maior e mais paciência. Requer Fiado do Zé.', cost: 240, requires: ['fiado'], x: 745, y: 742 },
 
@@ -1260,6 +1260,22 @@
         { id: 'planta', branch: 'decoracoes', icon: '🪴', name: 'Planta na Porta', desc: 'Vaso com plantinha na entrada: +satisfação e o bar fica mais aconchegante.', cost: 160, requires: ['quadro_time'], x: 1185, y: 142 },
         { id: 'neon', branch: 'decoracoes', icon: '💡', name: 'Letreiro Neon', desc: 'Letreiro neon ABERTO na fachada: +movimento e +satisfação. O bar brilha na rua!', cost: 300, requires: ['planta'], x: 1185, y: 242 }
       ];
+
+      // Salário diário dos funcionários (card #36, GDD §4): quem é gente
+      // trabalhando no bar recebe todo fim de dia, além do custo de contratação.
+      // Valor ≈ 5% do custo de contratação, arredondado — o suficiente para
+      // pesar no caixa sem inviabilizar o começo do jogo.
+      const SALARIES = {
+        sobrinho: 8,      // Sobrinho no Caixa
+        chapeiro: 12,     // Chapeiro
+        garcom: 17,       // Garçom Mestre
+        autocompra: 23,   // Gerente de Compras
+        garcom_novo: 9,   // Garçom
+        faxineiro: 8      // Faxineiro
+      };
+
+      function hiredStaff() { return Object.keys(SALARIES).filter(id => hasUpgrade(id)); }
+      function dailySalaries() { return hiredStaff().reduce((sum, id) => sum + SALARIES[id], 0); }
 
       const MARKETING = [
         { id: 'boca', name: 'Boca a Boca', desc: '+10% de movimento hoje (grátis).', cost: 0, traffic: 0.1, pop: 0 },
@@ -2080,7 +2096,10 @@
 
         const act = document.getElementById('insp-action');
         if (owned) {
-          act.innerHTML = `<div class="bg-[#3E7A4E]/15 border-2 border-[#3E7A4E] text-[#2B5937] rounded-xl py-2 text-center text-sm font-bold">✅ Já faz parte do seu Bar!</div>`;
+          const salaryLine = SALARIES[u.id]
+            ? `<div class="text-center text-xs font-bold text-[#2C221E] mt-1">💰 Salário: R$ ${SALARIES[u.id]}/dia — pago todo fim de dia.</div>`
+            : '';
+          act.innerHTML = `<div class="bg-[#3E7A4E]/15 border-2 border-[#3E7A4E] text-[#2B5937] rounded-xl py-2 text-center text-sm font-bold">✅ Já faz parte do seu Bar!</div>${salaryLine}`;
         } else if (!unlocked) {
           act.innerHTML = `<button class="ink-btn w-full bg-[#DFD6C7] py-2 text-xs font-bold" disabled>🔒 Desbloqueie o nó anterior</button>`;
         } else {
@@ -3125,6 +3144,7 @@
           ${res.fiadoCalote ? `<div class="flex justify-between"><span>Calote no fiado</span><span class="text-[#B84A39] font-bold">-R$ ${fmt(res.fiadoCalote)}</span></div>` : ''}
           ${res.fiadoToday ? `<div class="flex justify-between"><span>Fiado a receber (paga amanhã)</span><span>R$ ${fmt(res.fiadoToday)}</span></div>` : ''}
           <div class="flex justify-between"><span>Aluguel / Luz / Água</span><span class="text-[#B84A39]">-R$ ${fmt(res.expenses)}</span></div>
+          ${res.salaries ? `<div class="flex justify-between"><span>💰 Salários da equipe (${res.salaryCount} ${res.salaryCount === 1 ? 'funcionário' : 'funcionários'})</span><span class="text-[#B84A39]">-R$ ${fmt(res.salaries)}</span></div>` : ''}
           <div class="flex justify-between"><span>Gelo derretido no dia</span><span>${res.iceMelted} porções</span></div>
           <div class="flex justify-between"><span>Clientes perdidos</span><span class="${res.missed > 0 ? 'text-[#B84A39] font-bold' : ''}">${res.missed}</span></div>
           ${res.queueLost ? `<div class="flex justify-between"><span>😤 Desistiram na fila</span><span class="text-[#B84A39] font-bold">${res.queueLost}</span></div>` : ''}
@@ -3184,6 +3204,13 @@
         const expenses = 12 + state.upgrades.length * 2;
         state.cash = Math.max(0, state.cash - expenses);
 
+        // Salário diário dos funcionários (card #36): cada funcionário
+        // contratado recebe no fim do dia. Sem caixa, o salário fica
+        // pendente no zero — ninguém é demitido por falta de dinheiro.
+        const salaries = dailySalaries();
+        const salaryCount = hiredStaff().length;
+        state.cash = Math.max(0, state.cash - salaries);
+
         let autoBoughtText = '';
         if (hasUpgrade('autocompra') && state.cash >= 40) {
           if (state.stock.beer < 10) { state.stock.beer += 6; state.cash -= 21; autoBoughtText += '+6 cervejas '; }
@@ -3206,6 +3233,8 @@
           fiadoCalote,
           fiadoToday,
           expenses,
+          salaries,
+          salaryCount,
           iceMelted,
           sales: dayStats.sales,
           missed: dayStats.missed,
@@ -3214,7 +3243,7 @@
           windowOrders: dayStats.windowOrders || 0,
           exigentServed: dayStats.exigentServed || 0,
           exigentLost: dayStats.exigentLost || 0,
-          profit: dayStats.revenue + (dayStats.extraRevenue || 0) + (dayStats.albumRevenue || 0) + fiadoPaid - expenses,
+          profit: dayStats.revenue + (dayStats.extraRevenue || 0) + (dayStats.albumRevenue || 0) + fiadoPaid - expenses - salaries,
           repGained,
           autoBoughtText
         };
@@ -3361,6 +3390,9 @@
         spawnCustomer: () => spawnCustomer(),
         startDay: () => startDay(),
         endDay: () => endDay(),
+        getDailySalaries: () => dailySalaries(),
+        getSalaries: () => ({ ...SALARIES }),
+        getHiredStaff: () => hiredStaff(),
         isRunning: () => isRunning,
         getSimMinute: () => simMinute,
         isInfiniteMoney: () => infiniteMoney,

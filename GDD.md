@@ -82,16 +82,18 @@ Todos os upgrades geram impacto econômico e, nos móveis/estrutura, **impacto v
 ### Ramo 4 — 🧑‍🍳 Equipe & Automação
 Equipe e Funcionários são o mesmo ramo: o antigo Ramo 6 — Funcionários foi mesclado aqui. O Garçom (contratação simples) convive com o Garçom Mestre (evolução máxima do atendimento).
 
-| Nó | Pré-requisito | Custo | Efeito |
-| :--- | :--- | :---: | :--- |
-| **Sobrinho no Caixa** | — | R$ 150 | Agiliza o atendimento no balcão em 30%. |
-| **Chapeiro** | Sobrinho | R$ 230 | +25% de lucro e velocidade nas porções. |
-| **Garçom Mestre** | Chapeiro | R$ 340 | Reduz drasticamente o tempo de espera na fila. |
-| **Gerente de Compras** | Garçom Mestre | R$ 450 | Repõe cerveja e gelo automaticamente todo início de dia. (Antes chamado de Compra Automática — só o nome mudou.) |
-| **Garçom** | — | R$ 180 | Funcionário contratado: agiliza o atendimento no balcão (fila anda mais rápido). |
-| **Faxineiro** | Garçom | R$ 150 | +Satisfação a cada atendimento e menos reclamação quando um cliente é perdido. |
-| **Fiado do Zé** | Garçom Mestre | R$ 260 | Destrava o Fiado do Zé (liga/desliga na tela inicial): freguês satisfeito consome agora e paga amanhã. +Movimento e +satisfação enquanto ligado. O valor aparece como "a receber" no Caderninho e é pago no dia seguinte (chance maior na Sexta-feira de pagamento; calote se a reputação estiver baixa). |
-| **Freguês Fiel** | Fiado do Zé | R$ 240 | Freguês satisfeito vira habitué (estrela sobre a cabeça) e volta no dia seguinte com pedido maior (+R$ 2,00), mais paciência e tolerância a preço maior. Se for mal atendido ou faltar estoque, some por 3 dias. |
+| Nó | Pré-requisito | Custo | Salário/dia | Efeito |
+| :--- | :--- | :---: | :---: | :--- |
+| **Sobrinho no Caixa** | — | R$ 150 | R$ 8 | Agiliza o atendimento no balcão em 30%. |
+| **Chapeiro** | Sobrinho | R$ 230 | R$ 12 | +25% de lucro e velocidade nas porções. |
+| **Garçom Mestre** | Chapeiro | R$ 340 | R$ 17 | Reduz drasticamente o tempo de espera na fila. |
+| **Gerente de Compras** | Garçom Mestre | R$ 450 | R$ 23 | Repõe cerveja e gelo automaticamente todo início de dia. (Antes chamado de Compra Automática — só o nome mudou.) |
+| **Garçom** | — | R$ 180 | R$ 9 | Funcionário contratado: agiliza o atendimento no balcão (fila anda mais rápido). |
+| **Faxineiro** | Garçom | R$ 150 | R$ 8 | +Satisfação a cada atendimento e menos reclamação quando um cliente é perdido. |
+| **Fiado do Zé** | Garçom Mestre | R$ 260 | — | Destrava o Fiado do Zé (liga/desliga na tela inicial): freguês satisfeito consome agora e paga amanhã. +Movimento e +satisfação enquanto ligado. O valor aparece como "a receber" no Caderninho e é pago no dia seguinte (chance maior na Sexta-feira de pagamento; calote se a reputação estiver baixa). |
+| **Freguês Fiel** | Fiado do Zé | R$ 240 | — | Freguês satisfeito vira habitué (estrela sobre a cabeça) e volta no dia seguinte com pedido maior (+R$ 2,00), mais paciência e tolerância a preço maior. Se for mal atendido ou faltar estoque, some por 3 dias. |
+
+> **Salário diário (card #36):** todo funcionário contratado — Sobrinho, Chapeiro, Garçom Mestre, Gerente de Compras, Garçom e Faxineiro — recebe o salário acima no fim de cada dia de expediente, descontado do caixa junto com Aluguel / Luz / Água e mostrado no Caderninho como "Salários da equipe". O valor (≈ 5% do custo de contratação) aparece na descrição do nó antes da compra e no inspetor depois dela. Sem caixa, o salário fica no zero — ninguém é demitido por falta de dinheiro. Fiado do Zé e Freguês Fiel não são funcionários e não têm salário.
 
 ### Ramo 5 — 🎱 Entretenimento
 | Nó | Pré-requisito | Custo | Efeito |
@@ -178,6 +180,7 @@ O antigo Ramo 6 — Funcionários foi **mesclado no Ramo 4 — Equipe & Automaç
 * **Vender álbum de figurinhas** — **implementado** em 2026-12-25 (card #3): álbum vendido no balcão e reforço da Banca de Troca nos jogos do Brasil (ver §4, Ramo 5).
 * **Pessoas muito grandes** — **implementado** em 2026-12-25 (card #7): os clientes que andam medem agora uma fração da largura do palco (`5,5cqw` ≈ 44 unidades da cena de 800, a mesma altura dos funcionários) em vez de tamanho fixo em px — antes, em telas menores, eles ficavam gigantes perto da equipe — e os 5 funcionários (Sobrinho, Chapeiro, Garçom, Garçom Mestre e Faxineiro) ganharam o mesmo balanço suave de idle dos clientes, com atrasos diferentes.
 * **Filas** — **implementado** em 2026-12-25 (card #35): sem garçom, todos os clientes pedem na janela do balcão, que atende um por vez, na ordem de chegada — quando o movimento passa o ritmo da janela, forma fila (contador de fila no HUD). Quem espera tem paciência (32 ticks contados desde a chegada; freguês fiel aguenta 50% a mais, exigente só 55%; assistir à TV na mesa pausa a paciência): na metade dela fica irritado (😠, depois 😤, barra de paciência verde→âmbar→vermelha e reclamação nas Opiniões) e, se a paciência acabar antes de ser atendido, desiste da fila (cliente perdido, −2 de satisfação, linha "😤 Desistiram na fila" no Caderninho). O Sobrinho no Caixa despacha a janela rápido (4 ticks entre atendimentos, 10 sem ele) e tocar no cliente impaciente atende na hora (+bônus).
+* **Salário diário dos funcionários** — **implementado** em 2026-12-25 (card #36): Sobrinho R$ 8, Chapeiro R$ 12, Garçom Mestre R$ 17, Gerente de Compras R$ 23, Garçom R$ 9 e Faxineiro R$ 8 por dia de expediente, descontados do caixa no fim do dia e mostrados no Caderninho como "Salários da equipe" (e no lucro líquido); o valor aparece na descrição do nó antes da compra e no inspetor depois dela (ver §4, Ramo 4).
 * **Compra Automática Completa** (repor Limão & Cachaça e Petiscos também — depende do Gerente de Compras), **Drinks e comidas com tempos diferentes de preparo**, **Funcionários devem aparecer no bar**.
 
 ---
