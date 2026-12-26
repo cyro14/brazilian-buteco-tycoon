@@ -853,7 +853,7 @@
         <rect x="4" y="12" width="40" height="8" rx="3" fill="#D15643" stroke="#2C221E" stroke-width="2" />
         <line x1="12" y1="20" x2="12" y2="38" stroke="#2C221E" stroke-width="2.5" /><line x1="36" y1="20" x2="36" y2="38" stroke="#2C221E" stroke-width="2.5" />
       </g>
-      <g class="upg-visual-mesas" transform="translate(590, 316)" opacity="0.4">
+      <g class="upg-visual-mesas" transform="translate(590, 316)" opacity="0">
         <image class="prop-img-mesas" x="-15" y="-4" width="130" height="88" preserveAspectRatio="xMidYMid meet" />
       </g>
 
@@ -1708,7 +1708,7 @@
         document.querySelectorAll('.barlvl-2').forEach(el => el.setAttribute('opacity', (state.barLevel || 0) >= 2 ? '1' : '0'));
         document.querySelectorAll('.barlvl-3').forEach(el => el.setAttribute('opacity', (state.barLevel || 0) >= 3 ? '1' : '0'));
         document.querySelectorAll('.upg-visual-estufa').forEach(el => el.setAttribute('opacity', hasUpgrade('coxinha') ? '1' : '0'));
-        document.querySelectorAll('.upg-visual-mesas').forEach(el => el.setAttribute('opacity', hasUpgrade('mesas') ? '1' : '0.4'));
+        document.querySelectorAll('.upg-visual-mesas').forEach(el => el.setAttribute('opacity', hasUpgrade('mesas') ? '1' : '0'));
         document.querySelectorAll('.upg-visual-lights').forEach(el => el.setAttribute('opacity', state.activeMarketing.includes('som') || hasUpgrade('mesas') ? '1' : '0'));
         document.querySelectorAll('.metal-shutter').forEach(el => el.setAttribute('height', isRunning ? '16' : '84'));
 
