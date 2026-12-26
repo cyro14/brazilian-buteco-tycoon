@@ -1063,10 +1063,10 @@
       ];
 
       const STOCK_CATALOG = [
-        { key: 'beer', name: 'Cerveja 600ml', icon: '🍺', packQty: 6, packCost: 21 },
+        { key: 'beer', name: 'Cerveja 600ml', icon: '🍺', packQty: 6, packCost: 15 },
         { key: 'ice', name: 'Gelo (porções)', icon: '🧊', packQty: 10, packCost: 7 },
-        { key: 'drink', name: 'Limão & Cachaça', icon: '🍋', packQty: 8, packCost: 24 },
-        { key: 'food', name: 'Petiscos / Chapa', icon: '🥟', packQty: 8, packCost: 20 }
+        { key: 'drink', name: 'Limão & Cachaça', icon: '🍋', packQty: 8, packCost: 16 },
+        { key: 'food', name: 'Petiscos / Chapa', icon: '🥟', packQty: 8, packCost: 14 }
       ];
 
       const BRANCH_META = {
@@ -1166,7 +1166,7 @@
         popularity: 25,
         satisfaction: 78,
         stock: { beer: 18, ice: 24, drink: 8, food: 8 },
-        prices: { beer: 8, drink: 14, food: 12, combo: 18 },
+        prices: { beer: 6, drink: 14, food: 12, combo: 18 },
         recipes: { beerIce: 1, drinkStrength: 1, foodPortion: 1 },
         upgrades: ['litrinho', 'amendoim', 'mesas_plastico'],
         activeMarketing: [],
@@ -1547,10 +1547,10 @@
         const beerLabel = hasUpgrade('chopp') ? 'Chopp Artesanal' : (hasUpgrade('garrafa600') ? 'Cerveja 600ml' : 'Cerveja Litrinho');
         const foodLabel = hasUpgrade('picanha') ? 'Picanha na Chapa' : (hasUpgrade('calabresa') ? 'Porção de Calabresa' : 'Porção de Coxinha');
         const items = [
-          { key: 'beer', name: beerLabel, icon: hasUpgrade('chopp') ? '🍻' : '🍺', cost: 3.5 + state.recipes.beerIce * 0.7, unlocked: true, min: 4, max: hasUpgrade('chopp') ? 28 : 20, label: 'Gelo p/ bebida', rKey: 'beerIce' },
-          { key: 'drink', name: 'Caipirinha da Casa', icon: '🍋', cost: 4.5 + state.recipes.drinkStrength * 1.2, unlocked: hasUpgrade('caipirinha'), min: 8, max: 28, label: 'Força da dose', rKey: 'drinkStrength' },
-          { key: 'food', name: foodLabel, icon: hasUpgrade('picanha') ? '🥩' : '🥟', cost: 3.8 + state.recipes.foodPortion * 1.0, unlocked: hasUpgrade('coxinha'), min: 6, max: hasUpgrade('picanha') ? 38 : 26, label: 'Tamanho porção', rKey: 'foodPortion' },
-          { key: 'combo', name: 'Combo do Torcedor', icon: '🍺🥟', cost: (3.5 + state.recipes.beerIce * 0.7) + (3.8 + state.recipes.foodPortion * 1.0), unlocked: hasUpgrade('combo'), min: 10, max: 34, label: 'Cerveja + Petisco', rKey: null }
+          { key: 'beer', name: beerLabel, icon: hasUpgrade('chopp') ? '🍻' : '🍺', cost: 2.5 + state.recipes.beerIce * 0.7, unlocked: true, min: 3, max: hasUpgrade('chopp') ? 28 : 20, label: 'Gelo p/ bebida', rKey: 'beerIce' },
+          { key: 'drink', name: 'Caipirinha da Casa', icon: '🍋', cost: 3.5 + state.recipes.drinkStrength * 1.2, unlocked: hasUpgrade('caipirinha'), min: 8, max: 28, label: 'Força da dose', rKey: 'drinkStrength' },
+          { key: 'food', name: foodLabel, icon: hasUpgrade('picanha') ? '🥩' : '🥟', cost: 2.8 + state.recipes.foodPortion * 1.0, unlocked: hasUpgrade('coxinha'), min: 6, max: hasUpgrade('picanha') ? 38 : 26, label: 'Tamanho porção', rKey: 'foodPortion' },
+          { key: 'combo', name: 'Combo do Torcedor', icon: '🍺🥟', cost: (2.5 + state.recipes.beerIce * 0.7) + (2.8 + state.recipes.foodPortion * 1.0), unlocked: hasUpgrade('combo'), min: 10, max: 34, label: 'Cerveja + Petisco', rKey: null }
         ];
 
         el.innerHTML = items.map(it => {
