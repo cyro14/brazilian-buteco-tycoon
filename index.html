@@ -163,6 +163,14 @@
        que dá para tocar nele e atender rapidinho (+bônus). */
     .customer-waiting .bubble { animation: waitPulse 0.9s infinite ease-in-out; }
 
+    /* Card #35 — Filas: barra de paciência sobre o cliente esperando.
+       Começa verde e vai esvaziando; quando o cliente fica impaciente, a
+       borda do balão fica vermelha. A barra só aparece enquanto ele espera. */
+    .patience-bar { display: none; width: 5.5cqw; min-width: 30px; height: 5px; margin-top: 2px; background: rgba(44,34,30,.25); border: 1px solid #2C221E; border-radius: 99px; overflow: hidden; }
+    .customer-waiting .patience-bar { display: block; }
+    .patience-fill { display: block; height: 100%; width: 100%; background: #3E7A4E; }
+    .customer-impatient .bubble { border-color: #B84A39; }
+
     /* TV quebrada: cursor de clique sobre a TV no palco do expediente. */
     .upg-visual-tv.tv-broken { cursor: pointer; }
 
@@ -622,6 +630,7 @@
       <div class="pointer-events-auto ink-panel px-3 py-1.5 flex items-center gap-2 text-xs sm:text-sm font-bold">
         <span class="text-[#3E7A4E]">✔ <span id="play-sales">0</span></span>
         <span class="text-[#B84A39]">✖ <span id="play-missed">0</span></span>
+        <span id="play-queue-chip" title="Clientes esperando na fila do balcão">🚶 Fila: <span id="play-queue">0</span></span>
         <span id="tv-broken-chip" class="hidden text-[#B84A39]">📺 TV quebrada! Toque na TV</span>
       </div>
     </div>
@@ -2118,6 +2127,83 @@
         c.el.firstElementChild.classList.remove('customer-idle');
         c.el.firstElementChild.classList.remove('customer-waiting');
         c.el.firstElementChild.classList.remove('customer-seated');
+        c.el.firstElementChild.classList.remove('customer-impatient');
+        c.el.firstElementChild.classList.add('customer-walk');
+        document.getElementById('play-missed').textContent = dayStats.missed;
+        updateHUD();
+      }
+
+      // ---- FILAS (Card #35) ----
+      // A demora no atendimento forma fila na janela do balcão: sem garçom,
+      // o cliente vai pedir na janela (card #34) e lá a janela atende um por
+      // vez, na ordem de chegada. Quando o movimento passa o ritmo da janela,
+      // a fila cresce. Quem espera tem uma
+      // paciência (QUEUE_PATIENCE ticks, contada desde a chegada): na metade
+      // dela ele fica irritado (😠, depois 😤, barra de paciência e
+      // reclamação nas Opiniões) e, se ela acabar antes de ser atendido,
+      // ele desiste da fila e vai embora sem comprar. O Sobrinho no Caixa
+      // despacha a janela rápido; sem ele, a fila anda devagar. Tocar no
+      // cliente impaciente atende na hora (+bônus), salvando ele da fila.
+      const QUEUE_PATIENCE = 32; // paciência base de quem espera, em ticks
+      let windowCooldown = 0; // ticks até a janela atender o próximo da fila
+      // Ritmo da janela do balcão: intervalo entre um atendimento e o próximo.
+      function windowServiceInterval() {
+        if (hasUpgrade('sobrinho')) return 4; // Sobrinho no Caixa despacha rápido
+        return 10;
+      }
+      // Paciência de quem espera: freguês fiel tem mais, exigente tem pouca.
+      function patienceLimit(c) {
+        let p = QUEUE_PATIENCE;
+        if (c.isRegular) p = Math.ceil(p * 1.5);
+        if (c.isExigent) p = Math.max(6, Math.ceil(p * 0.55));
+        return p;
+      }
+      // Mostra a irritação de quem espera: 😠 na metade da paciência, 😤
+      // perto do fim, com a barra de paciência esvaziando. Não mexe no
+      // balão de quem está vidrado na TV (📺).
+      function updateQueueMood(c) {
+        const patience = patienceLimit(c);
+        const frac = c.waitTicks / patience;
+        const bubble = c.el.querySelector('.bubble');
+        if (frac >= 0.5) {
+          c.el.firstElementChild.classList.add('customer-impatient');
+          if (bubble && bubble.textContent !== '📺') {
+            bubble.textContent = (frac >= 0.75 ? '😤 ' : '😠 ') + orderEmoji(c.item);
+          }
+          c.rageLevel = frac >= 0.75 ? 2 : 1;
+          if (frac < 0.75 && !c.complainedQueue) {
+            c.complainedQueue = true;
+            addThought(['A fila tá demorando demais...', 'Tô esperando há um tempão!', 'Esse atendimento tá lento...'][Math.floor(Math.random() * 3)], 'angry', c.arch);
+          }
+        }
+        const fill = c.el.querySelector('.patience-fill');
+        if (fill) {
+          const left = Math.max(0, 1 - frac);
+          fill.style.width = `${Math.round(left * 100)}%`;
+          fill.style.background = left > 0.5 ? '#3E7A4E' : (left > 0.25 ? '#E5A93C' : '#B84A39');
+        }
+      }
+      // Cliente que desiste da fila: vai embora irritado, sem comprar.
+      function leaveQueue(c) {
+        const bubble = c.el.querySelector('.bubble');
+        if (bubble) bubble.textContent = '😤';
+        dayStats.missed++;
+        dayStats.queueLost = (dayStats.queueLost || 0) + 1;
+        const cleanEase = hasUpgrade('faxineiro') ? 0.7 : 0; // bar limpo: cliente perdido reclama menos
+        state.satisfaction = Math.max(10, state.satisfaction - (2 - cleanEase));
+        spawnFloatText(c.x, 60, 'Desistiu da fila!', '#B84A39');
+        addThought('Desisti, a fila não anda!', 'angry', c.arch);
+        if (c.isRegular) loseRegular(c.arch);
+        if (c.isExigent) dayStats.exigentLost = (dayStats.exigentLost || 0) + 1;
+        freeSeat(c);
+        c.state = 'leaving';
+        const umb = c.el.querySelector('.umbrella-svg');
+        if (umb && c.isRain) umb.classList.remove('umbrella-hidden');
+        c.el.style.bottom = '11%';
+        c.el.firstElementChild.classList.remove('customer-idle');
+        c.el.firstElementChild.classList.remove('customer-waiting');
+        c.el.firstElementChild.classList.remove('customer-seated');
+        c.el.firstElementChild.classList.remove('customer-impatient');
         c.el.firstElementChild.classList.add('customer-walk');
         document.getElementById('play-missed').textContent = dayStats.missed;
         updateHUD();
@@ -2200,16 +2286,17 @@
             <div class="bubble mb-0.5 bg-[#FFFBF0] border-2 border-[#2C221E] rounded-full px-2 py-0.5 text-sm shadow-sm">
               ${item === 'beer' ? '🍺' : item === 'drink' ? '🍋' : item === 'combo' ? '🍺+🥟' : '🥟'}
             </div>
+            <div class="patience-bar" title="Paciência do cliente"><span class="patience-fill"></span></div>
             ${isRain ? getUmbrellaSVG(umbColor) : ''}
             ${getChibiSVG(arch.type)}
           </div>
         `;
         layer.appendChild(el);
 
-        const c = { id: cidSeq++, el, item, arch, isRain, isRegular: !!regular, isExigent, exigentFail, x: startX, targetX, state: 'entering', waitTicks: 0, counterTicks: 0, watchTicks: 0, servedAtWindow: false, seat: seatIdx, exitX: fromLeft ? 112 : -12 };
+        const c = { id: cidSeq++, el, item, arch, isRain, isRegular: !!regular, isExigent, exigentFail, rageLevel: 0, complainedQueue: false, x: startX, targetX, state: 'entering', waitTicks: 0, counterTicks: 0, watchTicks: 0, servedAtWindow: false, seat: seatIdx, exitX: fromLeft ? 112 : -12 };
         if (seatIdx >= 0) TABLE_SEATS[seatIdx].takenBy = c.id;
         el.addEventListener('click', () => {
-          if (c.state === 'waiting') serveCustomer(c, true);
+          if (c.state === 'waiting' || c.state === 'atCounter') serveCustomer(c, true);
         });
         activeCustomers.push(c);
       }
@@ -2378,6 +2465,9 @@
           c.waitTicks = 0;
           c.watchTicks = 0;
           c.servedAtWindow = false;
+          c.rageLevel = 0;
+          c.complainedQueue = false;
+          c.el.firstElementChild.classList.remove('customer-impatient');
           c.state = 'waiting';
           // Volta pra mesa (quem tinha ido à janela senta de novo).
           if (c.seat >= 0) {
@@ -2405,6 +2495,7 @@
         c.el.firstElementChild.classList.remove('customer-idle');
         c.el.firstElementChild.classList.remove('customer-waiting');
         c.el.firstElementChild.classList.remove('customer-seated');
+        c.el.firstElementChild.classList.remove('customer-impatient');
         c.el.firstElementChild.classList.add('customer-walk');
         document.getElementById('play-sales').textContent = dayStats.sales;
         document.getElementById('play-missed').textContent = dayStats.missed;
@@ -2507,10 +2598,15 @@
                 }
               }
               if (c.watchTicks <= 0) c.waitTicks++;
+              // Fila (Card #35): a paciência esgota enquanto espera ser
+              // atendido — irritado na metade, desiste se acabar.
+              updateQueueMood(c);
+              if (c.waitTicks >= patienceLimit(c)) { leaveQueue(c); continue; }
               const threshold = serveThreshold(c);
-              if (c.seat >= 0 && !hasWaiter() && c.waitTicks >= Math.max(2, Math.ceil(threshold * 0.4))) {
-                // Sem garçom: levanta da mesa e vai até a janela do balcão
-                // pedir — o que gasta tempo (card #34).
+              if (!hasWaiter() && c.waitTicks >= Math.max(2, Math.ceil(threshold * 0.4))) {
+                // Sem garçom: ninguém serve na mesa nem no balcão — o cliente
+                // vai até a janela do balcão pedir, o que gasta tempo e forma
+                // fila na janela (cards #34 e #35).
                 c.state = 'toCounter';
                 c.el.style.bottom = '11%';
                 c.el.firstElementChild.classList.remove('customer-seated');
@@ -2536,16 +2632,14 @@
                 if (bub) bub.textContent = orderEmoji(c.item);
               }
             } else if (c.state === 'atCounter') {
-              // Na fila da janela: o Sobrinho no Caixa despacha rápido, sem
-              // ele a fila anda devagar e o atendimento atrasa.
+              // Na fila da janela (Card #35): a paciência continua contando
+              // enquanto espera a vez no balcão — se acabar, desiste da fila.
+              // A janela atende um por vez (o Sobrinho no Caixa despacha
+              // rápido, sem ele a fila anda devagar); os demais esperam.
               c.waitTicks++;
               c.counterTicks++;
-              const threshold = serveThreshold(c);
-              const windowDelay = hasUpgrade('sobrinho') ? 2 : 6;
-              if (c.waitTicks >= threshold + windowDelay) {
-                c.servedAtWindow = true;
-                serveCustomer(c, false);
-              }
+              updateQueueMood(c);
+              if (c.waitTicks >= patienceLimit(c)) { leaveQueue(c); continue; }
             } else if (c.state === 'leaving') {
               c.x += Math.sign(c.exitX - c.x) * 1.35;
               if (c.x < -12 || c.x > 112) {
@@ -2567,6 +2661,28 @@
               continue;
             }
             p.el.style.left = `${p.x}%`;
+          }
+
+          // Janela do balcão (Card #35): atende um cliente da fila por vez,
+          // na ordem de chegada. Sem fila, a janela está livre e o próximo
+          // que chegar é atendido na hora.
+          if (windowCooldown > 0) windowCooldown--;
+          if (windowCooldown <= 0) {
+            const next = activeCustomers.find(x => x.state === 'atCounter');
+            if (next) {
+              next.servedAtWindow = true;
+              serveCustomer(next, false);
+              windowCooldown = windowServiceInterval();
+            }
+          }
+
+          // Contador da fila no HUD: vermelho quando a fila está grande.
+          const qEl = document.getElementById('play-queue');
+          if (qEl) {
+            const q = activeCustomers.filter(x => x.state === 'waiting' || x.state === 'toCounter' || x.state === 'atCounter').length;
+            qEl.textContent = q;
+            const chip = document.getElementById('play-queue-chip');
+            if (chip) chip.classList.toggle('text-[#B84A39]', q >= 3);
           }
 
           if (simMinute >= 480) {
@@ -2607,16 +2723,18 @@
         simMinute = 0;
         lastSinucaHour = 0;
         lastAlbumHour = 0;
+        windowCooldown = 0;
         spawnCooldown = 3;
         state.todayRegulars = (state.nextDayRegulars || []).slice(0, 3);
         state.nextDayRegulars = [];
-        dayStats = { revenue: 0, sales: 0, missed: 0, extraRevenue: 0, reorders: 0, sinucaHours: 0, fiadoToday: 0, comboRevenue: 0, comboSales: 0, albumRevenue: 0, albumSales: 0, regularsSpawned: 0, exigentServed: 0, exigentLost: 0, passersby: 0, windowOrders: 0 };
+        dayStats = { revenue: 0, sales: 0, missed: 0, queueLost: 0, extraRevenue: 0, reorders: 0, sinucaHours: 0, fiadoToday: 0, comboRevenue: 0, comboSales: 0, albumRevenue: 0, albumSales: 0, regularsSpawned: 0, exigentServed: 0, exigentLost: 0, passersby: 0, windowOrders: 0 };
         document.getElementById('customers-layer').innerHTML = '';
         activeCustomers = [];
         activePassersby = [];
         TABLE_SEATS.forEach(s => { s.takenBy = null; });
         document.getElementById('play-sales').textContent = '0';
         document.getElementById('play-missed').textContent = '0';
+        document.getElementById('play-queue').textContent = '0';
         showScreen('play');
         updateHUD();
         simTimer = setInterval(tickSimulation, 80);
@@ -2639,6 +2757,7 @@
           <div class="flex justify-between"><span>Aluguel / Luz / Água</span><span class="text-[#B84A39]">-R$ ${fmt(res.expenses)}</span></div>
           <div class="flex justify-between"><span>Gelo derretido no dia</span><span>${res.iceMelted} porções</span></div>
           <div class="flex justify-between"><span>Clientes perdidos</span><span class="${res.missed > 0 ? 'text-[#B84A39] font-bold' : ''}">${res.missed}</span></div>
+          ${res.queueLost ? `<div class="flex justify-between"><span>😤 Desistiram na fila</span><span class="text-[#B84A39] font-bold">${res.queueLost}</span></div>` : ''}
           ${res.exigentServed || res.exigentLost ? `<div class="flex justify-between"><span>🎩 Clientes exigentes</span><span>${res.exigentServed || 0} atendidos • ${res.exigentLost || 0} perdidos</span></div>` : ''}
           <div class="flex justify-between"><span>Satisfação do público</span><span>${Math.round(state.satisfaction)}%</span></div>
           <div class="flex justify-between"><span>Reputação ganha</span><span class="font-bold">⭐ +${res.repGained}</span></div>
@@ -2716,6 +2835,7 @@
           iceMelted,
           sales: dayStats.sales,
           missed: dayStats.missed,
+          queueLost: dayStats.queueLost || 0,
           passersby: dayStats.passersby || 0,
           windowOrders: dayStats.windowOrders || 0,
           exigentServed: dayStats.exigentServed || 0,
