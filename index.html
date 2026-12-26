@@ -47,6 +47,9 @@
 
     .font-hand { font-family: 'Patrick Hand', cursive; }
 
+    /* Dinheiro infinito (teste): botão liga/desliga no Hub Diário */
+    #btn-infinite-money.inf-on { background: #B84A39; color: #FFFBF0; }
+
     /* Ink & Paper Styling */
     .ink-panel {
       background: #FFFBF0;
@@ -396,6 +399,7 @@
         <div class="bg-[#3E7A4E] text-[#FFFBF0] border-2 border-[#2C221E] rounded-xl px-3 py-1 font-bold text-sm sm:text-base shadow-[2px_2px_0_#2C221E]">
           R$ <span class="hud-cash">150,00</span>
         </div>
+        <button id="btn-infinite-money" class="ink-btn bg-[#E8DAC0] px-2.5 py-1 text-xs sm:text-sm font-bold" title="Teste: dinheiro infinito — liga/desliga">💰 ∞ Teste</button>
       </div>
     </header>
 
@@ -1280,7 +1284,12 @@
 
       function saveState() {
         try {
-          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+          // Com o dinheiro infinito ligado, grava o caixa real (de antes de
+          // ligar), para o save nunca guardar o valor de teste.
+          const toSave = (infiniteMoney && cashBeforeInfinite !== null)
+            ? { ...state, cash: cashBeforeInfinite }
+            : state;
+          localStorage.setItem(SAVE_KEY, JSON.stringify(toSave));
         } catch {}
       }
 
@@ -1339,6 +1348,11 @@
       }
 
       let state = loadState();
+
+      // Dinheiro infinito (teste): só da sessão, não vai pro save.
+      let infiniteMoney = false;
+      let cashBeforeInfinite = null;
+      const INFINITE_CASH = 999999;
       let thoughtFilter = 'all';
       let selectedNodeId = 'garrafa600';
       let activeBranchFilter = 'all';
@@ -1573,7 +1587,35 @@
         }
       }
 
+      // Dinheiro infinito (teste): liga/desliga no Hub Diário. Ao ligar, o
+      // caixa vai para R$ 999.999 e não cai ao comprar; ao desligar, volta
+      // ao valor que tinha antes de ligar. Só da sessão — o save nunca
+      // guarda o valor de teste (ver saveState).
+      function toggleInfiniteMoney() {
+        if (infiniteMoney) {
+          infiniteMoney = false;
+          if (cashBeforeInfinite !== null) state.cash = cashBeforeInfinite;
+          cashBeforeInfinite = null;
+          showToast('💰 Dinheiro infinito DESLIGADO — caixa voltou ao normal.');
+        } else {
+          cashBeforeInfinite = state.cash;
+          infiniteMoney = true;
+          state.cash = INFINITE_CASH;
+          showToast('💰 Dinheiro infinito LIGADO (teste) — compre à vontade!');
+        }
+        saveState();
+        updateHUD();
+        // Re-renderiza a sub-tela atual para os botões de compra refletirem
+        // o caixa na hora (ex.: nó da árvore, marketing, trocar de bar).
+        const activeSub = document.querySelector('.subscreen.active');
+        if (activeSub && activeSub.id) showSubscreen(activeSub.id.replace('sub-', ''));
+      }
+
       function updateHUD() {
+        // Dinheiro infinito (teste): o caixa fica travado no valor alto
+        // enquanto estiver ligado. Compras descontam, mas o próximo HUD
+        // completa de novo — e o save guarda o caixa real (ver saveState).
+        if (infiniteMoney) state.cash = INFINITE_CASH;
         document.querySelectorAll('.hud-day').forEach(e => e.textContent = state.day);
         document.querySelectorAll('.hud-weather-icon').forEach(e => e.textContent = state.weather.icon);
         document.querySelectorAll('.hud-weather-text').forEach(e => e.textContent = `${state.weather.name} ${state.weather.temp}°C`);
@@ -1606,6 +1648,11 @@
           fiadoBtn.classList.toggle('flex', showFiado);
           const fiadoStateEl = document.getElementById('home-fiado-state');
           if (fiadoStateEl) fiadoStateEl.textContent = state.fiadoOn ? 'LIGADO ✅' : 'DESLIGADO';
+        }
+        const infBtn = document.getElementById('btn-infinite-money');
+        if (infBtn) {
+          infBtn.textContent = infiniteMoney ? '💰 ∞ LIGADO' : '💰 ∞ Teste';
+          infBtn.classList.toggle('inf-on', infiniteMoney);
         }
         const upgCount = document.getElementById('upg-count');
         if (upgCount) upgCount.textContent = state.upgrades.length;
@@ -1664,6 +1711,8 @@
           renderEstoque();
         }));
       }
+
+      document.getElementById('btn-infinite-money').addEventListener('click', toggleInfiniteMoney);
 
       document.getElementById('btn-cart-clear').addEventListener('click', () => {
         cart = { beer: 0, ice: 0, drink: 0, food: 0 };
@@ -2983,6 +3032,8 @@
       document.getElementById('btn-title-new').addEventListener('click', () => {
         try { localStorage.removeItem(SAVE_KEY); } catch {}
         state = cloneObj(DEFAULT_STATE);
+        infiniteMoney = false;
+        cashBeforeInfinite = null;
         if (barNameInput) state.barName = sanitizeBarName(barNameInput.value);
         cart = { beer: 0, ice: 0, drink: 0, food: 0 };
         saveState();
@@ -3078,6 +3129,8 @@
         endDay: () => endDay(),
         isRunning: () => isRunning,
         getSimMinute: () => simMinute,
+        isInfiniteMoney: () => infiniteMoney,
+        toggleInfiniteMoney: () => toggleInfiniteMoney(),
         tick: () => tickSimulation()
       };
 
