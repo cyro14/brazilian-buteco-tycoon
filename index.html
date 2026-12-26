@@ -238,6 +238,13 @@
     #play-svg-slot .barlvl-2,
     #play-svg-slot .barlvl-3 { display: none; }
 
+    /* Props com arte nova (imagens): o toldo tem duas versões no template —
+       a de cartão (slot antigo, sob a placa) e a do palco (no alto da cena,
+       sobre o vídeo); cada contexto mostra só a sua. */
+    .upg-visual-toldo-play { display: none; }
+    #play-svg-slot .upg-visual-toldo-play { display: block; }
+    #play-svg-slot .upg-visual-toldo { display: none; }
+
     input[type="range"] { accent-color: var(--bottle); cursor: pointer; }
 
     /* Internal clean scrollbars only for long sub-lists */
@@ -791,18 +798,14 @@
         <rect x="526" y="250" width="40" height="58" rx="4" fill="#DCEEF8" stroke="#2C221E" stroke-width="2" />
         <text x="546" y="284" text-anchor="middle" font-size="11" font-weight="700" fill="#2C221E">-4°C</text>
       </g>
-      <g class="upg-visual-tv" opacity="0" transform="translate(592, 222)">
-        <rect x="0" y="0" width="56" height="36" rx="4" fill="#2C221E" stroke="#2C221E" stroke-width="2" />
-        <rect x="4" y="4" width="48" height="26" rx="2" fill="#3E7A4E" />
-        <line x1="28" y1="4" x2="28" y2="30" stroke="#FFFBF0" stroke-width="1" opacity="0.6" />
-        <circle cx="28" cy="17" r="5" fill="none" stroke="#FFFBF0" stroke-width="1" opacity="0.6" />
-        <text x="28" y="20" text-anchor="middle" font-size="7" font-weight="700" fill="#FDE047">GOL!</text>
+      <g class="upg-visual-tv" opacity="0" transform="translate(588, 218)">
+        <image class="prop-img-tv" x="0" y="0" width="64" height="41.6" preserveAspectRatio="xMidYMid meet" />
         <!-- TV quebrada: estática cinza + X vermelho (só aparece quando quebra) -->
         <g class="tv-broken-overlay" opacity="0">
-          <rect x="4" y="4" width="48" height="26" rx="2" fill="#6E6A66" stroke="#2C221E" stroke-width="2" />
-          <polyline points="8,12 15,19 21,11 28,21 35,12 42,19 47,12" fill="none" stroke="#FFFBF0" stroke-width="1.4" opacity="0.85" />
-          <line x1="12" y1="9" x2="44" y2="25" stroke="#B84A39" stroke-width="2.5" stroke-linecap="round" />
-          <line x1="44" y1="9" x2="12" y2="25" stroke="#B84A39" stroke-width="2.5" stroke-linecap="round" />
+          <rect x="3.3" y="11.3" width="57.5" height="25.9" rx="2" fill="#6E6A66" stroke="#2C221E" stroke-width="2" />
+          <polyline points="8,18 15,28 22,17 29,30 37,18 44,28 51,18 57,26" fill="none" stroke="#FFFBF0" stroke-width="1.4" opacity="0.85" />
+          <line x1="7" y1="15" x2="57" y2="33" stroke="#B84A39" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="57" y1="15" x2="7" y2="33" stroke="#B84A39" stroke-width="2.5" stroke-linecap="round" />
         </g>
       </g>
       <g class="bar-building"><g transform="translate(216, 246)">
@@ -818,11 +821,12 @@
         <circle cx="628" cy="298" r="6" fill="#D98B3A" stroke="#2C221E" stroke-width="1.5" />
       </g>
       <g class="upg-visual-toldo" opacity="0">
-        <polygon points="245,216 555,216 585,252 215,252" fill="#3E7A4E" stroke="#2C221E" stroke-width="3" />
-        <g fill="#FFFBF0">
-          <polygon points="275,216 305,216 305,252 260,252" /><polygon points="340,216 370,216 378,252 340,252" />
-          <polygon points="410,216 440,216 452,252 414,252" /><polygon points="480,216 510,216 530,252 490,252" />
-        </g>
+        <image class="prop-img-toldo" x="215" y="200" width="370" height="52" preserveAspectRatio="xMidYMid slice" />
+      </g>
+      <!-- Toldo no palco do expediente: versão grande no alto da cena, sobre
+           o vídeo (a versão de cartão fica escondida no palco pelo CSS). -->
+      <g class="upg-visual-toldo-play" opacity="0">
+        <image class="prop-img-toldo" x="235" y="150" width="330" height="79" preserveAspectRatio="xMidYMid meet" />
       </g>
       <g class="upg-visual-lights" opacity="0">
         <path d="M 140 218 Q 400 245 660 218" fill="none" stroke="#2C221E" stroke-width="2" />
@@ -849,10 +853,7 @@
         <line x1="12" y1="20" x2="12" y2="38" stroke="#2C221E" stroke-width="2.5" /><line x1="36" y1="20" x2="36" y2="38" stroke="#2C221E" stroke-width="2.5" />
       </g>
       <g class="upg-visual-mesas" transform="translate(590, 316)" opacity="0.4">
-        <rect x="-12" y="14" width="16" height="22" rx="3" fill="#B84A39" stroke="#2C221E" stroke-width="2" />
-        <rect x="44" y="14" width="16" height="22" rx="3" fill="#B84A39" stroke="#2C221E" stroke-width="2" />
-        <rect x="4" y="12" width="40" height="8" rx="3" fill="#D15643" stroke="#2C221E" stroke-width="2" />
-        <line x1="12" y1="20" x2="12" y2="38" stroke="#2C221E" stroke-width="2.5" /><line x1="36" y1="20" x2="36" y2="38" stroke="#2C221E" stroke-width="2.5" />
+        <image class="prop-img-mesas" x="-15" y="-4" width="130" height="88" preserveAspectRatio="xMidYMid meet" />
       </g>
 
       <g class="upg-visual-banquinhos" opacity="0">
@@ -936,14 +937,7 @@
         </g>
       </g>
       <g class="upg-visual-caixasom" opacity="0">
-        <g transform="translate(172, 352)">
-          <rect x="0" y="0" width="30" height="44" rx="3" fill="#3A3A38" stroke="#2C221E" stroke-width="2.5" />
-          <circle cx="15" cy="12" r="5" fill="#8C8378" stroke="#2C221E" stroke-width="1.8" />
-          <circle cx="15" cy="30" r="9" fill="#6E6A66" stroke="#2C221E" stroke-width="1.8" />
-          <circle cx="15" cy="30" r="4" fill="#2C221E" />
-          <path d="M 36 12 Q 42 22 36 32" fill="none" stroke="#E5A93C" stroke-width="2" stroke-linecap="round" />
-          <path d="M 41 8 Q 49 22 41 36" fill="none" stroke="#E5A93C" stroke-width="2" stroke-linecap="round" opacity="0.6" />
-        </g>
+        <image class="prop-img-caixasom" x="148" y="358" width="88" height="37" preserveAspectRatio="xMidYMid meet" />
       </g>
       <g class="upg-visual-garcom customer-idle" style="animation-delay:0.3s" opacity="0">
         <g transform="translate(508, 348)">
@@ -1555,6 +1549,17 @@
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return URL.createObjectURL(new Blob([bytes], { type: mime }));
       }
+      // Props com arte nova (imagens do dono): viram Blob URLs na carga e
+      // preenchem os <image> do template; o syncAllSVGs() reaplica os hrefs
+      // sempre que um clone novo do template é montado (prévias dos cards).
+      const propImageURLs = {};
+      function applyPropImages() {
+        Object.entries(propImageURLs).forEach(([cls, url]) => {
+          document.querySelectorAll('.' + cls).forEach(el => {
+            if (!el.getAttribute('href')) el.setAttribute('href', url);
+          });
+        });
+      }
       function loadMediaAssets() {
         loadB64Asset('assets/dia-passando.mp4.b64', 'video/mp4').then(url => {
           if (!url) return;
@@ -1569,6 +1574,18 @@
           const hubIm = document.getElementById('hub-preview-img');
           if (hubIm && !hubIm.getAttribute('src')) hubIm.src = url;
         }).catch(() => {});
+        [
+          ['assets/prop-caixasom.png.b64', 'prop-img-caixasom'],
+          ['assets/prop-toldo.png.b64', 'prop-img-toldo'],
+          ['assets/prop-mesas.png.b64', 'prop-img-mesas'],
+          ['assets/prop-tv.png.b64', 'prop-img-tv']
+        ].forEach(([path, cls]) => {
+          loadB64Asset(path, 'image/png').then(url => {
+            if (!url) return;
+            propImageURLs[cls] = url;
+            applyPropImages();
+          }).catch(() => {});
+        });
       }
 
       function showSubscreen(id) {
@@ -1584,6 +1601,7 @@
       }
 
       function syncAllSVGs() {
+        applyPropImages();
         const isRain = state.weather.id === 'chuva';
         document.querySelectorAll('.sky-bg').forEach(el => el.setAttribute('fill', state.weather.sky));
         document.querySelectorAll('.sun-orb').forEach(el => el.setAttribute('opacity', isRain || state.weather.id === 'nublado' ? '0.2' : '1'));
@@ -1595,6 +1613,7 @@
           el.classList.toggle('tv-broken', hasUpgrade('tv') && tvBroken);
         });
         document.querySelectorAll('.upg-visual-toldo').forEach(el => el.setAttribute('opacity', hasUpgrade('toldo') ? '1' : '0'));
+        document.querySelectorAll('.upg-visual-toldo-play').forEach(el => el.setAttribute('opacity', hasUpgrade('toldo') ? '1' : '0'));
         document.querySelectorAll('.upg-visual-banquinhos').forEach(el => el.setAttribute('opacity', hasUpgrade('banquinhos') ? '1' : '0'));
         document.querySelectorAll('.upg-visual-sinuca').forEach(el => el.setAttribute('opacity', hasUpgrade('sinuca') ? '1' : '0'));
         document.querySelectorAll('.upg-visual-caixasom').forEach(el => el.setAttribute('opacity', hasUpgrade('caixasom') ? '1' : '0'));
@@ -2088,6 +2107,10 @@
           slot.querySelectorAll('.barlvl-3').forEach(g => { g.setAttribute('opacity', lvlIdx >= 3 ? '1' : '0'); g.classList.remove('barlvl-3'); });
         });
         applyBarName();
+        // Sincroniza os visuais das melhorias (e os hrefs das imagens dos
+        // props) nos clones novos — sem isso as prévias nascem com a
+        // opacidade padrão do template e os props ficam invisíveis.
+        syncAllSVGs();
 
         el.querySelectorAll('button[data-bar-buy]').forEach(btn => btn.addEventListener('click', () => {
           const idx = Number(btn.dataset.barBuy);
