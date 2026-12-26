@@ -33,6 +33,7 @@ O jogo roda em tela cheia (`100vw × 100vh`, sem rolagem de página inteira) div
 3. **Tela de Expediente (Operação ao Vivo):**
    * Cena em tela cheia com clientes chibi animados chegando pela calçada, sentando nas mesas, balões de desejo/reação, figurantes atravessando a rua, controles de velocidade (`1x`, `2x`, `4x`) e botão `ENCERRAR DIA`. Ritmo do expediente (card #40): em `1x` o dia dura ~48 segundos (12h às 20h em tempo de jogo), para dar tempo de acompanhar os clientes; `2x` dura ~24s e `4x` ~12s. O vídeo do dia passando acompanha o relógio (roda à metade da velocidade do jogo em `1x`).
    * **Fila e paciência:** a demora no atendimento forma fila na janela do balcão (um cliente por vez, na ordem de chegada; o Sobrinho no Caixa despacha rápido e, sem ele, a fila anda devagar); quem espera tem paciência e fica irritado com a demora (😠, depois 😤, com barra de paciência sobre a cabeça e reclamação nas Opiniões), desistindo da fila se a paciência acabar — cliente perdido, satisfação menor e linha própria no Caderninho.
+   * **Tempos de preparo (card #18):** cada drink e comida tem seu tempo próprio de preparo (cerveja/refri rapidinhos, suco e coxinha rápidos, caipirinha e calabresa médios, picanha e combo demorados — ver §8): o preparo soma ao tempo até o atendimento e segura a janela do balcão; o Chapeiro acelera as comidas. O Cardápio mostra o preparo de cada item.
    * **Interações ativas:** clicar no cliente esperando para atender rápido (+bônus) e clicar no **Cachorro Caramelo** para ganhar Popularidade.
 4. **Tela de Fechamento (Caderninho de Caixa):**
    * Resumo do dia: Faturamento, Aluguel/Luz/Água, Gelo derretido, Clientes perdidos, Satisfação, Reputação ganha e Lucro Líquido. Inclui linhas separadas para Renda extra (sinuca), Segundos pedidos (caixa de som), Combo do Torcedor, Álbum de Figurinhas, Fiado recebido / Calote / Fiado a receber e a reposição do Gerente de Compras.
@@ -104,7 +105,6 @@ Equipe e Funcionários são o mesmo ramo: o antigo Ramo 6 — Funcionários foi 
 | **Anúncio na Rádio** | Caixa de Som | R$ 200 | Destrava a ação diária Anúncio na Rádio do Bairro no Marketing (R$ 70/dia): +40% de movimento e +3% Pop. Efeito maior em dia nublado ou de chuva (+60%). O Jornal do Bairro mostra a notinha da rádio. |
 | **Banca de Troca** | Anúncio na Rádio | R$ 160 | Destrava a ação diária Banca de Troca de Figurinhas no Marketing (R$ 40/dia): +30% de movimento e +3% Pop. Efeito dobrado em Dia de Jogo do Brasil (+60%). |
 | **Álbum de Figurinhas** | Banca de Troca | R$ 220 | Vende o álbum de figurinhas no balcão: R$ 12 por álbum a cada hora de expediente (3 por hora em Dia de Jogo do Brasil). Com ele, a Banca de Troca atrai ainda mais gente nos jogos do Brasil (+90% de movimento). |
-| **Fliperama** | Sinuca | R$ 350 | Fliperama retrô no canto do bar: gera R$ 12 de renda por hora em fichas e +5% movimento (aparece na cena quando comprado). |
 
 ### Ramo 6 — 🎨 Decorações
 | Nó | Pré-requisito | Custo | Efeito |
@@ -171,7 +171,6 @@ O antigo Ramo 6 — Funcionários foi **mesclado no Ramo 4 — Equipe & Automaç
 | **Anúncio na Rádio** | Destrava a ação diária na rádio do bairro (Marketing). |
 | **Banca de Troca** | Destrava a banca diária de troca de figurinhas (Marketing). |
 | **Álbum de Figurinhas** | Vende o álbum de figurinhas no balcão (R$ 12/hora, 3/hora em Dia de Jogo do Brasil) e aumenta o efeito da Banca de Troca nos jogos do Brasil (+90% de movimento). |
-| **Fliperama** | Gera R$ 12 de renda por hora em fichas e +5% movimento. |
 
 ### Ramo 6 — 🎨 Decorações
 * Quadro do Time, Planta na Porta e Letreiro Neon — itens de decoração com impacto visual e de satisfação.
@@ -183,7 +182,8 @@ O antigo Ramo 6 — Funcionários foi **mesclado no Ramo 4 — Equipe & Automaç
 * **Pessoas muito grandes** — **implementado** em 2026-12-25 (card #7): os clientes que andam medem agora uma fração da largura do palco (`5,5cqw` ≈ 44 unidades da cena de 800, a mesma altura dos funcionários) em vez de tamanho fixo em px — antes, em telas menores, eles ficavam gigantes perto da equipe — e os 5 funcionários (Sobrinho, Chapeiro, Garçom, Garçom Mestre e Faxineiro) ganharam o mesmo balanço suave de idle dos clientes, com atrasos diferentes.
 * **Filas** — **implementado** em 2026-12-25 (card #35): sem garçom, todos os clientes pedem na janela do balcão, que atende um por vez, na ordem de chegada — quando o movimento passa o ritmo da janela, forma fila (contador de fila no HUD). Quem espera tem paciência (32 ticks contados desde a chegada; freguês fiel aguenta 50% a mais, exigente só 55%; assistir à TV na mesa pausa a paciência): na metade dela fica irritado (😠, depois 😤, barra de paciência verde→âmbar→vermelha e reclamação nas Opiniões) e, se a paciência acabar antes de ser atendido, desiste da fila (cliente perdido, −2 de satisfação, linha "😤 Desistiram na fila" no Caderninho). O Sobrinho no Caixa despacha a janela rápido (4 ticks entre atendimentos, 10 sem ele) e tocar no cliente impaciente atende na hora (+bônus).
 * **Salário diário dos funcionários** — **implementado** em 2026-12-25 (card #36): Sobrinho R$ 8, Chapeiro R$ 12, Garçom Mestre R$ 17, Gerente de Compras R$ 23, Garçom R$ 9 e Faxineiro R$ 8 por dia de expediente, descontados do caixa no fim do dia e mostrados no Caderninho como "Salários da equipe" (e no lucro líquido); o valor aparece na descrição do nó antes da compra e no inspetor depois dela (ver §4, Ramo 4).
-* **Compra Automática Completa** (repor Limão & Cachaça e Petiscos também — depende do Gerente de Compras), **Drinks e comidas com tempos diferentes de preparo**, **Funcionários devem aparecer no bar**.
+* **Compra Automática Completa** (repor Limão & Cachaça e Petiscos também — depende do Gerente de Compras), **Funcionários devem aparecer no bar**.
+* **Drinks e comidas com tempos diferentes de preparo** — **implementado** em 2026-12-25 (card #18): cada item tem seu tempo de preparo, em passos de simulação — cerveja e refri 2 (Rapidinho), café 3, suco 4 e coxinha 4 (Rápido), caipirinha 6 e calabresa 7 (Médio), picanha 10 e combo 8–12 (Demorado; combo = cerveja + petisco da vez). O tempo de preparo soma ao tempo até o atendimento automático (mesa ou balcão) e metade dele trava a janela do balcão entre um cliente e o próximo — pedido demorado segura a fila. O Chapeiro acelera o preparo das comidas e do combo em 40% (picanha 10 → 6), dando efeito mecânico real ao "+velocidade nas porções" do GDD §4. O Cardápio mostra o preparo de cada item (⏱ Rapidinho / Rápido / Médio / Demorado, com aviso do Chapeiro) e, ao servir um pedido demorado, o cliente pode comentar que valeu a espera nas Opiniões.
 
 ---
 
