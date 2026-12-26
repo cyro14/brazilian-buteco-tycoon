@@ -138,6 +138,17 @@
     .customer-walk { animation: paperBounce 0.4s infinite ease-in-out; }
     .customer-idle { animation: paperIdle 1.5s infinite ease-in-out; }
 
+    /* Card #7 — Pessoas muito grandes: o chibi do cliente que anda era
+       tamanho fixo em px (w-10/sm:w-11), então em telas menores ele ficava
+       gigante perto dos funcionários, que são SVG da cena e escalam com
+       ela. Agora cliente e guarda-chuva medem uma fração da largura do
+       palco — 5,5cqw ≈ 44 unidades da cena de 800, a mesma altura dos
+       funcionários — em qualquer tela. O palco é o container de referência
+       do cqw; sem ele, o tamanho cairia para o viewport. Se o navegador
+       não suportar cqw, as classes fixas do Tailwind continuam valendo. */
+    #customers-layer svg { width: 5.5cqw; height: auto; }
+    #customers-layer .umbrella-svg { width: 8cqw; height: auto; }
+
     @keyframes waitPulse {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.14); }
@@ -181,6 +192,8 @@
       aspect-ratio: 16 / 9;
       max-height: 100%;
       overflow: hidden;
+      /* Card #7: container de referência do cqw (tamanho dos clientes). */
+      container-type: inline-size;
     }
 
     input[type="range"] { accent-color: var(--bottle); cursor: pointer; }
@@ -875,7 +888,7 @@
           <path d="M 41 8 Q 49 22 41 36" fill="none" stroke="#E5A93C" stroke-width="2" stroke-linecap="round" opacity="0.6" />
         </g>
       </g>
-      <g class="upg-visual-garcom" opacity="0">
+      <g class="upg-visual-garcom customer-idle" style="animation-delay:0.3s" opacity="0">
         <g transform="translate(508, 348)">
           <rect x="2" y="26" width="6" height="20" rx="2" fill="#2C221E" stroke="#2C221E" stroke-width="1.5" />
           <rect x="14" y="26" width="6" height="20" rx="2" fill="#2C221E" stroke="#2C221E" stroke-width="1.5" />
@@ -887,7 +900,7 @@
           <rect x="27" y="6" width="6" height="8" rx="1" fill="#E5A93C" stroke="#2C221E" stroke-width="1.5" />
         </g>
       </g>
-      <g class="upg-visual-faxina" opacity="0">
+      <g class="upg-visual-faxina customer-idle" style="animation-delay:0.8s" opacity="0">
         <g transform="translate(236, 346)">
           <!-- Faxineiro: chibi de camisa ocre segurando a vassoura, balde ao lado -->
           <rect x="2" y="40" width="6" height="16" rx="2" fill="#2C221E" stroke="#2C221E" stroke-width="1.5" />
@@ -904,7 +917,7 @@
           <path d="M 54 8 l 1.6 3.4 3.4 1.6 -3.4 1.6 -1.6 3.4 -1.6 -3.4 -3.4 -1.6 3.4 -1.6 Z" fill="#FDE047" stroke="#2C221E" stroke-width="1" />
         </g>
       </g>
-      <g class="upg-visual-sobrinho" opacity="0">
+      <g class="upg-visual-sobrinho customer-idle" style="animation-delay:0.1s" opacity="0">
         <g transform="translate(310, 236)">
           <!-- Sobrinho no Caixa: atrás do balcão, com a registradora ao lado -->
           <rect x="0" y="18" width="22" height="20" rx="7" fill="#3E7A4E" stroke="#2C221E" stroke-width="2.5" />
@@ -920,7 +933,7 @@
           <circle cx="59" cy="41" r="2.5" fill="#F6CF65" stroke="#2C221E" stroke-width="1" />
         </g>
       </g>
-      <g class="upg-visual-chapeiro" opacity="0">
+      <g class="upg-visual-chapeiro customer-idle" style="animation-delay:1.2s" opacity="0">
         <g transform="translate(446, 236)">
           <!-- Chapeiro: atrás do balcão, com a chapa e fumaça na frente -->
           <rect x="2" y="-5" width="18" height="11" rx="5" fill="#FFFBF0" stroke="#2C221E" stroke-width="2" />
@@ -937,7 +950,7 @@
           <ellipse cx="24" cy="32" rx="3.5" ry="2.5" fill="#D98B3A" stroke="#2C221E" stroke-width="1" />
         </g>
       </g>
-      <g class="upg-visual-garcommestre" opacity="0">
+      <g class="upg-visual-garcommestre customer-idle" style="animation-delay:0.6s" opacity="0">
         <g transform="translate(416, 350)">
           <!-- Garçom Mestre: garçom sênior, cabelo grisalho, colete escuro, gravata borboleta, bandeja com dois copos -->
           <rect x="2" y="40" width="6" height="16" rx="2" fill="#2C221E" stroke="#2C221E" stroke-width="1.5" />

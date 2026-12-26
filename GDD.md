@@ -173,7 +173,8 @@ O antigo Ramo 6 — Funcionários foi **mesclado no Ramo 4 — Equipe & Automaç
 ### Em definição (backlog do quadro)
 * **Exigências de Reputação** — **implementado** em 2026-12-25 (card #17): clientes exigentes conforme a reputação (ver §5).
 * **Vender álbum de figurinhas** — **implementado** em 2026-12-25 (card #3): álbum vendido no balcão e reforço da Banca de Troca nos jogos do Brasil (ver §4, Ramo 5).
-* **Pessoas muito grandes**, **Compra Automática Completa** (repor Limão & Cachaça e Petiscos também — depende do Gerente de Compras), **Drinks e comidas com tempos diferentes de preparo**, **Funcionários devem aparecer no bar**.
+* **Pessoas muito grandes** — **implementado** em 2026-12-25 (card #7): os clientes que andam medem agora uma fração da largura do palco (`5,5cqw` ≈ 44 unidades da cena de 800, a mesma altura dos funcionários) em vez de tamanho fixo em px — antes, em telas menores, eles ficavam gigantes perto da equipe — e os 5 funcionários (Sobrinho, Chapeiro, Garçom, Garçom Mestre e Faxineiro) ganharam o mesmo balanço suave de idle dos clientes, com atrasos diferentes.
+* **Compra Automática Completa** (repor Limão & Cachaça e Petiscos também — depende do Gerente de Compras), **Drinks e comidas com tempos diferentes de preparo**, **Funcionários devem aparecer no bar**.
 
 ---
 
