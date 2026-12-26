@@ -166,6 +166,16 @@
        que dá para tocar nele e atender rapidinho (+bônus). */
     .customer-waiting .bubble { animation: waitPulse 0.9s infinite ease-in-out; }
 
+    /* Pausa da simulação (card #42 — Botão de pausar simulação): com o
+       expediente pausado, congela também as animações CSS do palco (o
+       relógio, os ticks e o vídeo já param pelo clearInterval e pelo
+       pause do vídeo); sem isso os clientes continuariam balançando. */
+    #screen-play.sim-paused .customer-walk,
+    #screen-play.sim-paused .customer-idle,
+    #screen-play.sim-paused .customer-waiting .bubble,
+    #screen-play.sim-paused .float-text,
+    #screen-play.sim-paused .rain-drop { animation-play-state: paused; }
+
     /* Card #35 — Filas: barra de paciência sobre o cliente esperando.
        Começa verde e vai esvaziando; quando o cliente fica impaciente, a
        borda do balão fica vermelha. A barra só aparece enquanto ele espera. */
@@ -671,6 +681,7 @@
           <span class="text-[#B84A39]">✖ <span id="play-missed">0</span></span>
           <span id="play-queue-chip" title="Clientes esperando na fila do balcão">🚶 Fila: <span id="play-queue">0</span></span>
           <span id="tv-broken-chip" class="hidden text-[#B84A39]">📺 TV quebrada! Toque na TV</span>
+          <span id="paused-chip" class="hidden text-[#B84A39]">⏸ PAUSADO</span>
         </div>
       </div>
 
@@ -708,6 +719,9 @@
         <button data-speed="1" class="speed-btn ink-btn px-2.5 py-1 text-xs font-bold bg-[#E5A93C]">1x</button>
         <button data-speed="2" class="speed-btn ink-btn px-2.5 py-1 text-xs font-bold bg-[#FFFBF0]">2x</button>
         <button data-speed="4" class="speed-btn ink-btn px-2.5 py-1 text-xs font-bold bg-[#FFFBF0]">4x</button>
+        <!-- Pausa da simulação (card #42): congela o relógio, os clientes,
+             a fila e o vídeo do dia; o botão vira CONTINUAR para retomar. -->
+        <button id="btn-pause" class="ink-btn px-2.5 py-1 text-xs font-bold bg-[#FFFBF0]">⏸ PAUSAR</button>
       </div>
 
       <button id="btn-end-day" class="pointer-events-auto ink-btn bg-[#B84A39] text-[#FFFBF0] px-4 py-2 text-xs sm:text-sm font-bold">
@@ -1474,6 +1488,10 @@
       let activeBranchFilter = 'all';
       let cart = {};
       let isRunning = false;
+      // Pausa da simulação (card #42 — Botão de pausar simulação): com
+      // simPaused, o intervalo de ticks fica parado (relógio, clientes,
+      // fila e paciência congelam) e o vídeo do dia fica pausado junto.
+      let simPaused = false;
       let simSpeed = 1;
       // Ritmo do expediente (card #40 — Diminuir velocidade do expediente):
       // era 80ms por tick e o dia em 1x durava só 24s, rápido demais para
@@ -1652,6 +1670,43 @@
       function pauseDayVideo() {
         const v = document.getElementById('day-video');
         if (v) v.pause();
+      }
+      function resumeDayVideo() {
+        const v = document.getElementById('day-video');
+        if (!v) return;
+        v.playbackRate = dayVideoRate();
+        const pr = v.play();
+        if (pr && pr.catch) pr.catch(() => {});
+      }
+
+      // Pausa da simulação (card #42 — Botão de pausar simulação): congela
+      // o relógio, os clientes, a fila e o vídeo do dia; retomar recria o
+      // intervalo de ticks e dá play no vídeo de onde ele parou. O selo
+      // "PAUSADO" no HUD e o botão virando CONTINUAR mostram o estado.
+      function updatePauseUI() {
+        const btn = document.getElementById('btn-pause');
+        const chip = document.getElementById('paused-chip');
+        const screen = document.getElementById('screen-play');
+        if (btn) {
+          btn.textContent = simPaused ? '▶ CONTINUAR' : '⏸ PAUSAR';
+          btn.classList.toggle('bg-[#E5A93C]', simPaused);
+          btn.classList.toggle('bg-[#FFFBF0]', !simPaused);
+        }
+        if (chip) chip.classList.toggle('hidden', !simPaused);
+        if (screen) screen.classList.toggle('sim-paused', simPaused);
+      }
+      function togglePause() {
+        if (!isRunning) return;
+        if (simPaused) {
+          simPaused = false;
+          simTimer = setInterval(tickSimulation, TICK_MS);
+          resumeDayVideo();
+        } else {
+          simPaused = true;
+          clearInterval(simTimer);
+          pauseDayVideo();
+        }
+        updatePauseUI();
       }
 
       // Mídia em base64: o conector do GitHub só envia arquivos de texto, então
@@ -2728,6 +2783,10 @@
         const c = { id: cidSeq++, el, item, arch, isRain, isRegular: !!regular, isExigent, exigentFail, rageLevel: 0, complainedQueue: false, x: startX, targetX, state: 'entering', waitTicks: 0, counterTicks: 0, watchTicks: 0, servedAtWindow: false, seat: seatIdx, exitX: fromLeft ? 112 : -12 };
         if (seatIdx >= 0) TABLE_SEATS[seatIdx].takenBy = c.id;
         el.addEventListener('click', () => {
+          // Pausa da simulação (card #42): com o expediente pausado, o
+          // toque para atender na hora também espera — a pausa congela
+          // a simulação, não só o relógio.
+          if (simPaused) return;
           if (c.state === 'waiting' || c.state === 'atCounter') serveCustomer(c, true);
         });
         activeCustomers.push(c);
@@ -3183,6 +3242,7 @@
       function startDay() {
         if (isRunning) return;
         isRunning = true;
+        simPaused = false;
         tvBroken = false;
         const tvChip = document.getElementById('tv-broken-chip');
         if (tvChip) tvChip.classList.add('hidden');
@@ -3204,6 +3264,7 @@
         document.getElementById('play-queue').textContent = '0';
         showScreen('play');
         updateHUD();
+        updatePauseUI();
         startDayVideo();
         simTimer = setInterval(tickSimulation, TICK_MS);
       }
@@ -3244,6 +3305,8 @@
         pauseDayVideo();
         clearInterval(simTimer);
         isRunning = false;
+        simPaused = false;
+        updatePauseUI();
         tvBroken = false;
         const tvChipEnd = document.getElementById('tv-broken-chip');
         if (tvChipEnd) tvChipEnd.classList.add('hidden');
@@ -3419,6 +3482,9 @@
       });
       document.getElementById('btn-end-day').addEventListener('click', endDay);
 
+      // Pausa da simulação (card #42).
+      document.getElementById('btn-pause').addEventListener('click', togglePause);
+
       document.getElementById('btn-next-day').addEventListener('click', () => {
         updateHUD();
         showSubscreen('home');
@@ -3472,6 +3538,9 @@
         spawnCustomer: () => spawnCustomer(),
         startDay: () => startDay(),
         endDay: () => endDay(),
+        // Pausa da simulação (card #42): inspeção do expediente em testes.
+        isPaused: () => simPaused,
+        togglePause: () => togglePause(),
         getDailySalaries: () => dailySalaries(),
         getSalaries: () => ({ ...SALARIES }),
         getHiredStaff: () => hiredStaff(),
