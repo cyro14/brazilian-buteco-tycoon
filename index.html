@@ -157,6 +157,11 @@
        não suportar cqw, as classes fixas do Tailwind continuam valendo. */
     #customers-layer svg { width: 5.5cqw; height: auto; }
     #customers-layer .umbrella-svg { width: 8cqw; height: auto; }
+    /* Arte nova dos clientes (2026-12-26): o recorte em aquarela tem a
+       mesma altura do chibi SVG (viewBox 44x62 a 5,5cqw de largura =
+       7,75cqw de altura); as classes h-14/sm:h-16 do Tailwind no <img>
+       ficam como piso quando o navegador não suporta cqw. */
+    #customers-layer .arch-img { height: 7.75cqw; width: auto; }
 
     @keyframes waitPulse {
       0%, 100% { transform: scale(1); }
@@ -976,14 +981,9 @@
       </g>
       <g class="upg-visual-garcom customer-idle" style="animation-delay:0.3s" opacity="0">
         <g transform="translate(508, 348)">
-          <rect x="2" y="26" width="6" height="20" rx="2" fill="#2C221E" stroke="#2C221E" stroke-width="1.5" />
-          <rect x="14" y="26" width="6" height="20" rx="2" fill="#2C221E" stroke="#2C221E" stroke-width="1.5" />
-          <rect x="0" y="8" width="22" height="20" rx="7" fill="#FFFBF0" stroke="#2C221E" stroke-width="2.5" />
-          <rect x="5" y="16" width="12" height="12" rx="2" fill="#3E7A4E" stroke="#2C221E" stroke-width="1.5" />
-          <circle cx="11" cy="2" r="9" fill="#F1C29B" stroke="#2C221E" stroke-width="2.5" />
-          <path d="M 2 2 A 9 9 0 0 1 20 2 Z" fill="#2C221E" />
-          <ellipse cx="30" cy="14" rx="9" ry="3" fill="#C2B097" stroke="#2C221E" stroke-width="1.8" />
-          <rect x="27" y="6" width="6" height="8" rx="1" fill="#E5A93C" stroke="#2C221E" stroke-width="1.5" />
+          <!-- Garçom: arte nova do dono (prancheta e óculos) -->
+          <ellipse class="prop-shadow" cx="18" cy="55" rx="16" ry="3" opacity="0.30" fill="#000" filter="url(#prop-shadow-blur)" />
+          <image class="prop-img-garcom" x="3" y="0" width="30" height="55" preserveAspectRatio="xMidYMid meet" />
         </g>
       </g>
       <g class="upg-visual-faxina customer-idle" style="animation-delay:0.8s" opacity="0">
@@ -1053,6 +1053,27 @@
           <ellipse cx="30" cy="16" rx="9" ry="3" fill="#C2B097" stroke="#2C221E" stroke-width="1.8" />
           <rect x="24" y="8" width="5" height="8" rx="1" fill="#E5A93C" stroke="#2C221E" stroke-width="1.5" />
           <rect x="31" y="8" width="5" height="8" rx="1" fill="#B84A39" stroke="#2C221E" stroke-width="1.5" />
+        </g>
+      </g>
+      <g class="upg-visual-barman customer-idle" style="animation-delay:0.5s" opacity="0">
+        <g transform="translate(160, 236)">
+          <!-- Barman: arte nova do dono (gravata borboleta, coqueteleira) -->
+          <ellipse class="prop-shadow" cx="15" cy="55" rx="15" ry="3" opacity="0.30" fill="#000" filter="url(#prop-shadow-blur)" />
+          <image class="prop-img-barman" x="0" y="0" width="30" height="55" preserveAspectRatio="xMidYMid meet" />
+        </g>
+      </g>
+      <g class="upg-visual-seguranca customer-idle" style="animation-delay:0.9s" opacity="0">
+        <g transform="translate(40, 348)">
+          <!-- Segurança: arte nova do dono (camisa preta, óculos escuros) -->
+          <ellipse class="prop-shadow" cx="17" cy="58" rx="17" ry="3.5" opacity="0.30" fill="#000" filter="url(#prop-shadow-blur)" />
+          <image class="prop-img-seguranca" x="0" y="0" width="34" height="60" preserveAspectRatio="xMidYMid meet" />
+        </g>
+      </g>
+      <g class="upg-visual-musico customer-idle" style="animation-delay:1.5s" opacity="0">
+        <g transform="translate(758, 333)">
+          <!-- Músico da casa: arte nova do dono (chapéu, violão) — em cima do palco, ao lado do microfone -->
+          <ellipse class="prop-shadow" cx="15" cy="55" rx="15" ry="3" opacity="0.30" fill="#000" filter="url(#prop-shadow-blur)" />
+          <image class="prop-img-musico" x="0" y="0" width="30" height="55" preserveAspectRatio="xMidYMid meet" />
         </g>
       </g>
       <g class="upg-visual-sinuca" opacity="0">
@@ -1258,6 +1279,9 @@
         { id: 'faxineiro', branch: 'equipe', icon: '🧹', name: 'Faxineiro', desc: 'Mantém o bar limpinho: +satisfação a cada atendimento e menos reclamação quando um cliente é perdido. Salário: R$ 8/dia.', cost: 150, requires: ['garcom_novo'], x: 745, y: 542 },
         { id: 'fiado', branch: 'equipe', icon: '📒', name: 'Fiado do Zé', desc: 'Destrava o Fiado do Zé: freguês satisfeito consome agora e paga amanhã. +movimento e +satisfação (ligue na tela inicial).', cost: 260, requires: ['garcom'], x: 745, y: 642 },
         { id: 'fregues', branch: 'equipe', icon: '⭐', name: 'Freguês Fiel', desc: 'Freguês satisfeito vira habitué e volta no dia seguinte com pedido maior e mais paciência. Requer Fiado do Zé.', cost: 240, requires: ['fiado'], x: 745, y: 742 },
+        { id: 'barman', branch: 'equipe', icon: '🍸', name: 'Barman', desc: 'Especialista em bebidas: a caipirinha fica pronta 30% mais rápido e +0,4 de satisfação ao servir cerveja ou caipirinha. Salário: R$ 14/dia.', cost: 280, requires: ['garcom_novo'], x: 745, y: 842 },
+        { id: 'seguranca', branch: 'equipe', icon: '💪', name: 'Segurança', desc: 'Em noites de show e Dia de Jogo, clientes impacientes esperam 50% mais tempo antes de ir embora bravos. Salário: R$ 15/dia.', cost: 300, requires: ['garcom'], x: 745, y: 942 },
+        { id: 'musico', branch: 'equipe', icon: '🎸', name: 'Músico da Casa', desc: 'O show ao vivo ganha alma: +0,8 de satisfação enquanto o show rola e +10% de movimento nas noites de show. Salário: R$ 18/dia.', cost: 350, requires: ['show'], x: 745, y: 1042 },
 
         // 5. Ramo Entretenimento (GDD §8)
         { id: 'sinuca', branch: 'entretenimento', icon: '🎱', name: 'Sinuca', desc: 'Mesa de sinuca na calçada: gera R$ 14 de renda por hora enquanto o bar está aberto.', cost: 300, requires: [], x: 965, y: 42 },
@@ -1284,7 +1308,10 @@
         garcom: 17,       // Garçom Mestre
         autocompra: 23,   // Gerente de Compras
         garcom_novo: 9,   // Garçom
-        faxineiro: 8      // Faxineiro
+        faxineiro: 8,     // Faxineiro
+        barman: 14,       // Barman
+        seguranca: 15,    // Segurança
+        musico: 18        // Músico da Casa
       };
 
       function hiredStaff() { return Object.keys(SALARIES).filter(id => hasUpgrade(id)); }
@@ -1309,13 +1336,13 @@
 
       const CUSTOMER_ARCHETYPES = [
         { name: 'Seu Raimundo', type: 0 },
-        { name: 'Bia (Estudante)', type: 1 },
+        { name: 'Bia (Estudante)', img: 'arch-bia', type: 1 },
         { name: 'Lucas (Motoboy)', type: 2 },
-        { name: 'Jão (Vizinho)', type: 3 },
+        { name: 'Jão (Vizinho)', img: 'arch-jao', type: 3 },
         { name: 'Dona Neide', type: 1 },
-        { name: 'Tião (Futebol)', type: 0 },
+        { name: 'Tião (Futebol)', img: 'arch-tiao', type: 0 },
         { name: 'Rafa (Entregador)', type: 2 },
-        { name: 'Pedro (Turma)', type: 3 },
+        { name: 'Pedro (Turma)', img: 'arch-pedro', type: 3 },
         // Novos arquétipos (2026-12-25): campos de comportamento opcionais —
         // fav (item favorito), items (só esses itens), patience (× paciência),
         // heat (impaciente no calor), priceTol (× tolerância a preço),
@@ -1326,26 +1353,26 @@
         // calm (acalma o bar), sinucaFan (prefere mesa com sinuca),
         // seatPref (prefere sentar), stay (× tempo assistindo TV na mesa),
         // thought (pensamento ao ser bem atendido).
-        { name: 'Seu Antônio', type: 0, fav: 'beer', patience: 1.6, paydayTip: 3, thought: 'Cerveja gelada e o dominó... dia perfeito.' },
-        { name: 'Seu Joaquim', type: 0, fav: 'beer', tip: 1, thought: 'Feira vendida, agora é hora da gelada!' },
-        { name: 'Mestre Dinho', type: 0, fav: 'beer', showBoost: true, thought: 'Se tiver samba, eu canto a noite toda!' },
-        { name: 'Sônia', type: 1, fav: 'drink', priceTol: 1.25, thought: 'Depois de um dia de aula, mereço essa caipirinha.' },
-        { name: 'Dona Cida', type: 1, fav: 'drink', thought: 'Menina, você não sabe o que eu ouvi hoje no bairro...' },
-        { name: 'Dona Marlene', type: 1, fav: 'beer', stay: 2, pop: 1, thought: 'A turma do bingo chegou! Pode trazer mais uma rodada!' },
+        { name: 'Seu Antônio', img: 'arch-seu-antonio', type: 0, fav: 'beer', patience: 1.6, paydayTip: 3, thought: 'Cerveja gelada e o dominó... dia perfeito.' },
+        { name: 'Seu Joaquim', img: 'arch-seu-joaquim', type: 0, fav: 'beer', tip: 1, thought: 'Feira vendida, agora é hora da gelada!' },
+        { name: 'Mestre Dinho', img: 'arch-mestre-dinho', type: 0, fav: 'beer', showBoost: true, thought: 'Se tiver samba, eu canto a noite toda!' },
+        { name: 'Sônia', img: 'arch-sonia', type: 1, fav: 'drink', priceTol: 1.25, thought: 'Depois de um dia de aula, mereço essa caipirinha.' },
+        { name: 'Dona Cida', img: 'arch-dona-cida', type: 1, fav: 'drink', thought: 'Menina, você não sabe o que eu ouvi hoje no bairro...' },
+        { name: 'Dona Marlene', img: 'arch-dona-marlene', type: 1, fav: 'beer', stay: 2, pop: 1, thought: 'A turma do bingo chegou! Pode trazer mais uma rodada!' },
         { name: 'Diego', type: 2, fav: 'beer', patience: 0.55, thought: 'Tô na correria, me vê uma gelada rapidinho!' },
         { name: 'Marcos', type: 2, fav: 'beer', patience: 0.7, heat: true, thought: 'Com esse calor, só uma trincando pra aguentar!' },
         { name: 'Sargento Rocha', type: 2, items: ['coffee_coado', 'coffee_expresso', 'coffee_pingado'], patience: 1.3, calm: true, thought: 'Só um cafezinho e sigo o plantão, Zé.' },
-        { name: 'Gabriel', type: 3, fav: 'beer', priceTol: 0.7, thought: 'Divide esse litrão com a gente, tá caro pra estudante!' },
-        { name: 'Kauã', type: 3, items: ['juice_laranja', 'juice_limao', 'juice_maracuja', 'soda_cola', 'soda_guarana', 'soda_laranja', 'food'], patience: 1.2, thought: 'Depois do rolê, um suco gelado cai bem!' },
-        { name: 'Ju e Léo', type: 3, fav: 'combo', stay: 2, tip: 2, thought: 'O combo pra dois, por favor! Hoje é noite de casal.' },
-        { name: 'Torcedor', type: 4, fav: 'combo', tvNeeded: true, thought: 'É DIA DE JOGO! Bora, Brasil!' },
-        { name: 'Dr. Almeida', type: 5, exigent: true, tip: 5, priceTol: 1.3, thought: 'Um bar à altura do bairro, finalmente.' },
-        { name: 'Turista Gringo', type: 6, fav: 'drink', tip: 4, priceTol: 1.4, thought: 'Best caipirinha in Brazil! I love this place!' },
-        { name: 'Pastor Elias', type: 7, items: ['juice_laranja', 'juice_limao', 'juice_maracuja', 'coffee_coado', 'coffee_expresso', 'coffee_pingado'], patience: 1.4, thought: 'Um suco e um café, que Deus abençoe esse bar.' },
-        { name: 'Larissa', type: 8, fav: 'drink', pop: 3, thought: 'Postei o bar nos stories, já já lota aqui! 📸' },
-        { name: 'Seu Tonho', type: 9, fav: 'beer', tip: 1, thought: 'Amendoim fresquinho, freguês! Quer um pacotinho?' },
-        { name: 'Campeão de Sinuca', type: 10, fav: 'beer', seatPref: true, sinucaFan: true, thought: 'Depois dessa gelada, vou dar uma surra na sinuca!' },
-        { name: 'Zé Calote', type: 11, fav: 'beer', patience: 1.1, fiadoCalote: true, thought: 'Anota aí no caderno, Zé, depois eu acerto!' }
+        { name: 'Gabriel', img: 'arch-gabriel', type: 3, fav: 'beer', priceTol: 0.7, thought: 'Divide esse litrão com a gente, tá caro pra estudante!' },
+        { name: 'Kauã', img: 'arch-kaua', type: 3, items: ['juice_laranja', 'juice_limao', 'juice_maracuja', 'soda_cola', 'soda_guarana', 'soda_laranja', 'food'], patience: 1.2, thought: 'Depois do rolê, um suco gelado cai bem!' },
+        { name: 'Ju e Léo', img: 'arch-ju-e-leo', type: 3, fav: 'combo', stay: 2, tip: 2, thought: 'O combo pra dois, por favor! Hoje é noite de casal.' },
+        { name: 'Torcedor', img: 'arch-torcedor', type: 4, fav: 'combo', tvNeeded: true, thought: 'É DIA DE JOGO! Bora, Brasil!' },
+        { name: 'Dr. Almeida', img: 'arch-dr-almeida', type: 5, exigent: true, tip: 5, priceTol: 1.3, thought: 'Um bar à altura do bairro, finalmente.' },
+        { name: 'Turista Gringo', img: 'arch-turista-gringo', type: 6, fav: 'drink', tip: 4, priceTol: 1.4, thought: 'Best caipirinha in Brazil! I love this place!' },
+        { name: 'Pastor Elias', img: 'arch-pastor-elias', type: 7, items: ['juice_laranja', 'juice_limao', 'juice_maracuja', 'coffee_coado', 'coffee_expresso', 'coffee_pingado'], patience: 1.4, thought: 'Um suco e um café, que Deus abençoe esse bar.' },
+        { name: 'Larissa', img: 'arch-larissa', type: 8, fav: 'drink', pop: 3, thought: 'Postei o bar nos stories, já já lota aqui! 📸' },
+        { name: 'Seu Tonho', img: 'arch-seu-tonho', type: 9, fav: 'beer', tip: 1, thought: 'Amendoim fresquinho, freguês! Quer um pacotinho?' },
+        { name: 'Campeão de Sinuca', img: 'arch-campeao-sinuca', type: 10, fav: 'beer', seatPref: true, sinucaFan: true, thought: 'Depois dessa gelada, vou dar uma surra na sinuca!' },
+        { name: 'Zé Calote', img: 'arch-ze-calote', type: 11, fav: 'beer', patience: 1.1, fiadoCalote: true, thought: 'Anota aí no caderno, Zé, depois eu acerto!' }
       ];
 
       const DEFAULT_STATE = {
@@ -1492,6 +1519,15 @@
         `;
       }
 
+      // Arte nova dos clientes (2026-12-26): arquetipos com imagem usam o
+      // recorte do dono; os 7 sem arte (Seu Raimundo, Lucas, Dona Neide,
+      // Rafa, Diego, Marcos, Sargento Rocha) caem no chibi SVG por paleta.
+      function archVisual(arch) {
+        const key = arch && arch.img;
+        if (key && propImageURLs[key]) return `<img src="${propImageURLs[key]}" alt="" class="arch-img h-14 sm:h-16 w-auto drop-shadow-sm block" data-arch="${key}" draggable="false" />`;
+        return getChibiSVG(arch ? arch.type : 0);
+      }
+
       let state = loadState();
 
       // Dinheiro infinito (teste): só da sessão, não vai pro save.
@@ -1550,7 +1586,7 @@
       }
       function prepTime(item) {
         if (item === 'beer') return 2;
-        if (item === 'drink') return 6;
+        if (item === 'drink') return hasUpgrade('barman') ? 4 : 6; // Barman: caipirinha 30% mais rápida (6 → 4)
         if (item === 'food') return foodPrepTicks();
         if (item === 'combo') return 2 + foodPrepTicks();
         if (item.startsWith('soda_')) return 2;
@@ -1774,7 +1810,32 @@
           ['assets/prop-arcade.png.b64', 'prop-img-arcade'],
           ['assets/prop-palco.png.b64', 'prop-img-palco'],
           ['assets/prop-quadro.png.b64', 'prop-img-quadro'],
-          ['assets/prop-caramelo.png.b64', 'prop-img-caramelo']
+          ['assets/prop-caramelo.png.b64', 'prop-img-caramelo'],
+          ['assets/arch-gabriel.png.b64', 'arch-gabriel'],
+          ['assets/arch-kaua.png.b64', 'arch-kaua'],
+          ['assets/arch-ju-e-leo.png.b64', 'arch-ju-e-leo'],
+          ['assets/arch-larissa.png.b64', 'arch-larissa'],
+          ['assets/arch-seu-tonho.png.b64', 'arch-seu-tonho'],
+          ['assets/arch-campeao-sinuca.png.b64', 'arch-campeao-sinuca'],
+          ['assets/arch-ze-calote.png.b64', 'arch-ze-calote'],
+          ['assets/arch-torcedor.png.b64', 'arch-torcedor'],
+          ['assets/arch-dr-almeida.png.b64', 'arch-dr-almeida'],
+          ['assets/arch-turista-gringo.png.b64', 'arch-turista-gringo'],
+          ['assets/arch-pastor-elias.png.b64', 'arch-pastor-elias'],
+          ['assets/arch-sonia.png.b64', 'arch-sonia'],
+          ['assets/arch-dona-cida.png.b64', 'arch-dona-cida'],
+          ['assets/arch-dona-marlene.png.b64', 'arch-dona-marlene'],
+          ['assets/arch-seu-antonio.png.b64', 'arch-seu-antonio'],
+          ['assets/arch-seu-joaquim.png.b64', 'arch-seu-joaquim'],
+          ['assets/arch-mestre-dinho.png.b64', 'arch-mestre-dinho'],
+          ['assets/arch-bia.png.b64', 'arch-bia'],
+          ['assets/arch-jao.png.b64', 'arch-jao'],
+          ['assets/arch-tiao.png.b64', 'arch-tiao'],
+          ['assets/arch-pedro.png.b64', 'arch-pedro'],
+          ['assets/staff-garcom.png.b64', 'prop-img-garcom'],
+          ['assets/staff-barman.png.b64', 'prop-img-barman'],
+          ['assets/staff-seguranca.png.b64', 'prop-img-seguranca'],
+          ['assets/staff-musico.png.b64', 'prop-img-musico']
         ].forEach(([path, cls]) => {
           loadB64Asset(path, 'image/png').then(url => {
             if (!url) return;
@@ -1863,6 +1924,9 @@
         document.querySelectorAll('.upg-visual-sobrinho').forEach(el => el.setAttribute('opacity', hasUpgrade('sobrinho') ? '1' : '0'));
         document.querySelectorAll('.upg-visual-chapeiro').forEach(el => el.setAttribute('opacity', hasUpgrade('chapeiro') ? '1' : '0'));
         document.querySelectorAll('.upg-visual-garcommestre').forEach(el => el.setAttribute('opacity', hasUpgrade('garcom') ? '1' : '0'));
+        document.querySelectorAll('.upg-visual-barman').forEach(el => el.setAttribute('opacity', hasUpgrade('barman') ? '1' : '0'));
+        document.querySelectorAll('.upg-visual-seguranca').forEach(el => el.setAttribute('opacity', hasUpgrade('seguranca') ? '1' : '0'));
+        document.querySelectorAll('.upg-visual-musico').forEach(el => el.setAttribute('opacity', hasUpgrade('musico') ? '1' : '0'));
         document.querySelectorAll('.upg-visual-quadro').forEach(el => el.setAttribute('opacity', hasUpgrade('quadro_time') ? '1' : '0'));
         document.querySelectorAll('.upg-visual-planta').forEach(el => el.setAttribute('opacity', hasUpgrade('planta') ? '1' : '0'));
         document.querySelectorAll('.upg-visual-neon').forEach(el => el.setAttribute('opacity', hasUpgrade('neon') ? '1' : '0'));
@@ -2430,6 +2494,15 @@
         }));
       }
 
+      // Opinioes: a carinha do pensamento usa a arte nova quando o
+      // arquetipo tem (busca pelo nome; o pensamento guarda nome + type).
+      function thoughtVisual(t) {
+        const a = CUSTOMER_ARCHETYPES.find(x => x.name === t.name);
+        const key = a && a.img;
+        if (key && propImageURLs[key]) return `<img src="${propImageURLs[key]}" alt="" class="h-11 w-auto object-contain" data-arch="${key}" draggable="false" />`;
+        return `<div class="scale-[0.68] origin-center">${getChibiSVG(t.type || 0)}</div>`;
+      }
+
       function renderOpinioes() {
         seedInitialThoughts();
         const summaryEl = document.getElementById('thoughts-summary');
@@ -2487,7 +2560,7 @@
               return `
                 <div class="bg-[#FFFBF0] border-2 border-[#2C221E] rounded-xl p-2 flex items-center gap-2.5">
                   <div class="w-10 h-11 shrink-0 flex items-center justify-center bg-[#E8DAC0] border border-[#2C221E] rounded-lg overflow-hidden">
-                    <div class="scale-[0.68] origin-center">${getChibiSVG(t.type || 0)}</div>
+                    ${thoughtVisual(t)}
                   </div>
                   <div class="flex-1 min-w-0">
                     <div class="flex items-center justify-between gap-2">
@@ -2572,6 +2645,7 @@
         if (hasUpgrade('mesas')) f *= 1.3;
         if (tvWorks()) f *= 1.2;
         if (hasUpgrade('show')) f *= 1.35;
+        if (hasUpgrade('musico') && hasUpgrade('show')) f *= 1.10; // Músico da Casa: +10% nas noites de show
         if (hasUpgrade('arcade')) f *= 1.05;
         if (hasUpgrade('neon')) f *= 1.05;
         if (hasUpgrade('quadro_time')) f *= 1.03;
@@ -2670,6 +2744,9 @@
         const base = hasUpgrade('sobrinho') ? 4 : 10;
         return base + Math.ceil(prepTime(item || 'beer') / 2);
       }
+      // Noite de show (Barman/Segurança/Músico): o show rola toda noite
+      // quando comprado; Dia de Jogo do Brasil também é noite de show.
+      function isShowNight() { return hasUpgrade('show') || (state.event && state.event.id === 'jogo'); }
       // Paciência de quem espera: freguês fiel tem mais, exigente tem pouca.
       // Arquétipos podem ter paciência própria (arch.patience) e o pedreiro
       // (arch.heat) perde ainda mais paciência no calor.
@@ -2678,6 +2755,7 @@
         if (c.arch.heat && state.weather && state.weather.id === 'calor') p = Math.ceil(p * 0.6);
         if (c.isRegular) p = Math.ceil(p * 1.5);
         if (c.isExigent) p = Math.max(6, Math.ceil(p * 0.55));
+        if (hasUpgrade('seguranca') && isShowNight()) p = Math.ceil(p * 1.5); // Segurança: noite de show / Dia de Jogo, o impaciente espera 50% mais
         return Math.ceil(p);
       }
       // Mostra a irritação de quem espera: 😠 na metade da paciência, 😤
@@ -2749,7 +2827,7 @@
         el.innerHTML = `
           <div class="flex flex-col items-center customer-walk">
             ${isRain ? getUmbrellaSVG(umbColor) : ''}
-            ${getChibiSVG(arch.type)}
+            ${archVisual(arch)}
           </div>
         `;
         layer.appendChild(el);
@@ -2836,7 +2914,7 @@
             </div>
             <div class="patience-bar" title="Paciência do cliente"><span class="patience-fill"></span></div>
             ${isRain ? getUmbrellaSVG(umbColor) : ''}
-            ${getChibiSVG(arch.type)}
+            ${archVisual(arch)}
           </div>
         `;
         layer.appendChild(el);
@@ -2921,7 +2999,7 @@
           const total = (price * bonusMult) + (manualBonus ? 1.5 : 0) + (c.isRegular ? 2 : 0) + (c.isExigent ? 3 : 0) + (c.arch.tip || 0) + (c.arch.paydayTip && state.event && state.event.id === 'sexta' ? c.arch.paydayTip : 0); // exigente satisfeito deixa R$ 3,00 de gorjeta; arquétipos podem ter gorjeta própria (e extra na sexta de pagamento)
           const rainToldoBonus = (c.isRain && hasUpgrade('toldo')) ? 1.2 : 0;
           const decorCount = ['quadro_time', 'planta', 'neon'].filter(id => hasUpgrade(id)).length;
-          state.satisfaction = Math.min(100, state.satisfaction + (hasUpgrade('mesas') ? 1.6 : 0.9) + (hasUpgrade('banquinhos') ? 0.5 : 0) + (hasUpgrade('show') ? 0.8 : 0) + (hasUpgrade('faxineiro') ? 0.6 : 0) + decorCount * 0.3 + rainToldoBonus + BAR_LEVELS[state.barLevel || 0].sat + (hasUpgrade('fiado') && state.fiadoOn ? 0.2 : 0) + (c.isExigent ? 1 : 0) + (c.servedAtWindow ? -0.4 : 0) + (c.arch.showBoost && hasUpgrade('show') ? 1.5 : 0) + (c.arch.calm ? 1 : 0) + (c.arch.sinucaFan && hasUpgrade('sinuca') ? 0.5 : 0)); // pedir na janela cansa: um tico menos de satisfação; Mestre Dinho anima com show, Sargento acalma o bar, Campeão curte a sinuca
+          state.satisfaction = Math.min(100, state.satisfaction + (hasUpgrade('mesas') ? 1.6 : 0.9) + (hasUpgrade('banquinhos') ? 0.5 : 0) + (hasUpgrade('show') ? 0.8 : 0) + (hasUpgrade('faxineiro') ? 0.6 : 0) + decorCount * 0.3 + rainToldoBonus + BAR_LEVELS[state.barLevel || 0].sat + (hasUpgrade('fiado') && state.fiadoOn ? 0.2 : 0) + (c.isExigent ? 1 : 0) + (c.servedAtWindow ? -0.4 : 0) + (c.arch.showBoost && hasUpgrade('show') ? 1.5 : 0) + (c.arch.calm ? 1 : 0) + (c.arch.sinucaFan && hasUpgrade('sinuca') ? 0.5 : 0) + (hasUpgrade('barman') && (c.item === 'beer' || c.item === 'drink') ? 0.4 : 0) + (hasUpgrade('musico') && hasUpgrade('show') ? 0.8 : 0)); // pedir na janela cansa: um tico menos de satisfação; Mestre Dinho anima com show, Sargento acalma o bar, Campeão curte a sinuca; Barman agrada com bebida, Músico anima o show
           // Fiado do Zé: freguês satisfeito consome agora e paga amanhã.
           // Zé Calote pede fiado com muito mais frequência e o fiado dele
           // tem risco de virar calote no acerto do dia seguinte.
@@ -3588,6 +3666,7 @@
         getTrafficFactor: () => getTrafficFactor(),
         getBarLevel: () => state.barLevel,
         getBarLevels: () => BAR_LEVELS,
+        getUpgradeTree: () => UPGRADES.map(u => ({ id: u.id, branch: u.branch, name: u.name, cost: u.cost, requires: (u.requires || []).slice(), reqMode: u.reqMode || 'all', x: u.x, y: u.y })),
         // Clientes vivos (card #34): inspeção do expediente em testes.
         getActiveCustomers: () => activeCustomers.map(c => ({ name: c.arch.name, item: c.item, state: c.state, seat: c.seat, isExigent: c.isExigent, patience: patienceLimit(c), waitTicks: c.waitTicks, watchTicks: c.watchTicks, servedAtWindow: c.servedAtWindow, prep: prepTime(c.item) })),
         getPrepTime: (item) => prepTime(item),
