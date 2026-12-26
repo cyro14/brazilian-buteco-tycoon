@@ -1219,7 +1219,37 @@
         { name: 'Dona Neide', type: 1 },
         { name: 'Tião (Futebol)', type: 0 },
         { name: 'Rafa (Entregador)', type: 2 },
-        { name: 'Pedro (Turma)', type: 3 }
+        { name: 'Pedro (Turma)', type: 3 },
+        // Novos arquétipos (2026-12-25): campos de comportamento opcionais —
+        // fav (item favorito), items (só esses itens), patience (× paciência),
+        // heat (impaciente no calor), priceTol (× tolerância a preço),
+        // tip (gorjeta fixa), paydayTip (gorjeta extra na sexta de pagamento),
+        // exigent (sempre exigente), tvNeeded (Dia de Jogo exige TV ligada),
+        // fiadoCalote (pede fiado com frequência e com risco de calote),
+        // pop (popularidade ganha ao ser atendido), showBoost (anima com show),
+        // calm (acalma o bar), sinucaFan (prefere mesa com sinuca),
+        // seatPref (prefere sentar), stay (× tempo assistindo TV na mesa),
+        // thought (pensamento ao ser bem atendido).
+        { name: 'Seu Antônio', type: 0, fav: 'beer', patience: 1.6, paydayTip: 3, thought: 'Cerveja gelada e o dominó... dia perfeito.' },
+        { name: 'Seu Joaquim', type: 0, fav: 'beer', tip: 1, thought: 'Feira vendida, agora é hora da gelada!' },
+        { name: 'Mestre Dinho', type: 0, fav: 'beer', showBoost: true, thought: 'Se tiver samba, eu canto a noite toda!' },
+        { name: 'Sônia', type: 1, fav: 'drink', priceTol: 1.25, thought: 'Depois de um dia de aula, mereço essa caipirinha.' },
+        { name: 'Dona Cida', type: 1, fav: 'drink', thought: 'Menina, você não sabe o que eu ouvi hoje no bairro...' },
+        { name: 'Dona Marlene', type: 1, fav: 'beer', stay: 2, pop: 1, thought: 'A turma do bingo chegou! Pode trazer mais uma rodada!' },
+        { name: 'Diego', type: 2, fav: 'beer', patience: 0.55, thought: 'Tô na correria, me vê uma gelada rapidinho!' },
+        { name: 'Marcos', type: 2, fav: 'beer', patience: 0.7, heat: true, thought: 'Com esse calor, só uma trincando pra aguentar!' },
+        { name: 'Sargento Rocha', type: 2, items: ['food'], patience: 1.3, calm: true, thought: 'Tudo tranquilo por aqui, Zé. Continua assim.' },
+        { name: 'Gabriel', type: 3, fav: 'beer', priceTol: 0.7, thought: 'Divide esse litrão com a gente, tá caro pra estudante!' },
+        { name: 'Kauã', type: 3, items: ['food'], patience: 1.2, thought: 'Depois do rolê, um petisco cai bem!' },
+        { name: 'Ju e Léo', type: 3, fav: 'combo', stay: 2, tip: 2, thought: 'O combo pra dois, por favor! Hoje é noite de casal.' },
+        { name: 'Torcedor', type: 4, fav: 'combo', tvNeeded: true, thought: 'É DIA DE JOGO! Bora, Brasil!' },
+        { name: 'Dr. Almeida', type: 5, exigent: true, tip: 5, priceTol: 1.3, thought: 'Um bar à altura do bairro, finalmente.' },
+        { name: 'Turista Gringo', type: 6, fav: 'drink', tip: 4, priceTol: 1.4, thought: 'Best caipirinha in Brazil! I love this place!' },
+        { name: 'Pastor Elias', type: 7, items: ['food'], patience: 1.4, thought: 'Que Deus abençoe esse bar e essa família.' },
+        { name: 'Larissa', type: 8, fav: 'drink', pop: 3, thought: 'Postei o bar nos stories, já já lota aqui! 📸' },
+        { name: 'Seu Tonho', type: 9, fav: 'beer', tip: 1, thought: 'Amendoim fresquinho, freguês! Quer um pacotinho?' },
+        { name: 'Campeão de Sinuca', type: 10, fav: 'beer', seatPref: true, sinucaFan: true, thought: 'Depois dessa gelada, vou dar uma surra na sinuca!' },
+        { name: 'Zé Calote', type: 11, fav: 'beer', patience: 1.1, fiadoCalote: true, thought: 'Anota aí no caderno, Zé, depois eu acerto!' }
       ];
 
       const DEFAULT_STATE = {
@@ -1228,6 +1258,7 @@
         barLevel: 0,
         fiadoOn: false,
         fiadoPending: 0,
+        fiadoCaloteRisk: false,
         nextDayRegulars: [],
         todayRegulars: [],
         regularCooldown: {},
@@ -1326,23 +1357,41 @@
           { shirt: '#F5ECD7', pants: '#C8B08A', hair: '#7D746B', skin: '#E9B490', extra: 'mustache' },
           { shirt: '#F7E7C6', pants: '#5B8BB4', hair: '#4A3123', skin: '#C68C63', extra: 'bag' },
           { shirt: '#90887A', pants: '#4A4642', hair: '#2C221E', skin: '#F0C0A0', extra: 'helmet' },
-          { shirt: '#3E7A4E', pants: '#3A3A38', hair: '#3B281E', skin: '#D49A6E', extra: 'none' }
+          { shirt: '#3E7A4E', pants: '#3A3A38', hair: '#3B281E', skin: '#D49A6E', extra: 'none' },
+          // Novos visuais (2026-12-25): Torcedor, Dr. Almeida, Turista,
+          // Pastor Elias, Larissa, Seu Tonho, Campeão de Sinuca, Zé Calote.
+          { shirt: '#F2C200', pants: '#2E7D32', hair: '#2C221E', skin: '#E9B490', extra: 'cap', extraColor: '#2E7D32' },
+          { shirt: '#4A4A4A', pants: '#2C2C2C', hair: '#9A9A9A', skin: '#E9B490', extra: 'glasses' },
+          { shirt: '#E8B04B', pants: '#8A7A5A', hair: '#C89B3C', skin: '#F0C0A0', extra: 'safarihat', extraColor: '#C89B3C' },
+          { shirt: '#FFFBF0', pants: '#2C2C2C', hair: '#4A4A4A', skin: '#D49A6E', extra: 'tie' },
+          { shirt: '#E87AA0', pants: '#5B8BB4', hair: '#2C221E', skin: '#C68C63', extra: 'phone' },
+          { shirt: '#E5A93C', pants: '#4A4642', hair: '#7D746B', skin: '#E9B490', extra: 'cap', extraColor: '#B84A39' },
+          { shirt: '#5B9BD5', pants: '#3A3A38', hair: '#2C221E', skin: '#D49A6E', extra: 'cue' },
+          { shirt: '#8E6BA8', pants: '#3A3A38', hair: '#2C221E', skin: '#E9B490', extra: 'cap', extraColor: '#2C221E' }
         ];
         const p = palettes[type % palettes.length];
+        const headgear = p.extra === 'helmet'
+          ? `<path d="M 10 15 A 12 12 0 0 1 34 15 Z" fill="#8C8378" stroke="#2C221E" stroke-width="2"/>`
+          : p.extra === 'cap'
+          ? `<path d="M 11 13 A 11 11 0 0 1 33 13 Z" fill="${p.extraColor || '#3E7A4E'}" stroke="#2C221E" stroke-width="2"/><rect x="9" y="12" width="26" height="3.5" rx="1.75" fill="${p.extraColor || '#3E7A4E'}" stroke="#2C221E" stroke-width="1.5"/>`
+          : p.extra === 'safarihat'
+          ? `<ellipse cx="22" cy="9" rx="15" ry="3.5" fill="${p.extraColor || '#C89B3C'}" stroke="#2C221E" stroke-width="1.5"/><path d="M 14 9 A 8 8 0 0 1 30 9 Z" fill="${p.extraColor || '#C89B3C'}" stroke="#2C221E" stroke-width="1.5"/>`
+          : `<path d="M 11 12 Q 22 2 33 12 Q 32 5 22 4 Q 12 5 11 12 Z" fill="${p.hair}" stroke="#2C221E" stroke-width="1.5"/>`;
         return `
           <svg viewBox="0 0 44 62" class="w-10 h-14 sm:w-11 sm:h-16 drop-shadow-sm block">
             <rect x="14" y="42" width="7" height="14" rx="3" fill="${p.pants}" stroke="#2C221E" stroke-width="2" />
             <rect x="23" y="42" width="7" height="14" rx="3" fill="${p.pants}" stroke="#2C221E" stroke-width="2" />
             <rect x="12" y="25" width="20" height="20" rx="6" fill="${p.shirt}" stroke="#2C221E" stroke-width="2" />
             <circle cx="22" cy="14" r="11" fill="${p.skin}" stroke="#2C221E" stroke-width="2" />
-            ${p.extra === 'helmet'
-              ? `<path d="M 10 15 A 12 12 0 0 1 34 15 Z" fill="#8C8378" stroke="#2C221E" stroke-width="2"/>`
-              : `<path d="M 11 12 Q 22 2 33 12 Q 32 5 22 4 Q 12 5 11 12 Z" fill="${p.hair}" stroke="#2C221E" stroke-width="1.5"/>`
-            }
+            ${headgear}
             ${p.extra === 'mustache' ? `<path d="M 17 18 Q 22 15 27 18" fill="none" stroke="#4A423C" stroke-width="2.5" stroke-linecap="round"/>` : ''}
             <circle cx="18" cy="14" r="1.4" fill="#2C221E" />
             <circle cx="26" cy="14" r="1.4" fill="#2C221E" />
             <path d="M 19 20 Q 22 22 25 20" fill="none" stroke="#2C221E" stroke-width="1.5" stroke-linecap="round" />
+            ${p.extra === 'glasses' ? `<circle cx="18" cy="14" r="3.4" fill="none" stroke="#2C221E" stroke-width="1.5"/><circle cx="26" cy="14" r="3.4" fill="none" stroke="#2C221E" stroke-width="1.5"/><path d="M 21.4 14 L 22.6 14 M 14.6 13 L 11 12 M 29.4 13 L 33 12" stroke="#2C221E" stroke-width="1.5" fill="none"/>` : ''}
+            ${p.extra === 'tie' ? `<path d="M 22 25 L 24.5 31 L 22 39 L 19.5 31 Z" fill="#B84A39" stroke="#2C221E" stroke-width="1"/>` : ''}
+            ${p.extra === 'phone' ? `<rect x="30" y="29" width="5" height="9" rx="1" fill="#2C221E" stroke="#FFFBF0" stroke-width="0.8"/><rect x="31" y="30.5" width="3" height="4" rx="0.5" fill="#5B9BD5"/>` : ''}
+            ${p.extra === 'cue' ? `<line x1="31" y1="36" x2="41" y2="18" stroke="#C89B3C" stroke-width="2.5" stroke-linecap="round"/><circle cx="41" cy="18" r="1.6" fill="#5B9BD5"/>` : ''}
           </svg>
         `;
       }
@@ -2295,11 +2344,14 @@
         return 10;
       }
       // Paciência de quem espera: freguês fiel tem mais, exigente tem pouca.
+      // Arquétipos podem ter paciência própria (arch.patience) e o pedreiro
+      // (arch.heat) perde ainda mais paciência no calor.
       function patienceLimit(c) {
-        let p = QUEUE_PATIENCE;
+        let p = QUEUE_PATIENCE * (c.arch.patience || 1);
+        if (c.arch.heat && state.weather && state.weather.id === 'calor') p = Math.ceil(p * 0.6);
         if (c.isRegular) p = Math.ceil(p * 1.5);
         if (c.isExigent) p = Math.max(6, Math.ceil(p * 0.55));
-        return p;
+        return Math.ceil(p);
       }
       // Mostra a irritação de quem espera: 😠 na metade da paciência, 😤
       // perto do fim, com a barra de paciência esvaziando. Não mexe no
@@ -2378,7 +2430,8 @@
         dayStats.passersby = (dayStats.passersby || 0) + 1;
       }
 
-      function spawnCustomer() {
+      // forcedArch: arquétipo forçado (gancho de teste); sorteio normal quando vazio.
+      function spawnCustomer(forcedArch) {
         const layer = document.getElementById('customers-layer');
         if (!layer) return;
         // Freguês Fiel: habitués marcados para hoje chegam primeiro, com estrela.
@@ -2390,20 +2443,52 @@
         // Clientes vivos: senta numa mesa livre da calçada; sem lugar livre,
         // fica em pé no balcão como antes.
         const freeSeats = TABLE_SEATS.map((s, i) => i).filter(i => TABLE_SEATS[i].takenBy === null);
-        const seatIdx = freeSeats.length > 0 ? freeSeats[Math.floor(Math.random() * freeSeats.length)] : -1;
+        let seatIdx = freeSeats.length > 0 ? freeSeats[Math.floor(Math.random() * freeSeats.length)] : -1;
         const fromLeft = Math.random() < 0.5;
+        // Arquétipo: sorteia, mas pula quem só pede item ainda travado
+        // (ex.: Pastor Elias e Kauã só pedem petisco; Sargento Rocha também).
+        let arch = null;
+        const baseOptions = ['beer'];
+        if (hasUpgrade('caipirinha')) baseOptions.push('drink');
+        if (hasUpgrade('coxinha')) baseOptions.push('food');
+        if (hasUpgrade('combo')) {
+          baseOptions.push('combo');
+          if (state.event && state.event.id === 'jogo') baseOptions.push('combo');
+        }
+        if (forcedArch) {
+          arch = forcedArch;
+        } else {
+          for (let tries = 0; tries < 4 && !arch; tries++) {
+            const cand = regular ? { name: regular.name, type: regular.type } : CUSTOMER_ARCHETYPES[Math.floor(Math.random() * CUSTOMER_ARCHETYPES.length)];
+            if (!cand.items || cand.items.some(it => baseOptions.includes(it))) arch = cand;
+          }
+          if (!arch) arch = regular ? { name: regular.name, type: regular.type } : CUSTOMER_ARCHETYPES[Math.floor(Math.random() * CUSTOMER_ARCHETYPES.length)];
+        }
+        if (regular) arch = { name: regular.name, type: regular.type };
+        // Torcedor no Dia de Jogo sem TV ligada: vai embora bravo na chegada.
+        if (!regular && arch.tvNeeded && state.event && state.event.id === 'jogo' && !tvWorks()) {
+          dayStats.missed++;
+          state.satisfaction = Math.max(10, state.satisfaction - 2);
+          spawnFloatText(50, 60, 'Sem TV! 📺', '#B84A39');
+          addThought('Sem TV não dá pra ver o jogo! Vou procurar outro bar...', 'angry', arch);
+          return;
+        }
+        // Campeão de Sinuca: com a mesa comprada, prefere sentar.
+        if (!regular && arch.seatPref && hasUpgrade('sinuca') && freeSeats.length > 0) seatIdx = freeSeats[0];
         const targetX = seatIdx >= 0 ? TABLE_SEATS[seatIdx].x : 34 + Math.random() * 30;
         const startX = fromLeft ? -8 : 108;
         // Cliente exigente: só aceita bebida/comida premium e repara no conforto.
-        const isExigent = !regular && Math.random() < exigentChance();
-        const options = ['beer'];
-        if (hasUpgrade('caipirinha')) options.push('drink');
-        if (hasUpgrade('coxinha')) options.push('food');
-        if (hasUpgrade('combo')) {
-          options.push('combo');
-          if (state.event && state.event.id === 'jogo') options.push('combo');
+        // Dr. Almeida é sempre exigente, independente da reputação.
+        const isExigent = !regular && (arch.exigent || Math.random() < exigentChance());
+        let options = baseOptions.slice();
+        if (arch.items) {
+          const allowed = options.filter(o => arch.items.includes(o));
+          if (allowed.length > 0) options = allowed;
         }
+        if (arch.fav && options.includes(arch.fav)) options.push(arch.fav, arch.fav);
         let item = options[Math.floor(Math.random() * options.length)];
+        // Torcedor no Dia de Jogo: pede combo quando destravado.
+        if (!regular && arch.tvNeeded && state.event && state.event.id === 'jogo' && hasUpgrade('combo')) item = 'combo';
         let exigentFail = null; // 'menu' | 'conforto' — motivo da recusa na chegada
         if (isExigent) {
           const premium = premiumOptions();
@@ -2414,7 +2499,6 @@
             if (comfortScore() < comfortNeeded()) exigentFail = 'conforto';
           }
         }
-        const arch = regular ? { name: regular.name, type: regular.type } : CUSTOMER_ARCHETYPES[Math.floor(Math.random() * CUSTOMER_ARCHETYPES.length)];
         const isRain = state.weather.id === 'chuva';
         const umbColors = ['#B84A39', '#5B9BD5', '#E5A93C', '#3E7A4E', '#8E6BA8'];
         const umbColor = umbColors[Math.floor(Math.random() * umbColors.length)];
@@ -2477,7 +2561,7 @@
         const bubble = c.el.querySelector('.bubble');
 
         const cleanEase = hasUpgrade('faxineiro') ? 0.7 : 0; // bar limpo: cliente perdido reclama menos
-        const priceLimit = fairPrice * 1.45 * (c.isRegular ? 1.2 : 1) * (c.isExigent ? 1.25 : 1); // freguês fiel tolera preço maior; exigente paga mais por qualidade
+        const priceLimit = fairPrice * 1.45 * (c.isRegular ? 1.2 : 1) * (c.isExigent ? 1.25 : 1) * (c.arch.priceTol || 1); // freguês fiel tolera preço maior; exigente paga mais por qualidade; arquétipo pode ser pão-duro ou gastador
         if (price > priceLimit && Math.random() < 0.72) {
           bubble.textContent = '💸 Caro!';
           dayStats.missed++;
@@ -2510,12 +2594,16 @@
           if (c.item === 'food' && hasUpgrade('chapeiro')) bonusMult = 1.25;
           if (c.item === 'beer' && hasUpgrade('chopp')) bonusMult = 1.3;
           if (c.item === 'combo' && hasUpgrade('chapeiro')) bonusMult = 1.15;
-          const total = (price * bonusMult) + (manualBonus ? 1.5 : 0) + (c.isRegular ? 2 : 0) + (c.isExigent ? 3 : 0); // exigente satisfeito deixa R$ 3,00 de gorjeta
+          const total = (price * bonusMult) + (manualBonus ? 1.5 : 0) + (c.isRegular ? 2 : 0) + (c.isExigent ? 3 : 0) + (c.arch.tip || 0) + (c.arch.paydayTip && state.event && state.event.id === 'sexta' ? c.arch.paydayTip : 0); // exigente satisfeito deixa R$ 3,00 de gorjeta; arquétipos podem ter gorjeta própria (e extra na sexta de pagamento)
           const rainToldoBonus = (c.isRain && hasUpgrade('toldo')) ? 1.2 : 0;
           const decorCount = ['quadro_time', 'planta', 'neon'].filter(id => hasUpgrade(id)).length;
-          state.satisfaction = Math.min(100, state.satisfaction + (hasUpgrade('mesas') ? 1.6 : 0.9) + (hasUpgrade('banquinhos') ? 0.5 : 0) + (hasUpgrade('show') ? 0.8 : 0) + (hasUpgrade('faxineiro') ? 0.6 : 0) + decorCount * 0.3 + rainToldoBonus + BAR_LEVELS[state.barLevel || 0].sat + (hasUpgrade('fiado') && state.fiadoOn ? 0.2 : 0) + (c.isExigent ? 1 : 0) + (c.servedAtWindow ? -0.4 : 0)); // pedir na janela cansa: um tico menos de satisfação
+          state.satisfaction = Math.min(100, state.satisfaction + (hasUpgrade('mesas') ? 1.6 : 0.9) + (hasUpgrade('banquinhos') ? 0.5 : 0) + (hasUpgrade('show') ? 0.8 : 0) + (hasUpgrade('faxineiro') ? 0.6 : 0) + decorCount * 0.3 + rainToldoBonus + BAR_LEVELS[state.barLevel || 0].sat + (hasUpgrade('fiado') && state.fiadoOn ? 0.2 : 0) + (c.isExigent ? 1 : 0) + (c.servedAtWindow ? -0.4 : 0) + (c.arch.showBoost && hasUpgrade('show') ? 1.5 : 0) + (c.arch.calm ? 1 : 0) + (c.arch.sinucaFan && hasUpgrade('sinuca') ? 0.5 : 0)); // pedir na janela cansa: um tico menos de satisfação; Mestre Dinho anima com show, Sargento acalma o bar, Campeão curte a sinuca
           // Fiado do Zé: freguês satisfeito consome agora e paga amanhã.
-          const isFiadoSale = hasUpgrade('fiado') && state.fiadoOn && state.satisfaction >= 60 && Math.random() < 0.25;
+          // Zé Calote pede fiado com muito mais frequência e o fiado dele
+          // tem risco de virar calote no acerto do dia seguinte.
+          const fiadoChance = c.arch.fiadoCalote ? 0.6 : 0.25;
+          const isFiadoSale = hasUpgrade('fiado') && state.fiadoOn && state.satisfaction >= 60 && Math.random() < fiadoChance;
+          if (isFiadoSale && c.arch.fiadoCalote) state.fiadoCaloteRisk = true;
           if (isFiadoSale) {
             dayStats.fiadoToday = (dayStats.fiadoToday || 0) + total;
             bubble.textContent = '📒';
@@ -2587,6 +2675,14 @@
           } else {
             addThought('Ambiente bom demais na esquina.', 'happy', c.arch);
           }
+          // Influencer e tia do bingo trazem gente: atender bem sobe a
+          // popularidade do bar (mais movimento nos próximos dias).
+          if (c.arch.pop) {
+            state.popularity = Math.min(100, (state.popularity || 0) + c.arch.pop);
+            if (c.arch.pop >= 3) addThought('Postei o bar nos stories, já já lota aqui! 📸', 'happy', c.arch);
+          }
+          // Pensamento próprio do arquétipo ao ser bem atendido.
+          if (c.arch.thought && Math.random() < 0.4) addThought(c.arch.thought, 'happy', c.arch);
         }
 
         // Segundo pedido (card #34 — Clientes vivos): quem está sentado na
@@ -2735,7 +2831,9 @@
                     if (bub) bub.textContent = orderEmoji(c.item);
                   }
                 } else if (Math.random() < 0.06) {
-                  c.watchTicks = 5 + Math.floor(Math.random() * 4);
+                  // Quem fica mais tempo na mesa (Dona Marlene, Ju e Léo)
+                  // assiste TV por mais tempo antes de pedir de novo.
+                  c.watchTicks = Math.round((5 + Math.floor(Math.random() * 4)) * (c.arch.stay || 1));
                   const bub = c.el.querySelector('.bubble');
                   if (bub) bub.textContent = '📺';
                 }
@@ -2937,6 +3035,8 @@
           const isFriday = state.event && state.event.id === 'sexta';
           let payChance = isFriday ? 0.95 : 0.8;
           if (state.reputation < 10) payChance -= 0.25;
+          // Fiado do Zé Calote no meio: chance maior de calote.
+          if (state.fiadoCaloteRisk) payChance -= 0.3;
           if (Math.random() < payChance) {
             fiadoPaid = state.fiadoPending;
             state.cash += fiadoPaid;
@@ -2944,6 +3044,7 @@
             fiadoCalote = state.fiadoPending;
             addThought('O freguês sumiu sem pagar o fiado...', 'angry');
           }
+          state.fiadoCaloteRisk = false;
         }
         const fiadoToday = dayStats.fiadoToday || 0;
         state.fiadoPending = fiadoToday;
@@ -3120,7 +3221,10 @@
         getBarLevel: () => state.barLevel,
         getBarLevels: () => BAR_LEVELS,
         // Clientes vivos (card #34): inspeção do expediente em testes.
-        getActiveCustomers: () => activeCustomers.map(c => ({ item: c.item, state: c.state, seat: c.seat, waitTicks: c.waitTicks, watchTicks: c.watchTicks, servedAtWindow: c.servedAtWindow })),
+        getActiveCustomers: () => activeCustomers.map(c => ({ name: c.arch.name, item: c.item, state: c.state, seat: c.seat, isExigent: c.isExigent, patience: patienceLimit(c), waitTicks: c.waitTicks, watchTicks: c.watchTicks, servedAtWindow: c.servedAtWindow })),
+        getArchetypes: () => CUSTOMER_ARCHETYPES.map(a => a.name),
+        spawnArchetype: (name) => { const a = CUSTOMER_ARCHETYPES.find(x => x.name === name); if (a) spawnCustomer(a); },
+        serveByName: (name) => { const c = activeCustomers.find(x => x.arch.name === name); if (c) serveCustomer(c, false); },
         getPassersbyCount: () => activePassersby.length,
         getTableSeats: () => TABLE_SEATS.map(s => s.takenBy),
         spawnPasserby: () => spawnPasserby(),
