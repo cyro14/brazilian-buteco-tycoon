@@ -210,6 +210,22 @@
       container-type: inline-size;
     }
 
+    /* Vídeo do dia passando: pano de fundo do palco do expediente, sem som.
+       A cena SVG fica por cima; o céu do vídeo aparece onde o céu do SVG
+       fica transparente (só no palco do expediente). */
+    #day-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+    #play-svg-slot { position: relative; z-index: 1; }
+    #play-svg-slot .sky-bg { fill: transparent; }
+    #play-svg-slot .sun-orb { opacity: 0; }
+    #play-svg-slot .sky-clouds { display: none; }
+
     input[type="range"] { accent-color: var(--bottle); cursor: pointer; }
 
     /* Internal clean scrollbars only for long sub-lists */
@@ -285,7 +301,7 @@
        SCREEN 1: TITLE SCREEN (Tela Inicial)
        ========================================================= -->
   <section id="screen-title" class="screen active flex-col items-center justify-center relative overflow-hidden">
-    <div id="title-bg-slot" class="absolute inset-0 w-full h-full opacity-95"></div>
+    <div id="title-bg-slot" class="absolute inset-0 w-full h-full opacity-95"><img alt="Bar do Zé fechado" class="w-full h-full object-cover" /></div>
     <div class="absolute inset-0 bg-[#2C221E]/25 backdrop-blur-[1px]"></div>
 
     <div class="relative z-10 flex flex-col items-center gap-5 p-6 max-w-md w-[92%] ink-panel bg-[#F5ECD7]/95 text-center">
@@ -613,6 +629,7 @@
   <section id="screen-play" class="screen flex-col relative overflow-hidden bg-[#2C221E]">
     <div id="play-scene-wrapper" class="relative w-full h-full flex-1 overflow-hidden flex items-center justify-center">
       <div id="play-stage">
+        <video id="day-video" muted playsinline preload="auto" disablepictureinpicture></video>
         <div id="play-svg-slot" class="w-full h-full"></div>
         <div id="rain-layer" class="hidden absolute inset-0 z-20 pointer-events-none overflow-hidden"></div>
         <div id="customers-layer" class="absolute inset-0 z-10 pointer-events-none"></div>
@@ -698,7 +715,7 @@
   <template id="bar-svg-template">
     <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
       <rect class="sky-bg" x="0" y="0" width="800" height="310" fill="#CFE7F5" />
-      <g opacity="0.8">
+      <g class="sky-clouds" opacity="0.8">
         <ellipse cx="145" cy="68" rx="54" ry="20" fill="#FFFBF0" />
         <ellipse cx="176" cy="58" rx="34" ry="18" fill="#FFFBF0" />
         <ellipse cx="645" cy="78" rx="60" ry="22" fill="#FFFBF0" />
@@ -1365,7 +1382,7 @@
 
       // Mount reusable Bar do Zé SVGs safely
       const barTpl = document.getElementById('bar-svg-template');
-      ['title-bg-slot', 'hub-preview-slot', 'play-svg-slot'].forEach(slotId => {
+      ['hub-preview-slot', 'play-svg-slot'].forEach(slotId => {
         const slot = document.getElementById(slotId);
         if (slot && barTpl) {
           slot.innerHTML = '';
@@ -1417,7 +1434,55 @@
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         const target = document.getElementById(`screen-${id}`);
         if (target) target.classList.add('active');
+        if (id !== 'play') pauseDayVideo();
         syncAllSVGs();
+      }
+
+      // Vídeo do dia passando (expediente): toca sem som, em tempo real com o
+      // relógio do jogo em 1x (turno de 24s) e acompanha a velocidade (2x/4x).
+      function startDayVideo() {
+        const v = document.getElementById('day-video');
+        if (!v) return;
+        if (!v.getAttribute('src') && dayVideoURL) v.src = dayVideoURL;
+        v.playbackRate = simSpeed;
+        const start = () => {
+          try { v.currentTime = 0; } catch (e) {}
+          const pr = v.play();
+          if (pr && pr.catch) pr.catch(() => {});
+        };
+        if (v.readyState >= 1) start();
+        else v.addEventListener('loadedmetadata', start, { once: true });
+      }
+      function pauseDayVideo() {
+        const v = document.getElementById('day-video');
+        if (v) v.pause();
+      }
+
+      // Mídia em base64: o conector do GitHub só envia arquivos de texto, então
+      // o vídeo e a imagem do menu ficam guardados como .b64 no repositório e
+      // viram Blob URLs locais na carga da página (sem som, sem rede extra).
+      let dayVideoURL = null;
+      async function loadB64Asset(path, mime) {
+        const res = await fetch(path);
+        if (!res.ok) return null;
+        const b64 = (await res.text()).replace(/\s+/g, '');
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return URL.createObjectURL(new Blob([bytes], { type: mime }));
+      }
+      function loadMediaAssets() {
+        loadB64Asset('assets/dia-passando.mp4.b64', 'video/mp4').then(url => {
+          if (!url) return;
+          dayVideoURL = url;
+          const v = document.getElementById('day-video');
+          if (v && !v.getAttribute('src')) v.src = url;
+        }).catch(() => {});
+        loadB64Asset('assets/bar-fechado.jpg.b64', 'image/jpeg').then(url => {
+          if (!url) return;
+          const im = document.querySelector('#title-bg-slot img');
+          if (im && !im.getAttribute('src')) im.src = url;
+        }).catch(() => {});
       }
 
       function showSubscreen(id) {
@@ -1476,6 +1541,12 @@
               rainLayer.appendChild(d);
             }
           }
+        }
+
+        // Vídeo do dia: escurece em dia nublado/chuvoso para combinar com o clima.
+        const dayVideo = document.getElementById('day-video');
+        if (dayVideo) {
+          dayVideo.style.filter = state.weather.id === 'chuva' ? 'brightness(0.55) saturate(0.7)' : (state.weather.id === 'nublado' ? 'brightness(0.82) saturate(0.85)' : '');
         }
       }
 
@@ -2737,6 +2808,7 @@
         document.getElementById('play-queue').textContent = '0';
         showScreen('play');
         updateHUD();
+        startDayVideo();
         simTimer = setInterval(tickSimulation, 80);
       }
 
@@ -2772,6 +2844,7 @@
 
       function endDay() {
         if (!isRunning) return;
+        pauseDayVideo();
         clearInterval(simTimer);
         isRunning = false;
         tvBroken = false;
@@ -2949,6 +3022,8 @@
       document.querySelectorAll('.speed-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           simSpeed = Number(btn.dataset.speed);
+          const dv = document.getElementById('day-video');
+          if (dv) dv.playbackRate = simSpeed;
           document.querySelectorAll('.speed-btn').forEach(b => {
             const active = b === btn;
             b.classList.toggle('bg-[#E5A93C]', active);
@@ -2985,8 +3060,10 @@
 
       // Init
       updateHUD();
+      loadMediaAssets();
       showScreen('title');
     });
   </script>
+
 </body>
 </html>
