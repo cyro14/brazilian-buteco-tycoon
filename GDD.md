@@ -106,6 +106,7 @@ Equipe e Funcionários são o mesmo ramo: o antigo Ramo 6 — Funcionários foi 
 | **Anúncio na Rádio** | Caixa de Som | R$ 200 | Destrava a ação diária Anúncio na Rádio do Bairro no Marketing (R$ 70/dia): +40% de movimento e +3% Pop. Efeito maior em dia nublado ou de chuva (+60%). O Jornal do Bairro mostra a notinha da rádio. |
 | **Banca de Troca** | Anúncio na Rádio | R$ 160 | Destrava a ação diária Banca de Troca de Figurinhas no Marketing (R$ 40/dia): +30% de movimento e +3% Pop. Efeito dobrado em Dia de Jogo do Brasil (+60%). |
 | **Álbum de Figurinhas** | Banca de Troca | R$ 220 | Vende o álbum de figurinhas no balcão: R$ 12 por álbum a cada hora de expediente (3 por hora em Dia de Jogo do Brasil). Com ele, a Banca de Troca atrai ainda mais gente nos jogos do Brasil (+90% de movimento). |
+| **Fliperama** | Sinuca | R$ 350 | Fliperama retrô no canto do bar: gera R$ 12 de renda por hora em fichas e +5% movimento (aparece na cena quando comprado). |
 
 ### Ramo 6 — 🎨 Decorações
 | Nó | Pré-requisito | Custo | Efeito |
@@ -172,6 +173,7 @@ O antigo Ramo 6 — Funcionários foi **mesclado no Ramo 4 — Equipe & Automaç
 | **Anúncio na Rádio** | Destrava a ação diária na rádio do bairro (Marketing). |
 | **Banca de Troca** | Destrava a banca diária de troca de figurinhas (Marketing). |
 | **Álbum de Figurinhas** | Vende o álbum de figurinhas no balcão (R$ 12/hora, 3/hora em Dia de Jogo do Brasil) e aumenta o efeito da Banca de Troca nos jogos do Brasil (+90% de movimento). |
+| **Fliperama** | Gera R$ 12 de renda por hora em fichas e +5% movimento. |
 
 ### Ramo 6 — 🎨 Decorações
 * Quadro do Time, Planta na Porta e Letreiro Neon — itens de decoração com impacto visual e de satisfação.
