@@ -137,6 +137,12 @@
 
     .customer-walk { animation: paperBounce 0.4s infinite ease-in-out; }
     .customer-idle { animation: paperIdle 1.5s infinite ease-in-out; }
+    /* Cliente sentado na mesa: encolhe um pouco, como se estivesse atrás
+       da mesinha da calçada (card #34 — Clientes vivos). */
+    .customer-seated svg { transform: scale(0.88); }
+    /* Figurante que só passa pela rua: um pouco menor e sem balão. */
+    .passerby { opacity: 0.92; }
+    .passerby svg { transform: scale(0.8); }
 
     /* Card #7 — Pessoas muito grandes: o chibi do cliente que anda era
        tamanho fixo em px (w-10/sm:w-11), então em telas menores ele ficava
@@ -1296,8 +1302,29 @@
       let simMinute = 0;
       let spawnCooldown = 0;
       let activeCustomers = [];
+      let activePassersby = []; // figurantes que só atravessam a rua
       let cidSeq = 1;
-      let dayStats = { revenue: 0, sales: 0, missed: 0, extraRevenue: 0, reorders: 0, sinucaHours: 0, fiadoToday: 0, comboRevenue: 0, comboSales: 0, albumRevenue: 0, albumSales: 0, regularsSpawned: 0, exigentServed: 0, exigentLost: 0 };
+      let dayStats = { revenue: 0, sales: 0, missed: 0, extraRevenue: 0, reorders: 0, sinucaHours: 0, fiadoToday: 0, comboRevenue: 0, comboSales: 0, albumRevenue: 0, albumSales: 0, regularsSpawned: 0, exigentServed: 0, exigentLost: 0, passersby: 0, windowOrders: 0 };
+      // Mesas da calçada (card #34 — Clientes vivos): 2 mesas × 2 lugares.
+      // x em % do palco, alinhado às cadeiras do SVG (mesas em x 155 e 590/800).
+      const TABLE_SEATS = [
+        { x: 16, takenBy: null }, { x: 23, takenBy: null },
+        { x: 70, takenBy: null }, { x: 77, takenBy: null }
+      ];
+      const COUNTER_X = 55; // janela do balcão (balcão com canecas no SVG)
+      function hasWaiter() { return hasUpgrade('garcom') || hasUpgrade('garcom_novo'); }
+      function orderEmoji(item) { return item === 'beer' ? '🍺' : item === 'drink' ? '🍋' : item === 'combo' ? '🍺+🥟' : '🥟'; }
+      // Tempo até o atendimento automático (em passos de simulação).
+      function serveThreshold(c) {
+        let t = hasUpgrade('garcom') ? 8 : (hasUpgrade('garcom_novo') ? 12 : (hasUpgrade('sobrinho') ? 14 : 22));
+        if (c.isRegular) t = Math.max(4, Math.ceil(t / 2));
+        if (c.isExigent) t = Math.max(4, Math.ceil(t * 0.55));
+        return t;
+      }
+      function freeSeat(c) {
+        if (c.seat >= 0 && TABLE_SEATS[c.seat] && TABLE_SEATS[c.seat].takenBy === c.id) TABLE_SEATS[c.seat].takenBy = null;
+        c.seat = -1;
+      }
       let lastSinucaHour = 0; // última hora de expediente já paga pela sinuca
       let lastAlbumHour = 0; // última hora de expediente já paga pelo álbum de figurinhas
       let tvBroken = false; // TV de Futebol pifou neste expediente (zera a cada novo dia)
@@ -2083,14 +2110,43 @@
           addThought('Com essa reputação, esperava mais conforto nesse bar...', 'angry', c.arch);
         }
         if (c.isRegular) loseRegular(c.arch);
+        freeSeat(c);
         c.state = 'leaving';
         const umb = c.el.querySelector('.umbrella-svg');
         if (umb && c.isRain) umb.classList.remove('umbrella-hidden');
+        c.el.style.bottom = '11%';
         c.el.firstElementChild.classList.remove('customer-idle');
         c.el.firstElementChild.classList.remove('customer-waiting');
+        c.el.firstElementChild.classList.remove('customer-seated');
         c.el.firstElementChild.classList.add('customer-walk');
         document.getElementById('play-missed').textContent = dayStats.missed;
         updateHUD();
+      }
+
+      // Figurantes (card #34 — Clientes vivos): gente do bairro que só
+      // atravessa a rua, sem entrar no bar. Não pedem nada nem ocupam mesa.
+      function spawnPasserby() {
+        const layer = document.getElementById('customers-layer');
+        if (!layer || activePassersby.length >= 3) return;
+        const fromLeft = Math.random() < 0.5;
+        const arch = CUSTOMER_ARCHETYPES[Math.floor(Math.random() * CUSTOMER_ARCHETYPES.length)];
+        const isRain = state.weather.id === 'chuva';
+        const umbColors = ['#B84A39', '#5B9BD5', '#E5A93C', '#3E7A4E', '#8E6BA8'];
+        const umbColor = umbColors[Math.floor(Math.random() * umbColors.length)];
+        const el = document.createElement('div');
+        el.className = 'absolute passerby';
+        el.style.bottom = '1.5%';
+        const startX = fromLeft ? -8 : 108;
+        el.style.left = `${startX}%`;
+        el.innerHTML = `
+          <div class="flex flex-col items-center customer-walk">
+            ${isRain ? getUmbrellaSVG(umbColor) : ''}
+            ${getChibiSVG(arch.type)}
+          </div>
+        `;
+        layer.appendChild(el);
+        activePassersby.push({ el, x: startX, dir: fromLeft ? 1 : -1, speed: 1.4 + Math.random() * 0.5 });
+        dayStats.passersby = (dayStats.passersby || 0) + 1;
       }
 
       function spawnCustomer() {
@@ -2102,8 +2158,12 @@
           regular = state.todayRegulars[dayStats.regularsSpawned || 0];
           dayStats.regularsSpawned = (dayStats.regularsSpawned || 0) + 1;
         }
+        // Clientes vivos: senta numa mesa livre da calçada; sem lugar livre,
+        // fica em pé no balcão como antes.
+        const freeSeats = TABLE_SEATS.map((s, i) => i).filter(i => TABLE_SEATS[i].takenBy === null);
+        const seatIdx = freeSeats.length > 0 ? freeSeats[Math.floor(Math.random() * freeSeats.length)] : -1;
         const fromLeft = Math.random() < 0.5;
-        const targetX = 34 + Math.random() * 30;
+        const targetX = seatIdx >= 0 ? TABLE_SEATS[seatIdx].x : 34 + Math.random() * 30;
         const startX = fromLeft ? -8 : 108;
         // Cliente exigente: só aceita bebida/comida premium e repara no conforto.
         const isExigent = !regular && Math.random() < exigentChance();
@@ -2146,7 +2206,8 @@
         `;
         layer.appendChild(el);
 
-        const c = { id: cidSeq++, el, item, arch, isRain, isRegular: !!regular, isExigent, exigentFail, x: startX, targetX, state: 'entering', waitTicks: 0, exitX: fromLeft ? 112 : -12 };
+        const c = { id: cidSeq++, el, item, arch, isRain, isRegular: !!regular, isExigent, exigentFail, x: startX, targetX, state: 'entering', waitTicks: 0, counterTicks: 0, watchTicks: 0, servedAtWindow: false, seat: seatIdx, exitX: fromLeft ? 112 : -12 };
+        if (seatIdx >= 0) TABLE_SEATS[seatIdx].takenBy = c.id;
         el.addEventListener('click', () => {
           if (c.state === 'waiting') serveCustomer(c, true);
         });
@@ -2222,7 +2283,7 @@
           const total = (price * bonusMult) + (manualBonus ? 1.5 : 0) + (c.isRegular ? 2 : 0) + (c.isExigent ? 3 : 0); // exigente satisfeito deixa R$ 3,00 de gorjeta
           const rainToldoBonus = (c.isRain && hasUpgrade('toldo')) ? 1.2 : 0;
           const decorCount = ['quadro_time', 'planta', 'neon'].filter(id => hasUpgrade(id)).length;
-          state.satisfaction = Math.min(100, state.satisfaction + (hasUpgrade('mesas') ? 1.6 : 0.9) + (hasUpgrade('banquinhos') ? 0.5 : 0) + (hasUpgrade('show') ? 0.8 : 0) + (hasUpgrade('faxineiro') ? 0.6 : 0) + decorCount * 0.3 + rainToldoBonus + BAR_LEVELS[state.barLevel || 0].sat + (hasUpgrade('fiado') && state.fiadoOn ? 0.2 : 0) + (c.isExigent ? 1 : 0));
+          state.satisfaction = Math.min(100, state.satisfaction + (hasUpgrade('mesas') ? 1.6 : 0.9) + (hasUpgrade('banquinhos') ? 0.5 : 0) + (hasUpgrade('show') ? 0.8 : 0) + (hasUpgrade('faxineiro') ? 0.6 : 0) + decorCount * 0.3 + rainToldoBonus + BAR_LEVELS[state.barLevel || 0].sat + (hasUpgrade('fiado') && state.fiadoOn ? 0.2 : 0) + (c.isExigent ? 1 : 0) + (c.servedAtWindow ? -0.4 : 0)); // pedir na janela cansa: um tico menos de satisfação
           // Fiado do Zé: freguês satisfeito consome agora e paga amanhã.
           const isFiadoSale = hasUpgrade('fiado') && state.fiadoOn && state.satisfaction >= 60 && Math.random() < 0.25;
           if (isFiadoSale) {
@@ -2241,6 +2302,7 @@
             spawnFloatText(c.x, 58, `+R$ ${fmt(total)}`, '#2B5937');
           }
           dayStats.sales += 1;
+          if (c.servedAtWindow) dayStats.windowOrders = (dayStats.windowOrders || 0) + 1;
           if (c.isExigent) dayStats.exigentServed = (dayStats.exigentServed || 0) + 1;
           // Freguês Fiel: quem sai satisfeito pode virar habitué de amanhã.
           if (hasUpgrade('fregues')) {
@@ -2297,11 +2359,13 @@
           }
         }
 
-        // Caixa de Som (upgrade permanente, diferente da ação diária de
-        // marketing "Som na Caixa"): o freguês fica mais tempo no bar e pede
-        // de novo — no máximo 1 segundo pedido por visita.
+        // Segundo pedido (card #34 — Clientes vivos): quem está sentado na
+        // mesa pede de novo — 45% com a Caixa de Som, 20% mesmo sem ela.
+        // No máximo 1 segundo pedido por visita; quem está em pé no balcão
+        // já pediu ali mesmo e não pede de novo.
         let secondOrder = false;
-        if (hasUpgrade('caixasom') && !c.reordered && !c.isExigent && Math.random() < 0.45) {
+        const reorderChance = c.seat >= 0 ? (hasUpgrade('caixasom') ? 0.45 : 0.2) : 0;
+        if (reorderChance > 0 && !c.reordered && !c.isExigent && Math.random() < reorderChance) {
           secondOrder = true;
         }
         if (secondOrder) {
@@ -2312,23 +2376,35 @@
           if (hasUpgrade('coxinha')) opts2.push('food');
           c.item = opts2[Math.floor(Math.random() * opts2.length)];
           c.waitTicks = 0;
+          c.watchTicks = 0;
+          c.servedAtWindow = false;
           c.state = 'waiting';
+          // Volta pra mesa (quem tinha ido à janela senta de novo).
+          if (c.seat >= 0) {
+            c.x = TABLE_SEATS[c.seat].x;
+            c.el.style.left = `${c.x}%`;
+            c.el.style.bottom = '19%';
+            c.el.firstElementChild.classList.add('customer-seated');
+          }
           const bub2 = c.el.querySelector('.bubble');
           if (bub2) bub2.textContent = c.item === 'beer' ? '🍺' : c.item === 'drink' ? '🍋' : '🥟';
           c.el.firstElementChild.classList.add('customer-waiting');
           c.el.firstElementChild.classList.add('customer-idle');
-          addThought('O som tá bom demais, vou pedir mais uma!', 'happy', c.arch);
+          addThought(hasUpgrade('caixasom') ? 'O som tá bom demais, vou pedir mais uma!' : 'Gostei daqui, vou pedir mais uma!', 'happy', c.arch);
           document.getElementById('play-sales').textContent = dayStats.sales;
           document.getElementById('play-missed').textContent = dayStats.missed;
           updateHUD();
           return;
         }
 
+        freeSeat(c);
         c.state = 'leaving';
         const umb = c.el.querySelector('.umbrella-svg');
         if (umb && c.isRain) umb.classList.remove('umbrella-hidden');
+        c.el.style.bottom = '11%';
         c.el.firstElementChild.classList.remove('customer-idle');
         c.el.firstElementChild.classList.remove('customer-waiting');
+        c.el.firstElementChild.classList.remove('customer-seated');
         c.el.firstElementChild.classList.add('customer-walk');
         document.getElementById('play-sales').textContent = dayStats.sales;
         document.getElementById('play-missed').textContent = dayStats.missed;
@@ -2379,6 +2455,9 @@
             spawnCooldown = Math.max(9, Math.round(32 / getTrafficFactor()));
           }
 
+          // Figurantes: gente que só passa pela rua, sem entrar no bar.
+          if (simMinute < 440 && Math.random() < 0.015) spawnPasserby();
+
           // TV de Futebol pode pifar no meio do expediente (só com TV comprada)
           if (hasUpgrade('tv') && !tvBroken && simMinute > 60 && Math.random() < 0.0006) breakTV();
 
@@ -2402,16 +2481,71 @@
                 }
                 c.el.firstElementChild.classList.remove('customer-walk');
                 c.el.firstElementChild.classList.add('customer-idle');
+                if (c.seat >= 0) {
+                  // Sentou na mesa da calçada (card #34 — Clientes vivos).
+                  c.el.style.bottom = '19%';
+                  c.el.firstElementChild.classList.add('customer-seated');
+                  if (tvWorks() && Math.random() < 0.4) addThought('Sentou na mesa pra assistir o jogo na TV, que beleza!', 'happy', c.arch);
+                }
               }
             } else if (c.state === 'waiting') {
               // Cliente exigente sem cardápio premium ou sem conforto desiste na hora.
               if (c.isExigent && c.exigentFail) { rejectExigent(c); continue; }
+              // Assistindo à TV: cliente sentado com a TV ligada fica vidrado
+              // no jogo e a paciência não cai enquanto assiste.
+              if (c.seat >= 0 && tvWorks()) {
+                if (c.watchTicks > 0) {
+                  c.watchTicks--;
+                  if (c.watchTicks === 0) {
+                    const bub = c.el.querySelector('.bubble');
+                    if (bub) bub.textContent = orderEmoji(c.item);
+                  }
+                } else if (Math.random() < 0.06) {
+                  c.watchTicks = 5 + Math.floor(Math.random() * 4);
+                  const bub = c.el.querySelector('.bubble');
+                  if (bub) bub.textContent = '📺';
+                }
+              }
+              if (c.watchTicks <= 0) c.waitTicks++;
+              const threshold = serveThreshold(c);
+              if (c.seat >= 0 && !hasWaiter() && c.waitTicks >= Math.max(2, Math.ceil(threshold * 0.4))) {
+                // Sem garçom: levanta da mesa e vai até a janela do balcão
+                // pedir — o que gasta tempo (card #34).
+                c.state = 'toCounter';
+                c.el.style.bottom = '11%';
+                c.el.firstElementChild.classList.remove('customer-seated');
+                c.el.firstElementChild.classList.remove('customer-idle');
+                c.el.firstElementChild.classList.add('customer-walk');
+                const bub = c.el.querySelector('.bubble');
+                if (bub) bub.textContent = '🚶';
+                if (Math.random() < 0.5) addThought('Sem garçom, vou ter que pedir no balcão...', 'neutral', c.arch);
+              } else if (c.waitTicks >= threshold) {
+                serveCustomer(c, false);
+              }
+            } else if (c.state === 'toCounter') {
+              // A caminho da janela do balcão.
               c.waitTicks++;
-              let threshold = hasUpgrade('garcom') ? 8 : (hasUpgrade('garcom_novo') ? 12 : (hasUpgrade('sobrinho') ? 14 : 22));
-              if (c.isRegular) threshold = Math.max(4, Math.ceil(threshold / 2));
-              // Cliente exigente tem pouca paciência: espera quase metade do tempo.
-              if (c.isExigent) threshold = Math.max(4, Math.ceil(threshold * 0.55));
-              if (c.waitTicks >= threshold) serveCustomer(c, false);
+              c.x += Math.sign(COUNTER_X - c.x) * 4;
+              if (Math.abs(COUNTER_X - c.x) < 4) {
+                c.x = COUNTER_X;
+                c.state = 'atCounter';
+                c.counterTicks = 0;
+                c.el.firstElementChild.classList.remove('customer-walk');
+                c.el.firstElementChild.classList.add('customer-idle');
+                const bub = c.el.querySelector('.bubble');
+                if (bub) bub.textContent = orderEmoji(c.item);
+              }
+            } else if (c.state === 'atCounter') {
+              // Na fila da janela: o Sobrinho no Caixa despacha rápido, sem
+              // ele a fila anda devagar e o atendimento atrasa.
+              c.waitTicks++;
+              c.counterTicks++;
+              const threshold = serveThreshold(c);
+              const windowDelay = hasUpgrade('sobrinho') ? 2 : 6;
+              if (c.waitTicks >= threshold + windowDelay) {
+                c.servedAtWindow = true;
+                serveCustomer(c, false);
+              }
             } else if (c.state === 'leaving') {
               c.x += Math.sign(c.exitX - c.x) * 1.35;
               if (c.x < -12 || c.x > 112) {
@@ -2421,6 +2555,18 @@
               }
             }
             c.el.style.left = `${c.x}%`;
+          }
+
+          // Figurantes atravessam a rua de um lado ao outro, sem parar.
+          for (let i = activePassersby.length - 1; i >= 0; i--) {
+            const p = activePassersby[i];
+            p.x += p.dir * p.speed;
+            if (p.x < -12 || p.x > 112) {
+              p.el.remove();
+              activePassersby.splice(i, 1);
+              continue;
+            }
+            p.el.style.left = `${p.x}%`;
           }
 
           if (simMinute >= 480) {
@@ -2464,9 +2610,11 @@
         spawnCooldown = 3;
         state.todayRegulars = (state.nextDayRegulars || []).slice(0, 3);
         state.nextDayRegulars = [];
-        dayStats = { revenue: 0, sales: 0, missed: 0, extraRevenue: 0, reorders: 0, sinucaHours: 0, fiadoToday: 0, comboRevenue: 0, comboSales: 0, albumRevenue: 0, albumSales: 0, regularsSpawned: 0, exigentServed: 0, exigentLost: 0 };
+        dayStats = { revenue: 0, sales: 0, missed: 0, extraRevenue: 0, reorders: 0, sinucaHours: 0, fiadoToday: 0, comboRevenue: 0, comboSales: 0, albumRevenue: 0, albumSales: 0, regularsSpawned: 0, exigentServed: 0, exigentLost: 0, passersby: 0, windowOrders: 0 };
         document.getElementById('customers-layer').innerHTML = '';
         activeCustomers = [];
+        activePassersby = [];
+        TABLE_SEATS.forEach(s => { s.takenBy = null; });
         document.getElementById('play-sales').textContent = '0';
         document.getElementById('play-missed').textContent = '0';
         showScreen('play');
@@ -2480,7 +2628,9 @@
         document.getElementById('results-body').innerHTML = `
           <div class="flex justify-between"><span>Faturamento (${res.sales} vendas)</span><span class="font-bold text-[#3E7A4E]">R$ ${fmt(res.revenue)}</span></div>
           ${res.extraRevenue ? `<div class="flex justify-between"><span>Renda extra (sinuca)</span><span class="font-bold text-[#3E7A4E]">R$ ${fmt(res.extraRevenue)}</span></div>` : ''}
-          ${res.reorders ? `<div class="flex justify-between"><span>Segundos pedidos (caixa de som)</span><span>${res.reorders}</span></div>` : ''}
+          ${res.reorders ? `<div class="flex justify-between"><span>Segundos pedidos (clientes sentados)</span><span>${res.reorders}</span></div>` : ''}
+          ${res.windowOrders ? `<div class="flex justify-between"><span>🪟 Pedidos na janela do balcão</span><span>${res.windowOrders}</span></div>` : ''}
+          ${res.passersby ? `<div class="flex justify-between"><span>🚶 Passantes na rua</span><span>${res.passersby}</span></div>` : ''}
           ${res.comboRevenue ? `<div class="flex justify-between"><span>Combo do Torcedor (${res.comboSales} vendas)</span><span class="font-bold text-[#3E7A4E]">R$ ${fmt(res.comboRevenue)}</span></div>` : ''}
           ${res.albumRevenue ? `<div class="flex justify-between"><span>Álbum de Figurinhas (${res.albumSales} vendidos)</span><span class="font-bold text-[#3E7A4E]">R$ ${fmt(res.albumRevenue)}</span></div>` : ''}
           ${res.fiadoPaid ? `<div class="flex justify-between"><span>Fiado recebido hoje</span><span class="font-bold text-[#3E7A4E]">+R$ ${fmt(res.fiadoPaid)}</span></div>` : ''}
@@ -2566,6 +2716,8 @@
           iceMelted,
           sales: dayStats.sales,
           missed: dayStats.missed,
+          passersby: dayStats.passersby || 0,
+          windowOrders: dayStats.windowOrders || 0,
           exigentServed: dayStats.exigentServed || 0,
           exigentLost: dayStats.exigentLost || 0,
           profit: dayStats.revenue + (dayStats.extraRevenue || 0) + (dayStats.albumRevenue || 0) + fiadoPaid - expenses,
@@ -2697,7 +2849,18 @@
         getDayStats: () => dayStats,
         getTrafficFactor: () => getTrafficFactor(),
         getBarLevel: () => state.barLevel,
-        getBarLevels: () => BAR_LEVELS
+        getBarLevels: () => BAR_LEVELS,
+        // Clientes vivos (card #34): inspeção do expediente em testes.
+        getActiveCustomers: () => activeCustomers.map(c => ({ item: c.item, state: c.state, seat: c.seat, waitTicks: c.waitTicks, watchTicks: c.watchTicks, servedAtWindow: c.servedAtWindow })),
+        getPassersbyCount: () => activePassersby.length,
+        getTableSeats: () => TABLE_SEATS.map(s => s.takenBy),
+        spawnPasserby: () => spawnPasserby(),
+        spawnCustomer: () => spawnCustomer(),
+        startDay: () => startDay(),
+        endDay: () => endDay(),
+        isRunning: () => isRunning,
+        getSimMinute: () => simMinute,
+        tick: () => tickSimulation()
       };
 
       // Init

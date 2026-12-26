@@ -31,7 +31,7 @@ O jogo roda em tela cheia (`100vw × 100vh`, sem rolagem de página inteira) div
    * **Barra Inferior:** `MENU PRINCIPAL` e `ABRIR O BAR`.
    * **Aviso de Estoque Baixo (Modal):** Antes de abrir o bar, verifica estoques críticos (ex.: `<= 10` ou `0 / ESGOTADO`) com as opções `IR AO ESTOQUE` ou `ABRIR ASSIM MESMO`.
 3. **Tela de Expediente (Operação ao Vivo):**
-   * Cena em tela cheia com clientes chibi animados chegando pela calçada, balões de desejo/reação, controles de velocidade (`1x`, `2x`, `4x`) e botão `ENCERRAR DIA`.
+   * Cena em tela cheia com clientes chibi animados chegando pela calçada, sentando nas mesas, balões de desejo/reação, figurantes atravessando a rua, controles de velocidade (`1x`, `2x`, `4x`) e botão `ENCERRAR DIA`.
    * **Interações ativas:** clicar no cliente esperando para atender rápido (+bônus) e clicar no **Cachorro Caramelo** para ganhar Popularidade.
 4. **Tela de Fechamento (Caderninho de Caixa):**
    * Resumo do dia: Faturamento, Aluguel/Luz/Água, Gelo derretido, Clientes perdidos, Satisfação, Reputação ganha e Lucro Líquido. Inclui linhas separadas para Renda extra (sinuca), Segundos pedidos (caixa de som), Combo do Torcedor, Álbum de Figurinhas, Fiado recebido / Calote / Fiado a receber e a reposição do Gerente de Compras.
@@ -96,7 +96,7 @@ Equipe e Funcionários são o mesmo ramo: o antigo Ramo 6 — Funcionários foi 
 | Nó | Pré-requisito | Custo | Efeito |
 | :--- | :--- | :---: | :--- |
 | **Sinuca** | — | R$ 300 | Gera R$ 14 de renda por hora de expediente. |
-| **Caixa de Som** | Mesas de Plástico | R$ 190 | O freguês fica mais tempo e tem 45% de chance de fazer um segundo pedido. Diferente da ação diária "Som na Caixa" do Marketing. |
+| **Caixa de Som** | Mesas de Plástico | R$ 190 | O freguês sentado fica mais tempo e tem 45% de chance de fazer um segundo pedido (20% mesmo sem ela). Diferente da ação diária "Som na Caixa" do Marketing. |
 | **Show ao Vivo** | Sinuca **OU** Caixa de Som | R$ 420 | +35% de movimento e +satisfação. |
 | **Anúncio na Rádio** | Caixa de Som | R$ 200 | Destrava a ação diária Anúncio na Rádio do Bairro no Marketing (R$ 70/dia): +40% de movimento e +3% Pop. Efeito maior em dia nublado ou de chuva (+60%). O Jornal do Bairro mostra a notinha da rádio. |
 | **Banca de Troca** | Anúncio na Rádio | R$ 160 | Destrava a ação diária Banca de Troca de Figurinhas no Marketing (R$ 40/dia): +30% de movimento e +3% Pop. Efeito dobrado em Dia de Jogo do Brasil (+60%). |
@@ -117,6 +117,7 @@ Equipe e Funcionários são o mesmo ramo: o antigo Ramo 6 — Funcionários foi 
 * **Eventos do Bairro:** Dia de Jogo do Brasil, Sexta-feira de pagamento, Calorão histórico, Frente fria, Cachorro Caramelo na porta, Domingo tranquilo.
 * **Pensamentos (Estilo *RollerCoaster Tycoon*):** Frases dinâmicas geradas conforme o estado real do bar (preço caro, falta de gelo/estoque, chuva com ou sem toldo, TV de futebol, cerveja trincando no freezer, coxinha quentinha da estufa, Cachorro Caramelo, combo do torcedor, fiado, freguês fiel, rádio do bairro, banca de figurinhas, álbum de figurinhas).
 * **Clientes Exigentes (Exigências de Reputação):** a partir de ⭐ 15 de reputação, parte dos clientes chega exigente (🎩): só aceita bebida/comida premium (Caipirinha, Chopp, Porção de Calabresa/Picanha ou Combo do Torcedor), espera mais conforto no bar (melhorias de estrutura e decoração) e tem pouca paciência (espera quase metade do tempo). Sem cardápio premium ou sem conforto, ele desiste na chegada; bem atendido, tolera preço maior e deixa R$ 3,00 de gorjeta. Chance de aparecer: 15% (Rep 15+), 30% (Rep 50+) e 45% (Rep 120+). O Jornal do Bairro avisa a faixa atual e o Caderninho separa exigentes atendidos e perdidos.
+* **Clientes vivos:** o bar respira durante o expediente. Figurantes do bairro atravessam a rua sem entrar (no máximo 3 por vez). Quem entra senta numa das 2 mesas da calçada (4 lugares; sem lugar livre, fica em pé no balcão). Cliente sentado assiste à TV de Futebol quando ela está ligada e funcionando (balão 📺 e a paciência não cai enquanto assiste) e pode pedir de novo: 20% de chance de segundo pedido, 45% com a Caixa de Som. Com Garçom ou Garçom Mestre contratado, o atendimento é feito na mesa; sem garçom, o cliente levanta e vai até a janela do balcão pedir — a fila da janela atrasa o atendimento (+6 passos, +2 com o Sobrinho no Caixa) e rende um pouco menos de satisfação (-0,4). O Caderninho separa os pedidos feitos na janela e os passantes da rua.
 
 ---
 
@@ -171,6 +172,7 @@ O antigo Ramo 6 — Funcionários foi **mesclado no Ramo 4 — Equipe & Automaç
 * Quadro do Time, Planta na Porta e Letreiro Neon — itens de decoração com impacto visual e de satisfação.
 
 ### Em definição (backlog do quadro)
+* **Clientes vivos** — **implementado** em 2026-12-25 (card #34): figurantes na rua, clientes sentados nas mesas assistindo à TV, segundos pedidos e atendimento na mesa com garçom ou na janela do balcão sem ele (ver §5).
 * **Exigências de Reputação** — **implementado** em 2026-12-25 (card #17): clientes exigentes conforme a reputação (ver §5).
 * **Vender álbum de figurinhas** — **implementado** em 2026-12-25 (card #3): álbum vendido no balcão e reforço da Banca de Troca nos jogos do Brasil (ver §4, Ramo 5).
 * **Pessoas muito grandes** — **implementado** em 2026-12-25 (card #7): os clientes que andam medem agora uma fração da largura do palco (`5,5cqw` ≈ 44 unidades da cena de 800, a mesma altura dos funcionários) em vez de tamanho fixo em px — antes, em telas menores, eles ficavam gigantes perto da equipe — e os 5 funcionários (Sobrinho, Chapeiro, Garçom, Garçom Mestre e Faxineiro) ganharam o mesmo balanço suave de idle dos clientes, com atrasos diferentes.
