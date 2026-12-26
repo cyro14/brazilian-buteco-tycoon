@@ -1796,6 +1796,49 @@
         if (id === 'opinioes') renderOpinioes();
       }
 
+      // Luz da cena (noite): o vídeo do dia passando escurece sozinho no
+      // fim do expediente — a luminância medida da metade de baixo do vídeo
+      // (o chão/fachada, onde ficam os props) cai de ~156 (dia) para ~95
+      // (noite). Os props e os personagens são camadas por cima do vídeo e
+      // ficavam com brilho total o turno inteiro — de noite pareciam acesos.
+      // A tabela é a luminância relativa medida quadro a quadro do vídeo
+      // (simMinute = segundo do vídeo x 480 / 24), interpolada.
+      const NIGHT_LIGHT_TABLE = [[0, 1.00], [60, 0.99], [80, 0.94], [100, 0.90], [120, 0.86], [140, 0.81], [160, 0.75], [180, 0.70], [200, 0.66], [220, 0.63], [240, 0.61], [480, 0.61]];
+      function nightBrightness(min) {
+        if (min <= 0) return 1;
+        for (let i = 1; i < NIGHT_LIGHT_TABLE.length; i++) {
+          const m0 = NIGHT_LIGHT_TABLE[i - 1][0], b0 = NIGHT_LIGHT_TABLE[i - 1][1];
+          const m1 = NIGHT_LIGHT_TABLE[i][0], b1 = NIGHT_LIGHT_TABLE[i][1];
+          if (min <= m1) return b0 + (b1 - b0) * (min - m0) / (m1 - m0);
+        }
+        return 0.61;
+      }
+      let sceneLight = { nightB: 1, brightness: 1, saturate: 1 };
+      function updateSceneLighting() {
+        const nightB = nightBrightness(simMinute);
+        const w = state.weather.id === 'chuva' ? { b: 0.55, s: 0.7 } : (state.weather.id === 'nublado' ? { b: 0.82, s: 0.85 } : { b: 1, s: 1 });
+        const nightS = 0.75 + 0.25 * nightB;
+        const B = +(nightB * w.b).toFixed(3);
+        const S = +(nightS * w.s).toFixed(3);
+        if (sceneLight.brightness === B && sceneLight.saturate === S) return;
+        sceneLight = { nightB: +nightB.toFixed(3), brightness: B, saturate: S };
+        const filter = (B >= 0.999 && S >= 0.999) ? '' : `brightness(${B}) saturate(${S})`;
+        // O palco inteiro por cima do vídeo escurece junto: props com
+        // imagem, personagens desenhados, clientes, passantes e chuva.
+        // Os textos flutuantes (+R$ etc.) ficam fora dessas camadas e
+        // continuam legíveis. O filtro NÃO vai para os cards de Trocar
+        // de Bar nem para a prévia do hub (só #play-svg-slot do palco).
+        ['play-svg-slot', 'customers-layer', 'rain-layer'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.style.filter = filter;
+        });
+        // Luzinhas & Madeira: brilham de noite — compensa o escurecimento
+        // para continuarem acesas enquanto o resto da cena escurece.
+        document.querySelectorAll('#play-svg-slot .upg-visual-lights').forEach(el => {
+          el.style.filter = filter ? `brightness(${(1 / B).toFixed(2)}) saturate(${(1 / S).toFixed(2)})` : '';
+        });
+      }
+
       function syncAllSVGs() {
         applyPropImages();
         const isRain = state.weather.id === 'chuva';
@@ -1850,6 +1893,9 @@
         if (dayVideo) {
           dayVideo.style.filter = state.weather.id === 'chuva' ? 'brightness(0.55) saturate(0.7)' : (state.weather.id === 'nublado' ? 'brightness(0.82) saturate(0.85)' : '');
         }
+        // Luz da cena: props e personagens acompanham o entardecer do vídeo
+        // e o clima, com o mesmo fator do vídeo.
+        updateSceneLighting();
       }
 
       // Dinheiro infinito (teste): liga/desliga no Hub Diário. Ao ligar, o
@@ -3229,6 +3275,10 @@
             break;
           }
         }
+        // Luz da cena: os props e os personagens acompanham o entardecer
+        // do vídeo (e o clima), na mesma progressão do relógio do turno.
+        // Congela junto com a pausa (o tick para, o vídeo para, a luz para).
+        updateSceneLighting();
       }
 
       function getLowStockItems() {
@@ -3561,6 +3611,7 @@
         getHiredStaff: () => hiredStaff(),
         isRunning: () => isRunning,
         getSimMinute: () => simMinute,
+        getSceneLight: () => ({ ...sceneLight }),
         isInfiniteMoney: () => infiniteMoney,
         toggleInfiniteMoney: () => toggleInfiniteMoney(),
         tick: () => tickSimulation()
